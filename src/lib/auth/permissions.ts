@@ -1,4 +1,4 @@
-import { User, UserRole } from "@prisma/client";
+import type { User } from "@prisma/client";
 import { MODULE_REGISTRY, ModuleKey } from "@/config/modules";
 
 /**
@@ -6,7 +6,7 @@ import { MODULE_REGISTRY, ModuleKey } from "@/config/modules";
  * Owners bypass permission checks.
  */
 export function hasPermission(user: User, permission: string): boolean {
-  if (user.role === UserRole.OWNER) {
+  if (user.role === "OWNER") {
     return true;
   }
   
