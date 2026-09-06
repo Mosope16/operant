@@ -5,7 +5,15 @@ export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
   // Public routes that don't require authentication
-  const isPublicRoute = ["/", "/signin", "/sign-up", "/accept-invite"].includes(pathname);
+  const isPublicRoute = [
+    "/",
+    "/signin",
+    "/sign-up",
+    "/accept-invite",
+    "/about",
+    "/features",
+    "/pricing",
+  ].includes(pathname);
   
   // Static assets and API routes
   if (

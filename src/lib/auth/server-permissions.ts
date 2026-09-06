@@ -10,13 +10,8 @@ import { ModuleKey } from "@/config/modules";
 export async function requirePermission(permission: string) {
   const user = await getAuthenticatedUser();
   
-  if (!user) {
-    redirect("/signin");
-  }
-  
   if (!hasPermission(user, permission)) {
-    // We could throw an error, but redirecting to unauthorized or dashboard is safer
-    throw new Error(`Unauthorized: Missing permission ${permission}`);
+    redirect("/dashboard");
   }
   
   return user;
@@ -28,12 +23,8 @@ export async function requirePermission(permission: string) {
 export async function requireModuleAccess(moduleKey: ModuleKey) {
   const user = await getAuthenticatedUser();
   
-  if (!user) {
-    redirect("/signin");
-  }
-  
   if (!hasModuleAccess(user, moduleKey)) {
-    throw new Error(`Unauthorized: Module ${moduleKey} is disabled or access denied`);
+    redirect("/dashboard");
   }
   
   return user;
