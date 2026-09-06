@@ -1,0 +1,138 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { AssetsHeader } from "./AssetsHeader";
+import { AssetHealthSummary } from "./AssetHealthSummary";
+import { AssetFilters } from "./AssetFilters";
+import { AssetRegisterTable } from "./AssetRegisterTable";
+import { RegisterAssetSheet } from "./RegisterAssetSheet";
+import { AssetDetailSheet } from "./AssetDetailSheet";
+import { AssetCategory, Department, Location, Asset, MaintenanceRecord, MaintenancePlan } from "@prisma/client";
+
+export type AssetWithRelations = Omit<Asset, 'purchaseCost'> & {
+  purchaseCost: number | null;
+  location: Location | null;
+  department: Department | null;
+  category: AssetCategory | null;
+  maintenanceRecords: MaintenanceRecord[];
+  maintenancePlans: MaintenancePlan[];
+};
+
+interface AssetsClientProps {
+  assets: AssetWithRelations[];
+  metrics: {
+    total: number;
+    operational: number;
+    needsAttention: number;
+    overdue: number;
+  };
+  categories: AssetCategory[];
+  locations: Location[];
+  departments: Department[];
+}
+
+export function AssetsClient({ assets, metrics, categories, locations, departments }: AssetsClientProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
+  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [selectedAsset, setSelectedAsset] = useState<AssetWithRelations | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  // Current filters from URL
+  const filters = {
+    search: searchParams.get("search") || "",
+    status: searchParams.get("status") || "ALL",
+    categoryId: searchParams.get("categoryId") || "ALL",
+    locationId: searchParams.get("locationId") || "ALL",
+    departmentId: searchParams.get("departmentId") || "ALL",
+  };
+
+  const updateFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (value && value !== "ALL") {
+      params.set(key, value);
+    } else {
+      params.delete(key);
+    }
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
+  const handleSelect = (id: string, selected: boolean) => {
+    if (selected) {
+      setSelectedIds(prev => [...prev, id]);
+    } else {
+      setSelectedIds(prev => prev.filter(i => i !== id));
+    }
+  };
+
+  const handleSelectAll = (selected: boolean) => {
+    if (selected) {
+      setSelectedIds(assets.map(a => a.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  return (
+    <div className="space-y-8 pb-10">
+      <AssetsHeader onRegisterClick={() => setIsRegisterOpen(true)} />
+      
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold text-white tracking-tight">Asset Health Summary</h2>
+        <AssetHealthSummary metrics={metrics} />
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-white tracking-tight">Asset Register</h2>
+          {selectedIds.length > 0 && (
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-slate-400 mr-2">{selectedIds.length} selected</span>
+              <button className="text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-1.5 rounded-md transition-colors border border-slate-700">
+                Bulk Edit
+              </button>
+              <button className="text-sm bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 px-3 py-1.5 rounded-md transition-colors border border-rose-500/20">
+                Change Status
+              </button>
+            </div>
+          )}
+        </div>
+        
+        <div className="space-y-4">
+          <AssetFilters 
+            categories={categories}
+            locations={locations}
+            departments={departments}
+            filters={filters}
+            onFilterChange={updateFilter}
+          />
+          
+          <AssetRegisterTable 
+            assets={assets}
+            selectedIds={selectedIds}
+            onSelect={handleSelect}
+            onSelectAll={handleSelectAll}
+            onAssetClick={setSelectedAsset}
+          />
+        </div>
+      </div>
+
+      <RegisterAssetSheet 
+        isOpen={isRegisterOpen}
+        onOpenChange={setIsRegisterOpen}
+        categories={categories}
+        locations={locations}
+        departments={departments}
+      />
+
+      <AssetDetailSheet
+        asset={selectedAsset}
+        isOpen={!!selectedAsset}
+        onOpenChange={(open) => !open && setSelectedAsset(null)}
+      />
+    </div>
+  );
+}

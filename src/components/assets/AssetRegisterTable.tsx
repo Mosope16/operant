@@ -1,0 +1,98 @@
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AssetStatusBadge } from "./AssetStatusBadge";
+import { format } from "date-fns";
+import { Asset, Location, MaintenanceRecord, MaintenancePlan } from "@prisma/client";
+import { AssetWithRelations } from "./AssetsClient";
+
+interface AssetRegisterTableProps {
+  assets: AssetWithRelations[];
+  selectedIds: string[];
+  onSelect: (id: string, selected: boolean) => void;
+  onSelectAll: (selected: boolean) => void;
+  onAssetClick: (asset: AssetWithRelations) => void;
+}
+
+export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll, onAssetClick }: AssetRegisterTableProps) {
+  const allSelected = assets.length > 0 && selectedIds.length === assets.length;
+  const someSelected = selectedIds.length > 0 && selectedIds.length < assets.length;
+
+  return (
+    <div className="rounded-md border border-slate-800 bg-[#0a0f12] overflow-x-auto">
+      <Table>
+        <TableHeader className="bg-[#0a0f12]/50 border-b border-slate-800">
+          <TableRow className="hover:bg-transparent border-none">
+            <TableHead className="w-12 text-center border-r border-slate-800/50">
+              <Checkbox 
+                checked={allSelected}
+                onCheckedChange={(c) => onSelectAll(!!c)}
+                className="border-slate-600 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 mx-auto"
+              />
+            </TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Asset ID</TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Asset Name</TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Location</TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Current Status</TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Last Service</TableHead>
+            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Next Due</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {assets.length === 0 ? (
+            <TableRow className="border-slate-800 hover:bg-slate-800/50 transition-colors">
+              <TableCell colSpan={7} className="h-32 text-center text-slate-500">
+                No assets found matching your criteria.
+              </TableCell>
+            </TableRow>
+          ) : (
+            assets.map((asset) => {
+              const lastService = asset.maintenanceRecords[0]?.performedAt;
+              const nextDue = asset.maintenancePlans[0]?.nextDueDate;
+              
+              const isOverdue = nextDue && new Date(nextDue) < new Date();
+
+              return (
+                <TableRow 
+                  key={asset.id} 
+                  className="border-slate-800 hover:bg-slate-800/50 transition-colors cursor-pointer group"
+                  onClick={() => onAssetClick(asset)}
+                >
+                  <TableCell className="text-center border-r border-slate-800/50" onClick={(e) => e.stopPropagation()}>
+                    <Checkbox 
+                      checked={selectedIds.includes(asset.id)}
+                      onCheckedChange={(c) => onSelect(asset.id, !!c)}
+                      className="border-slate-600 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 mx-auto"
+                    />
+                  </TableCell>
+                  <TableCell className="font-medium text-slate-300 group-hover:text-white">
+                    {asset.assetCode}
+                  </TableCell>
+                  <TableCell className="text-slate-300">
+                    {asset.name}
+                  </TableCell>
+                  <TableCell className="text-slate-400">
+                    {asset.location?.name || "—"}
+                  </TableCell>
+                  <TableCell>
+                    <AssetStatusBadge status={asset.status} />
+                  </TableCell>
+                  <TableCell className="text-slate-400">
+                    {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
+                  </TableCell>
+                  <TableCell>
+                    {nextDue ? (
+                      <span className={isOverdue ? "text-rose-500 font-medium" : "text-slate-400"}>
+                        {format(new Date(nextDue), 'MMM dd, yyyy')}
+                        {isOverdue && " (Overdue)"}
+                      </span>
+                    ) : '—'}
+                  </TableCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}

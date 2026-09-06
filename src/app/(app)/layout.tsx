@@ -1,0 +1,102 @@
+import { redirect } from "next/navigation";
+import Link from "next/link";
+import { OperantLogo } from "@/components/logo";
+import { getAuthenticatedUser } from "@/lib/services/auth.service";
+import { Menu } from "lucide-react";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { AppNavigation } from "./AppNavigation";
+
+export default async function OrgLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    redirect("/signin");
+  }
+
+  return (
+    <div className="flex h-screen w-full bg-background text-foreground dark">
+      <aside className="hidden w-60 border-r bg-muted/20 md:flex md:flex-col">
+        <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 shrink-0">
+          <Link href="/" className="flex items-center gap-3">
+            <OperantLogo className="w-8 h-8 text-emerald-500" />
+            <span className="font-bold text-xl tracking-tight">Operant</span>
+          </Link>
+        </div>
+        <div className="flex-1 py-4 overflow-hidden">
+          <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
+            <AppNavigation user={user as any} />
+          </nav>
+        </div>
+        <div className="mt-auto p-4 border-t shrink-0">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20">
+              {user.firstName?.[0] || user.email[0]}
+            </div>
+            <div className="flex flex-col overflow-hidden">
+              <span className="text-sm font-medium truncate text-foreground">
+                {user.firstName} {user.lastName}
+              </span>
+              <span className="text-xs text-muted-foreground truncate capitalize">
+                {user.role.toLowerCase()}
+              </span>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <div className="flex flex-col flex-1 h-screen overflow-hidden">
+        <header className="flex h-14 items-center gap-4 border-b border-slate-800 bg-[#0a0f12] px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
+          <div className="flex items-center gap-4">
+            <Sheet>
+              <SheetTrigger
+                render={
+                  <Button variant="outline" size="icon" className="shrink-0 md:hidden bg-[#11171d] border-slate-800 text-slate-300 hover:text-white" />
+                }
+              >
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">Toggle navigation menu</span>
+              </SheetTrigger>
+              <SheetContent side="left" className="flex flex-col">
+                <Link href="/" className="flex items-center gap-3 px-2 pb-4 pt-2">
+                  <OperantLogo className="w-8 h-8 text-emerald-500" />
+                  <span className="font-bold text-xl tracking-tight">Operant</span>
+                </Link>
+                <div className="flex-1 overflow-hidden pt-2">
+                  <nav className="grid text-lg font-medium">
+                    <AppNavigation user={user as any} />
+                  </nav>
+                </div>
+                <div className="mt-auto border-t pt-4 pb-2">
+                  <div className="flex items-center gap-3 px-2">
+                    <div className="w-10 h-10 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20">
+                      {user.firstName?.[0] || user.email[0]}
+                    </div>
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="text-sm font-medium truncate text-foreground">
+                        {user.firstName} {user.lastName}
+                      </span>
+                      <span className="text-xs text-muted-foreground truncate capitalize">
+                        {user.role.toLowerCase()}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+            <div className="font-semibold hidden md:block">Operant Workspace</div>
+          </div>
+          <div className="flex gap-4 items-center">
+            {/* Additional header actions could go here */}
+          </div>
+        </header>
+        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 overflow-y-auto">
+          {children}
+        </main>
+      </div>
+    </div>
+  );
+}

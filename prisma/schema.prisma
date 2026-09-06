@@ -1,0 +1,607 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum UserRole {
+  OWNER
+  ADMIN
+  MANAGER
+  TECHNICIAN
+  REQUESTER
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
+enum AssetStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  FAULTY
+  CRITICAL
+  RETIRED
+  ARCHIVED
+}
+
+enum WorkOrderStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum WorkOrderPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MaintenanceType {
+  PREVENTIVE
+  CORRECTIVE
+}
+
+enum RequestStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  CONVERTED_TO_WORK_ORDER
+  CLOSED
+}
+
+enum TransactionType {
+  PART_ADDED
+  PART_USED
+  PART_ADJUSTED
+  PART_REMOVED
+}
+
+// ==========================================
+// TENANCY & ORGANIZATION
+// ==========================================
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users                 User[]
+  departments           Department[]
+  locations             Location[]
+  invitations           Invitation[]
+  assets                Asset[]
+  assetCategories       AssetCategory[]
+  workOrders            WorkOrder[]
+  maintenancePlans      MaintenancePlan[]
+  maintenanceRecords    MaintenanceRecord[]
+  maintenanceRequests   MaintenanceRequest[]
+  inventoryItems        InventoryItem[]
+  inventoryTransactions InventoryTransaction[]
+  notifications         Notification[]
+  auditLogs             AuditLog[]
+}
+
+model User {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  email           String
+  passwordHash    String
+  firstName       String?
+  lastName        String?
+  employeeId      String?
+  role            UserRole   @default(REQUESTER)
+  status          UserStatus @default(ACTIVE)
+  permissions     String[]   @default([])
+  emailVerifiedAt DateTime?
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  // Technician Specific
+  specialization String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions              Session[]
+  sentInvitations       Invitation[]           @relation("SentInvitations")
+  assignedWorkOrders    WorkOrder[]            @relation("AssignedTechnician")
+  requestedWorkOrders   WorkOrder[]            @relation("Requester")
+  maintenanceRecords    MaintenanceRecord[]    @relation("PerformedBy")
+  requests              MaintenanceRequest[]   @relation("RequestedBy")
+  workOrderComments     WorkOrderComment[]
+  notifications         Notification[]
+  inventoryTransactions InventoryTransaction[]
+  auditLogs             AuditLog[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
+}
+
+model Department {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users     User[]
+  locations Location[]
+  assets    Asset[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Location {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  building    String?
+  floor       String?
+  description String?
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets Asset[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+// ==========================================
+// ASSETS
+// ==========================================
+
+model AssetCategory {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  name        String
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets Asset[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+}
+
+model Asset {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  assetCode   String
+  name        String
+  description String?
+
+  categoryId String
+  category   AssetCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+
+  locationId String?
+  location   Location? @relation(fields: [locationId], references: [id], onDelete: SetNull)
+
+  manufacturer String?
+  model        String?
+  serialNumber String?
+
+  status    AssetStatus @default(OPERATIONAL)
+  condition String? // E.g., "Good", "Fair", "Needs Replacement"
+
+  purchaseDate     DateTime?
+  purchaseCost     Decimal?  @db.Decimal(12, 2)
+  warrantyExpiry   DateTime?
+  installationDate DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  documents          AssetDocument[]
+  workOrders         WorkOrder[]
+  maintenancePlans   MaintenancePlan[]
+  maintenanceRecords MaintenanceRecord[]
+  requests           MaintenanceRequest[]
+
+  @@unique([tenantId, assetCode])
+  @@index([tenantId, assetCode])
+  @@index([tenantId, status])
+  @@index([tenantId])
+}
+
+model AssetDocument {
+  id      String @id @default(uuid())
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  name        String
+  documentUrl String
+  type        String? // E.g., MANUAL, RECEIPT, PHOTO
+  mimeType    String?
+  size        Int?
+
+  createdAt DateTime @default(now())
+
+  @@index([assetId])
+}
+
+// ==========================================
+// MAINTENANCE & WORK ORDERS
+// ==========================================
+
+model MaintenancePlan {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  title           String
+  maintenanceType MaintenanceType @default(PREVENTIVE)
+  frequencyDays   Int
+
+  lastPerformedAt DateTime?
+  nextDueDate     DateTime
+  isActive        Boolean   @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
+  @@index([tenantId, assetId])
+  @@index([assetId])
+}
+
+model MaintenanceRequest {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  assetId String?
+  asset   Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  requesterId String
+  requester   User   @relation("RequestedBy", fields: [requesterId], references: [id], onDelete: Restrict)
+
+  title       String
+  problem     String
+  description String?
+  location    String?
+
+  priority WorkOrderPriority @default(MEDIUM)
+  status   RequestStatus     @default(SUBMITTED)
+  imageUrl String? // Temporary MVP
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workOrder WorkOrder?
+
+  @@index([tenantId])
+  @@index([requesterId])
+}
+
+model WorkOrder {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  workOrderNumber String
+  title           String
+  description     String?
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  requestId String?             @unique
+  request   MaintenanceRequest? @relation(fields: [requestId], references: [id], onDelete: SetNull)
+
+  maintenanceType MaintenanceType   @default(CORRECTIVE)
+  priority        WorkOrderPriority @default(MEDIUM)
+  status          WorkOrderStatus   @default(OPEN)
+
+  requesterId String?
+  requester   User?   @relation("Requester", fields: [requesterId], references: [id], onDelete: SetNull)
+
+  technicianId String?
+  technician   User?   @relation("AssignedTechnician", fields: [technicianId], references: [id], onDelete: SetNull)
+
+  scheduledDate DateTime?
+  dueDate       DateTime?
+  completedAt   DateTime?
+
+  estimatedCost Decimal? @db.Decimal(12, 2)
+  actualCost    Decimal? @db.Decimal(12, 2)
+
+  notes    String?
+  imageUrl String? // Temporary MVP
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comments           WorkOrderComment[]
+  parts              WorkOrderPart[]
+  maintenanceRecords MaintenanceRecord[]
+
+  @@unique([tenantId, workOrderNumber])
+  @@index([tenantId, workOrderNumber])
+  @@index([tenantId, status])
+  @@index([tenantId, technicianId])
+  @@index([tenantId, assetId])
+  @@index([tenantId])
+}
+
+model WorkOrderComment {
+  id          String    @id @default(uuid())
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  content String
+
+  createdAt DateTime @default(now())
+
+  @@index([workOrderId])
+  @@index([userId])
+}
+
+model MaintenanceRecord {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  assetId String
+  asset   Asset  @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  workOrderId String?
+  workOrder   WorkOrder? @relation(fields: [workOrderId], references: [id], onDelete: SetNull)
+
+  maintenanceType MaintenanceType
+  description     String
+
+  technicianId String?
+  technician   User?   @relation("PerformedBy", fields: [technicianId], references: [id], onDelete: SetNull)
+
+  performedAt DateTime @default(now())
+  cost        Decimal? @db.Decimal(12, 2)
+  notes       String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tenantId, assetId])
+  @@index([tenantId])
+  @@index([assetId])
+  @@index([workOrderId])
+}
+
+// ==========================================
+// INVENTORY
+// ==========================================
+
+model InventoryItem {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  partNumber String
+  name       String
+  category   String?
+
+  quantity        Float    @default(0)
+  minimumQuantity Float    @default(0)
+  unitCost        Decimal? @db.Decimal(12, 2)
+
+  supplier        String?
+  storageLocation String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions   InventoryTransaction[]
+  workOrderParts WorkOrderPart[]
+
+  @@unique([tenantId, partNumber])
+  @@index([tenantId, partNumber])
+  @@index([tenantId])
+}
+
+model WorkOrderPart {
+  id          String    @id @default(uuid())
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Restrict)
+
+  quantity Float
+  unitCost Decimal? @db.Decimal(12, 2) // Captured at the time of usage
+
+  createdAt DateTime @default(now())
+
+  @@index([workOrderId])
+  @@index([inventoryItemId])
+}
+
+model InventoryTransaction {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  inventoryItemId String
+  inventoryItem   InventoryItem @relation(fields: [inventoryItemId], references: [id], onDelete: Cascade)
+
+  transactionType TransactionType
+  quantity        Float // Positive or negative based on type
+
+  referenceType String? // E.g., "WORK_ORDER", "MANUAL_ADJUSTMENT"
+  referenceId   String? // E.g., Work Order ID
+
+  notes  String?
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([inventoryItemId])
+  @@index([userId])
+}
+
+// ==========================================
+// SYSTEM
+// ==========================================
+
+model Notification {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title   String
+  message String
+  read    Boolean @default(false)
+
+  linkUrl String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([userId])
+}
+
+model AuditLog {
+  id       String @id @default(uuid())
+  tenantId String
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  action   String
+  entity   String
+  entityId String
+
+  previousValue String? // Storing as JSON string since Prisma supports String across all SQL DBs easily, but could be Json
+  newValue      String?
+
+  createdAt DateTime @default(now())
+
+  @@index([tenantId])
+  @@index([entity, entityId])
+}
+
+// ==========================================
+// AUTHENTICATION
+// ==========================================
+
+model Session {
+  id String @id @default(uuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  tokenHash String @unique
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id String @id @default(uuid())
+
+  userId    String
+  tokenHash String @unique
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Invitation {
+  id          String           @id @default(uuid())
+  tenantId    String
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  email       String
+  role        UserRole
+  tokenHash   String           @unique
+
+  invitedById String
+  invitedBy   User             @relation("SentInvitations", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  expiresAt   DateTime
+  status      InvitationStatus @default(PENDING)
+
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([tenantId])
+  @@index([email])
+  @@index([status])
+  @@index([expiresAt])
+}
