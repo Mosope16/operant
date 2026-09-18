@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { PlannerWorkOrder } from "./PlannerClient";
 import { DraggableWorkOrder } from "./DraggableWorkOrder";
@@ -12,16 +12,16 @@ interface PlannerBacklogProps {
 export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: PlannerBacklogProps) {
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault(); // allow drop
-    e.currentTarget.classList.add("bg-slate-800/50");
+    e.currentTarget.classList.add("bg-muted/50");
   };
 
   const handleDragLeave = (e: React.DragEvent) => {
-    e.currentTarget.classList.remove("bg-slate-800/50");
+    e.currentTarget.classList.remove("bg-muted/50");
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
-    e.currentTarget.classList.remove("bg-slate-800/50");
+    e.currentTarget.classList.remove("bg-muted/50");
     const workOrderId = e.dataTransfer.getData("workOrderId");
     if (workOrderId) {
       onReschedule(workOrderId, null);
@@ -30,13 +30,13 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
 
   return (
     <div 
-      className="w-[280px] shrink-0 border-r border-slate-800 bg-[#0a0f12] flex flex-col h-full transition-colors"
+      className="w-[280px] shrink-0 border-r border-border bg-background flex flex-col h-full transition-colors"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="p-4 border-b border-slate-800">
-        <h2 className="text-sm font-bold text-slate-300 tracking-wider">UNSCHEDULED</h2>
+      <div className="p-4 border-b border-border">
+        <h2 className="text-sm font-bold text-foreground/80 tracking-wider">UNSCHEDULED</h2>
         <p className="text-xs text-slate-500 mt-1">{workOrders.length} work orders</p>
       </div>
       
@@ -45,7 +45,7 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
           <DraggableWorkOrder key={wo.id} workOrder={wo} currentUserId={currentUserId} />
         ))}
         {workOrders.length === 0 && (
-          <div className="text-center p-6 text-sm text-slate-500 border border-dashed border-slate-800 rounded-lg">
+          <div className="text-center p-6 text-sm text-slate-500 border border-dashed border-border rounded-lg">
             No unscheduled work orders
           </div>
         )}

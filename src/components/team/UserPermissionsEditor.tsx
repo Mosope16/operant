@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { User, UserRole } from "@prisma/client";
@@ -83,19 +83,19 @@ export function UserPermissionsEditor({ member }: { member: User }) {
       <SheetTrigger render={<Button variant="ghost" size="icon" className="h-8 w-8" />}>
         <MoreVertical className="h-4 w-4" />
       </SheetTrigger>
-      <SheetContent className="sm:max-w-md w-[480px] bg-[#0a0f12] border-l border-slate-800 p-0 flex flex-col" side="right">
-        <div className="p-6 relative border-b border-slate-800/50 shrink-0">
+      <SheetContent className="sm:max-w-md w-[480px] bg-background border-l border-border p-0 flex flex-col" side="right">
+        <div className="p-6 relative border-b border-border/50 shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
           <SheetHeader>
-            <SheetTitle className="text-2xl font-bold text-white tracking-tight">Edit Member</SheetTitle>
+            <SheetTitle className="text-2xl font-bold text-foreground tracking-tight">Edit Member</SheetTitle>
           </SheetHeader>
         </div>
 
         <div className="flex-1 overflow-y-auto space-y-8 p-6">
           {/* Member Info */}
           <div>
-            <h2 className="text-xl font-bold text-white tracking-tight">{member.firstName} {member.lastName}</h2>
-            <p className="text-sm text-slate-400 mt-1">{member.email}</p>
+            <h2 className="text-xl font-bold text-foreground tracking-tight">{member.firstName} {member.lastName}</h2>
+            <p className="text-sm text-muted-foreground mt-1">{member.email}</p>
           </div>
 
           {/* Role Selection */}
@@ -117,10 +117,10 @@ export function UserPermissionsEditor({ member }: { member: User }) {
               </div>
             ) : (
               <Select value={role} onValueChange={(val) => handleRoleChange(val as UserRole)}>
-                <SelectTrigger className="bg-[#11171d] border-slate-800 focus:ring-emerald-500">
+                <SelectTrigger className="bg-muted border-border focus:ring-emerald-500">
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
-                <SelectContent className="bg-[#11171d] border-slate-800">
+                <SelectContent className="bg-muted border-border">
                   <SelectItem value="ADMIN" className="focus:bg-emerald-500/10 focus:text-emerald-500">Admin</SelectItem>
                   <SelectItem value="MANAGER" className="focus:bg-emerald-500/10 focus:text-emerald-500">Manager</SelectItem>
                   <SelectItem value="TECHNICIAN" className="focus:bg-emerald-500/10 focus:text-emerald-500">Technician</SelectItem>
@@ -161,7 +161,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
                     />
                     <Label
                       htmlFor={m.viewPermission}
-                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-slate-200'}`}
+                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-foreground'}`}
                     >
                       {m.label}
                     </Label>
@@ -197,7 +197,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
                     />
                     <Label
                       htmlFor={m.managePermission}
-                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-slate-200'}`}
+                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-foreground'}`}
                     >
                       Manage {m.label}
                     </Label>
@@ -208,11 +208,11 @@ export function UserPermissionsEditor({ member }: { member: User }) {
           </div>
         </div>
 
-        <div className="shrink-0 p-6 bg-[#0a0f12] border-t border-slate-800 flex justify-end gap-3 z-10">
-          <Button variant="ghost" onClick={() => setOpen(false)} className="hover:bg-slate-800 hover:text-white">
+        <div className="shrink-0 p-6 bg-background border-t border-border flex justify-end gap-3 z-10">
+          <Button variant="ghost" onClick={() => setOpen(false)} className="hover:bg-muted hover:text-foreground">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={isPending || isOwner} className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[120px]">
+          <Button onClick={handleSave} disabled={isPending || isOwner} className="bg-emerald-600 hover:bg-emerald-700 text-foreground min-w-[120px]">
             {isPending ? "Saving..." : "Save changes"}
           </Button>
         </div>

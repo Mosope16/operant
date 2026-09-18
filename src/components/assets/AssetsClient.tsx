@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -81,17 +81,17 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
       <AssetsHeader onRegisterClick={() => setIsRegisterOpen(true)} />
       
       <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-white tracking-tight">Asset Health Summary</h2>
+        <h2 className="text-lg font-semibold text-foreground tracking-tight">Asset Health Summary</h2>
         <AssetHealthSummary metrics={metrics} />
       </div>
 
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white tracking-tight">Asset Register</h2>
+          <h2 className="text-lg font-semibold text-foreground tracking-tight">Asset Register</h2>
           {selectedIds.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-400 mr-2">{selectedIds.length} selected</span>
-              <button className="text-sm bg-slate-800 text-slate-300 hover:bg-slate-700 hover:text-white px-3 py-1.5 rounded-md transition-colors border border-slate-700">
+              <span className="text-sm text-muted-foreground mr-2">{selectedIds.length} selected</span>
+              <button className="text-sm bg-muted text-foreground/80 hover:bg-muted/80 hover:text-foreground px-3 py-1.5 rounded-md transition-colors border border-border">
                 Bulk Edit
               </button>
               <button className="text-sm bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 px-3 py-1.5 rounded-md transition-colors border border-rose-500/20">

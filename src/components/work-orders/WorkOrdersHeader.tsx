@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
@@ -16,7 +16,7 @@ export function WorkOrdersHeader({ onCreateClick }: WorkOrdersHeaderProps) {
           Manage maintenance tasks, assignments, and progress.
         </p>
       </div>
-      <Button className="hidden md:flex bg-emerald-600 hover:bg-emerald-700 text-white w-full md:w-auto" onClick={onCreateClick}>
+      <Button className="hidden md:flex bg-emerald-600 hover:bg-emerald-700 text-foreground w-full md:w-auto" onClick={onCreateClick}>
         <Plus className="w-4 h-4 mr-2" />
         Create Work Order
       </Button>

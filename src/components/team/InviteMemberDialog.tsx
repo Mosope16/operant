@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog";
@@ -35,7 +35,7 @@ export function InviteMemberDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button className="bg-emerald-600 text-white hover:bg-emerald-700" />}>
+      <DialogTrigger render={<Button className="bg-emerald-600 text-foreground hover:bg-emerald-700" />}>
         + Invite member
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

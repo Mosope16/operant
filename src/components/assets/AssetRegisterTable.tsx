@@ -1,4 +1,4 @@
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+﻿import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
 import { AssetStatusBadge } from "./AssetStatusBadge";
 import { format } from "date-fns";
@@ -19,28 +19,28 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
 
   return (
     <>
-      <div className="hidden md:block rounded-md border border-slate-800 bg-[#0a0f12] overflow-x-auto">
+      <div className="hidden md:block rounded-md border border-border bg-background overflow-x-auto">
         <Table className="min-w-[900px]">
-        <TableHeader className="bg-[#0a0f12]/50 border-b border-slate-800">
+        <TableHeader className="bg-background/50 border-b border-border">
           <TableRow className="hover:bg-transparent border-none">
-            <TableHead className="w-12 text-center border-r border-slate-800/50">
+            <TableHead className="w-12 text-center border-r border-border/50">
               <Checkbox 
                 checked={allSelected}
                 onCheckedChange={(c) => onSelectAll(!!c)}
                 className="border-slate-600 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 mx-auto"
               />
             </TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Asset ID</TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Asset Name</TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Location</TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Current Status</TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Last Service</TableHead>
-            <TableHead className="text-slate-400 font-semibold text-xs tracking-wider uppercase">Next Due</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Asset ID</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Asset Name</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Location</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Current Status</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Last Service</TableHead>
+            <TableHead className="text-muted-foreground font-semibold text-xs tracking-wider uppercase">Next Due</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {assets.length === 0 ? (
-            <TableRow className="border-slate-800 hover:bg-slate-800/50 transition-colors">
+            <TableRow className="border-border hover:bg-muted/50 transition-colors">
               <TableCell colSpan={7} className="h-32 text-center text-slate-500">
                 No assets found matching your criteria.
               </TableCell>
@@ -55,34 +55,34 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
               return (
                 <TableRow 
                   key={asset.id} 
-                  className="border-slate-800 hover:bg-slate-800/50 transition-colors cursor-pointer group"
+                  className="border-border hover:bg-muted/50 transition-colors cursor-pointer group"
                   onClick={() => onAssetClick(asset)}
                 >
-                  <TableCell className="text-center border-r border-slate-800/50" onClick={(e) => e.stopPropagation()}>
+                  <TableCell className="text-center border-r border-border/50" onClick={(e) => e.stopPropagation()}>
                     <Checkbox 
                       checked={selectedIds.includes(asset.id)}
                       onCheckedChange={(c) => onSelect(asset.id, !!c)}
                       className="border-slate-600 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500 mx-auto"
                     />
                   </TableCell>
-                  <TableCell className="font-medium text-slate-300 group-hover:text-white">
+                  <TableCell className="font-medium text-foreground/80 group-hover:text-foreground">
                     {asset.assetCode}
                   </TableCell>
-                  <TableCell className="text-slate-300">
+                  <TableCell className="text-foreground/80">
                     {asset.name}
                   </TableCell>
-                  <TableCell className="text-slate-400">
+                  <TableCell className="text-muted-foreground">
                     {asset.location?.name || "—"}
                   </TableCell>
                   <TableCell>
                     <AssetStatusBadge status={asset.status} />
                   </TableCell>
-                  <TableCell className="text-slate-400">
+                  <TableCell className="text-muted-foreground">
                     {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
                   </TableCell>
                   <TableCell>
                     {nextDue ? (
-                      <span className={isOverdue ? "text-rose-500 font-medium" : "text-slate-400"}>
+                      <span className={isOverdue ? "text-rose-500 font-medium" : "text-muted-foreground"}>
                         {format(new Date(nextDue), 'MMM dd, yyyy')}
                         {isOverdue && " (Overdue)"}
                       </span>
@@ -99,7 +99,7 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
       {/* Mobile Card View */}
       <div className="flex flex-col gap-3 md:hidden">
         {assets.length === 0 ? (
-          <div className="h-32 flex items-center justify-center text-slate-500 border border-slate-800 rounded-md bg-[#0a0f12]">
+          <div className="h-32 flex items-center justify-center text-slate-500 border border-border rounded-md bg-background">
             No assets found matching your criteria.
           </div>
         ) : (
@@ -112,7 +112,7 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
               <div 
                 key={asset.id} 
                 onClick={() => onAssetClick(asset)}
-                className="flex flex-col gap-3 p-4 border border-slate-800 rounded-lg bg-[#0a0f12] active:scale-[0.98] transition-transform cursor-pointer group relative"
+                className="flex flex-col gap-3 p-4 border border-border rounded-lg bg-background active:scale-[0.98] transition-transform cursor-pointer group relative"
               >
                 <div className="absolute top-4 right-4 z-10" onClick={(e) => e.stopPropagation()}>
                   <Checkbox 
@@ -124,7 +124,7 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
                 
                 <div className="flex flex-col pr-8">
                   <span className="font-medium text-emerald-500 text-sm">{asset.assetCode}</span>
-                  <span className="font-semibold text-slate-200 mt-0.5">{asset.name}</span>
+                  <span className="font-semibold text-foreground mt-0.5">{asset.name}</span>
                 </div>
                 
                 <div className="flex items-center gap-2">
@@ -134,16 +134,16 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
                   </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-slate-800/50">
+                <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-border/50">
                   <div className="flex flex-col">
                     <span className="text-[10px] uppercase tracking-wider text-slate-500">Last Service</span>
-                    <span className="text-xs text-slate-300">
+                    <span className="text-xs text-foreground/80">
                       {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
                     </span>
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[10px] uppercase tracking-wider text-slate-500">Next Due</span>
-                    <span className={isOverdue ? "text-xs text-rose-500 font-medium" : "text-xs text-slate-300"}>
+                    <span className={isOverdue ? "text-xs text-rose-500 font-medium" : "text-xs text-foreground/80"}>
                       {nextDue ? format(new Date(nextDue), 'MMM dd, yyyy') : '—'}
                     </span>
                   </div>

@@ -23,14 +23,14 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:w-[480px] bg-[#0a0f12] border-l border-slate-800 p-0 flex flex-col" side="right">
-        <div className="p-6 relative border-b border-slate-800/50 shrink-0">
+      <SheetContent className="w-full sm:w-[480px] bg-background border-l border-border p-0 flex flex-col" side="right">
+        <div className="p-6 relative border-b border-border/50 shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
           <SheetHeader>
             <div className="flex justify-between items-start">
               <div>
-                <SheetTitle className="text-2xl font-bold text-white tracking-tight">{asset.name}</SheetTitle>
-                <div className="text-slate-400 font-mono text-sm mt-1">{asset.assetCode}</div>
+                <SheetTitle className="text-2xl font-bold text-foreground tracking-tight">{asset.name}</SheetTitle>
+                <div className="text-muted-foreground font-mono text-sm mt-1">{asset.assetCode}</div>
               </div>
               <AssetStatusBadge status={asset.status} />
             </div>
@@ -45,33 +45,33 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
               <Info className="w-4 h-4" /> Information
             </h3>
             
-            <div className="bg-[#11171d] rounded-lg border border-slate-800 p-4 space-y-3">
+            <div className="bg-muted rounded-lg border border-border p-4 space-y-3">
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Manufacturer</span>
-                <span className="text-sm text-white col-span-2 font-medium">{asset.manufacturer || '—'}</span>
+                <span className="text-sm text-muted-foreground">Manufacturer</span>
+                <span className="text-sm text-foreground col-span-2 font-medium">{asset.manufacturer || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Model</span>
-                <span className="text-sm text-white col-span-2 font-medium">{asset.model || '—'}</span>
+                <span className="text-sm text-muted-foreground">Model</span>
+                <span className="text-sm text-foreground col-span-2 font-medium">{asset.model || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Serial No.</span>
-                <span className="text-sm text-white col-span-2 font-medium font-mono">{asset.serialNumber || '—'}</span>
+                <span className="text-sm text-muted-foreground">Serial No.</span>
+                <span className="text-sm text-foreground col-span-2 font-medium font-mono">{asset.serialNumber || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Category</span>
-                <span className="text-sm text-white col-span-2 font-medium">{asset.category?.name || '—'}</span>
+                <span className="text-sm text-muted-foreground">Category</span>
+                <span className="text-sm text-foreground col-span-2 font-medium">{asset.category?.name || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Location</span>
-                <span className="text-sm text-white col-span-2 font-medium flex items-center gap-1.5">
+                <span className="text-sm text-muted-foreground">Location</span>
+                <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
                   <MapPin className="w-3.5 h-3.5 text-slate-500" />
                   {asset.location?.name || '—'}
                 </span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-slate-400">Department</span>
-                <span className="text-sm text-white col-span-2 font-medium flex items-center gap-1.5">
+                <span className="text-sm text-muted-foreground">Department</span>
+                <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
                   <Building className="w-3.5 h-3.5 text-slate-500" />
                   {asset.department?.name || '—'}
                 </span>
@@ -85,17 +85,17 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
               <Wrench className="w-4 h-4" /> Maintenance
             </h3>
             
-            <div className="bg-[#11171d] rounded-lg border border-slate-800 p-4 space-y-3">
+            <div className="bg-muted rounded-lg border border-border p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
-                  <span className="text-sm text-slate-400">Last Service</span>
-                  <span className="text-sm text-white font-medium mt-0.5">
+                  <span className="text-sm text-muted-foreground">Last Service</span>
+                  <span className="text-sm text-foreground font-medium mt-0.5">
                     {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
                   </span>
                 </div>
                 <div className="flex flex-col items-end">
-                  <span className="text-sm text-slate-400">Next Due</span>
-                  <span className={`text-sm font-medium mt-0.5 ${isOverdue ? 'text-rose-500' : 'text-white'}`}>
+                  <span className="text-sm text-muted-foreground">Next Due</span>
+                  <span className={`text-sm font-medium mt-0.5 ${isOverdue ? 'text-rose-500' : 'text-foreground'}`}>
                     {nextDue ? format(new Date(nextDue), 'MMM dd, yyyy') : '—'}
                   </span>
                 </div>
@@ -108,11 +108,11 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
 
         </div>
 
-        <div className="shrink-0 p-6 bg-[#0a0f12] border-t border-slate-800 flex justify-end gap-3 z-10">
-          <Button variant="outline" className="border-slate-700 hover:bg-slate-800 text-slate-300">
+        <div className="shrink-0 p-6 bg-background border-t border-border flex justify-end gap-3 z-10">
+          <Button variant="outline" className="border-border hover:bg-muted text-foreground/80">
             Edit Asset
           </Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white p-0 h-10">
+          <Button className="bg-emerald-600 hover:bg-emerald-700 text-foreground p-0 h-10">
             <Link href="/work-orders" onClick={() => onOpenChange(false)} className="flex h-full w-full items-center justify-center px-4 py-2">
               Create Work Order
             </Link>

@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+﻿import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,13 +32,13 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
       <SheetContent 
         side={isDesktop ? "right" : "bottom"} 
-        className="sm:max-w-xl bg-[#0a0f12] border-slate-800 p-0 flex flex-col data-[side=bottom]:max-h-[90vh] data-[side=bottom]:rounded-t-2xl"
+        className="sm:max-w-xl bg-background border-border p-0 flex flex-col data-[side=bottom]:max-h-[90vh] data-[side=bottom]:rounded-t-2xl"
       >
-        <div className="p-6 relative border-b border-slate-800/50 shrink-0">
+        <div className="p-6 relative border-b border-border/50 shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
           <SheetHeader>
-            <SheetTitle className="text-2xl font-bold text-white tracking-tight">Create Work Order</SheetTitle>
-            <SheetDescription className="text-slate-400">
+            <SheetTitle className="text-2xl font-bold text-foreground tracking-tight">Create Work Order</SheetTitle>
+            <SheetDescription className="text-muted-foreground">
               Fill out the details below to generate a new work order.
             </SheetDescription>
           </SheetHeader>
@@ -47,34 +47,34 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
         <form action={action} className="flex-1 overflow-y-auto p-6 space-y-8">
           <div className="space-y-6">
             <div className="space-y-3">
-              <Label htmlFor="title" className="text-slate-300 font-semibold">Title *</Label>
+              <Label htmlFor="title" className="text-foreground/80 font-semibold">Title *</Label>
               <Input 
                 id="title" 
                 name="title" 
                 required 
                 placeholder="e.g. Replace filter on HVAC A" 
-                className="bg-[#11171d] border-slate-800 focus-visible:ring-emerald-500"
+                className="bg-muted border-border focus-visible:ring-emerald-500"
               />
             </div>
 
             <div className="space-y-3">
-              <Label htmlFor="description" className="text-slate-300 font-semibold">Description</Label>
+              <Label htmlFor="description" className="text-foreground/80 font-semibold">Description</Label>
               <Textarea 
                 id="description" 
                 name="description" 
                 placeholder="Provide detailed instructions..." 
-                className="min-h-[120px] bg-[#11171d] border-slate-800 focus-visible:ring-emerald-500 resize-none"
+                className="min-h-[120px] bg-muted border-border focus-visible:ring-emerald-500 resize-none"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label htmlFor="assetId" className="text-slate-300 font-semibold">Asset *</Label>
+                <Label htmlFor="assetId" className="text-foreground/80 font-semibold">Asset *</Label>
                 <Select name="assetId" required>
-                  <SelectTrigger className="bg-[#11171d] border-slate-800 focus:ring-emerald-500">
+                  <SelectTrigger className="bg-muted border-border focus:ring-emerald-500">
                     <SelectValue placeholder="Select asset" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#11171d] border-slate-800">
+                  <SelectContent className="bg-muted border-border">
                     {assets.map((asset) => (
                       <SelectItem key={asset.id} value={asset.id} label={asset.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">
                         {asset.name}
@@ -85,12 +85,12 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="priority" className="text-slate-300 font-semibold">Priority *</Label>
+                <Label htmlFor="priority" className="text-foreground/80 font-semibold">Priority *</Label>
                 <Select name="priority" defaultValue="MEDIUM" required>
-                  <SelectTrigger className="bg-[#11171d] border-slate-800 focus:ring-emerald-500">
+                  <SelectTrigger className="bg-muted border-border focus:ring-emerald-500">
                     <SelectValue placeholder="Select priority" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#11171d] border-slate-800">
+                  <SelectContent className="bg-muted border-border">
                     <SelectItem value="LOW" className="focus:bg-emerald-500/10 focus:text-emerald-500">Low</SelectItem>
                     <SelectItem value="MEDIUM" className="focus:bg-emerald-500/10 focus:text-emerald-500">Medium</SelectItem>
                     <SelectItem value="HIGH" className="focus:bg-emerald-500/10 focus:text-emerald-500">High</SelectItem>
@@ -102,12 +102,12 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
 
             <div className="grid grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label htmlFor="maintenanceType" className="text-slate-300 font-semibold">Maintenance Type *</Label>
+                <Label htmlFor="maintenanceType" className="text-foreground/80 font-semibold">Maintenance Type *</Label>
                 <Select name="maintenanceType" defaultValue="CORRECTIVE" required>
-                  <SelectTrigger className="bg-[#11171d] border-slate-800 focus:ring-emerald-500">
+                  <SelectTrigger className="bg-muted border-border focus:ring-emerald-500">
                     <SelectValue placeholder="Select type" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#11171d] border-slate-800">
+                  <SelectContent className="bg-muted border-border">
                     <SelectItem value="PREVENTIVE" className="focus:bg-emerald-500/10 focus:text-emerald-500">Preventive</SelectItem>
                     <SelectItem value="CORRECTIVE" className="focus:bg-emerald-500/10 focus:text-emerald-500">Corrective</SelectItem>
                   </SelectContent>
@@ -115,18 +115,18 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
               </div>
 
               <div className="space-y-3">
-                <Label htmlFor="dueDate" className="text-slate-300 font-semibold">Due Date</Label>
-                <Input id="dueDate" name="dueDate" type="date" className="bg-[#11171d] border-slate-800 focus-visible:ring-emerald-500 [color-scheme:dark]" />
+                <Label htmlFor="dueDate" className="text-foreground/80 font-semibold">Due Date</Label>
+                <Input id="dueDate" name="dueDate" type="date" className="bg-muted border-border focus-visible:ring-emerald-500 " />
               </div>
             </div>
 
             <div className="space-y-3">
-              <Label htmlFor="technicianId" className="text-slate-300 font-semibold">Assign Technician (Optional)</Label>
+              <Label htmlFor="technicianId" className="text-foreground/80 font-semibold">Assign Technician (Optional)</Label>
               <Select name="technicianId">
-                <SelectTrigger className="bg-[#11171d] border-slate-800 focus:ring-emerald-500">
+                <SelectTrigger className="bg-muted border-border focus:ring-emerald-500">
                   <SelectValue placeholder="Unassigned" />
                 </SelectTrigger>
-                <SelectContent className="bg-[#11171d] border-slate-800">
+                <SelectContent className="bg-muted border-border">
                   <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">Leave unassigned</SelectItem>
                   {technicians.map((tech) => (
                     <SelectItem key={tech.id} value={tech.id} label={`${tech.firstName} ${tech.lastName}`} className="focus:bg-emerald-500/10 focus:text-emerald-500">
@@ -138,11 +138,11 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
             </div>
           </div>
 
-          <div className="shrink-0 p-6 bg-[#0a0f12] border-t border-slate-800 flex justify-end gap-3 z-10 sticky bottom-0 -mx-6 -mb-6 mt-6">
-            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="hover:bg-slate-800 hover:text-white">
+          <div className="shrink-0 p-6 bg-background border-t border-border flex justify-end gap-3 z-10 sticky bottom-0 -mx-6 -mb-6 mt-6">
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} className="hover:bg-muted hover:text-foreground">
               Cancel
             </Button>
-            <Button type="submit" disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[120px]">
+            <Button type="submit" disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-foreground min-w-[120px]">
               {isPending ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

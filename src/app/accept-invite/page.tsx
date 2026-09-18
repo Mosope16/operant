@@ -33,8 +33,8 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center lg:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
-      <div className="relative hidden h-full flex-col bg-muted p-10 text-white dark:border-r lg:flex">
-        <div className="absolute inset-0 bg-zinc-900" />
+      <div className="relative hidden h-full flex-col bg-muted p-10 text-foreground border-r border-border lg:flex">
+        <div className="absolute inset-0 bg-muted" />
         <div className="relative z-20 flex items-center text-lg font-medium text-emerald-400">
           <svg
             xmlns="http://www.w3.org/2000/svg"

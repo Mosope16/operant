@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { WorkOrder, Asset, User, WorkOrderPriority } from "@prisma/client";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -100,13 +100,13 @@ export function WorkOrderDetailSheet({ workOrder, isOpen, onOpenChange, currentU
           {/* Contextual Actions */}
           <div className="pt-6 border-t mt-6 flex flex-col gap-2">
             {workOrder.status === "OPEN" && (
-              <Button disabled={isPending} onClick={handleAssignToMe} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button disabled={isPending} onClick={handleAssignToMe} className="w-full bg-emerald-600 hover:bg-emerald-700 text-foreground">
                 Assign to Me
               </Button>
             )}
             
             {workOrder.status === "ASSIGNED" && workOrder.technicianId === currentUserId && (
-              <Button disabled={isPending} onClick={() => handleStatusChange("IN_PROGRESS")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button disabled={isPending} onClick={() => handleStatusChange("IN_PROGRESS")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-foreground">
                 Start Work
               </Button>
             )}
@@ -117,14 +117,14 @@ export function WorkOrderDetailSheet({ workOrder, isOpen, onOpenChange, currentU
                   Put On Hold
                 </Button>
                 {/* Normally we'd open a completion dialog here to gather parts/cost, but for MVP we can just mark it */}
-                <Button disabled={isPending} onClick={() => handleStatusChange("COMPLETED")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
+                <Button disabled={isPending} onClick={() => handleStatusChange("COMPLETED")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-foreground">
                   Complete
                 </Button>
               </div>
             )}
 
             {workOrder.status === "ON_HOLD" && workOrder.technicianId === currentUserId && (
-              <Button disabled={isPending} onClick={() => handleStatusChange("IN_PROGRESS")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button disabled={isPending} onClick={() => handleStatusChange("IN_PROGRESS")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-foreground">
                 Resume Work
               </Button>
             )}

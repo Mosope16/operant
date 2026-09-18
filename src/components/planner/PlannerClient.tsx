@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useTransition, useMemo } from "react";
 import { WorkOrder, User, Asset } from "@prisma/client";
@@ -74,7 +74,7 @@ export function PlannerClient({
     <div className="flex flex-col w-full h-full">
       <PlannerHeader baseDate={baseDate} />
       
-      <div className="border-b border-slate-800 bg-[#0a0f12]/80 p-4">
+      <div className="border-b border-border bg-background/80 p-4">
         <PlannerFilters technicians={technicians} currentUserId={currentUserId} />
       </div>
 

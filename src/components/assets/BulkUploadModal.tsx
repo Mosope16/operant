@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useRef, useTransition } from "react";
 import Papa from "papaparse";
@@ -152,11 +152,11 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
 
   const renderMappingSelect = (fieldKey: string, fieldLabel: string, isRequired: boolean) => (
     <div className="grid grid-cols-2 gap-4 items-center" key={fieldKey}>
-      <div className="text-sm font-medium text-slate-300">
+      <div className="text-sm font-medium text-foreground/80">
         {fieldLabel} {isRequired && <span className="text-rose-500">*</span>}
       </div>
       <select 
-        className="w-full bg-[#0a0f12] border border-slate-700 rounded-md p-2 text-sm text-white"
+        className="w-full bg-background border border-border rounded-md p-2 text-sm text-foreground"
         value={mapping[fieldKey] || ''}
         onChange={(e) => setMapping(prev => ({ ...prev, [fieldKey]: e.target.value }))}
       >
@@ -170,24 +170,24 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-[#11171d] border-slate-800 text-white">
+      <DialogContent className="sm:max-w-[600px] bg-muted border-border text-foreground">
         
         {step === 'UPLOAD' && (
           <>
             <DialogHeader>
               <DialogTitle>Import Assets</DialogTitle>
-              <DialogDescription className="text-slate-400">
+              <DialogDescription className="text-muted-foreground">
                 Upload a CSV containing your asset register.
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4 space-y-4">
               <div 
-                className="border-2 border-dashed border-slate-700 rounded-lg p-12 text-center hover:bg-slate-800/50 transition cursor-pointer"
+                className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:bg-muted/50 transition cursor-pointer"
                 onClick={() => fileInputRef.current?.click()}
               >
                 <UploadCloud className="mx-auto h-12 w-12 text-slate-500 mb-4" />
-                <p className="text-sm text-white font-medium">Click to upload CSV</p>
-                <p className="text-xs text-slate-400 mt-1">Maximum file size: 10 MB</p>
+                <p className="text-sm text-foreground font-medium">Click to upload CSV</p>
+                <p className="text-xs text-muted-foreground mt-1">Maximum file size: 10 MB</p>
                 <input 
                   type="file" 
                   ref={fileInputRef} 
@@ -221,10 +221,10 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
               </div>
             </div>
             <div className="mt-6 flex justify-between">
-              <Button variant="outline" onClick={() => setStep('UPLOAD')} className="border-slate-700 text-slate-300">
+              <Button variant="outline" onClick={() => setStep('UPLOAD')} className="border-border text-foreground/80">
                 Back
               </Button>
-              <Button onClick={handlePreview} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button onClick={handlePreview} className="bg-emerald-600 hover:bg-emerald-700 text-foreground">
                 Preview & Validate
               </Button>
             </div>
@@ -237,19 +237,19 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
               <DialogTitle>Preview Import</DialogTitle>
             </DialogHeader>
             <div className="mt-4 space-y-4">
-              <div className="bg-slate-800/50 rounded-lg p-4 flex items-center justify-between">
+              <div className="bg-muted/50 rounded-lg p-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="text-emerald-500 h-5 w-5" />
                   <div>
-                    <p className="font-medium text-white">{data.length} rows ready</p>
-                    <p className="text-sm text-slate-400">Database validation will occur during import.</p>
+                    <p className="font-medium text-foreground">{data.length} rows ready</p>
+                    <p className="text-sm text-muted-foreground">Database validation will occur during import.</p>
                   </div>
                 </div>
               </div>
 
-              <div className="border border-slate-700 rounded-md overflow-hidden max-h-[40vh] overflow-y-auto">
+              <div className="border border-border rounded-md overflow-hidden max-h-[40vh] overflow-y-auto">
                 <table className="w-full text-sm text-left">
-                  <thead className="bg-slate-800/80 text-slate-300 text-xs uppercase">
+                  <thead className="bg-muted/80 text-foreground/80 text-xs uppercase">
                     <tr>
                       <th className="px-4 py-3">Asset Code</th>
                       <th className="px-4 py-3">Asset Name</th>
@@ -258,26 +258,26 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                   </thead>
                   <tbody className="divide-y divide-slate-700/50">
                     {getMappedRows().slice(0, 50).map((row, i) => (
-                      <tr key={i} className="hover:bg-slate-800/30">
-                        <td className="px-4 py-3 font-mono text-slate-300">{row.assetCode}</td>
-                        <td className="px-4 py-3 text-white">{row.name}</td>
-                        <td className="px-4 py-3 text-slate-400">{row.locationName}</td>
+                      <tr key={i} className="hover:bg-muted/30">
+                        <td className="px-4 py-3 font-mono text-foreground/80">{row.assetCode}</td>
+                        <td className="px-4 py-3 text-foreground">{row.name}</td>
+                        <td className="px-4 py-3 text-muted-foreground">{row.locationName}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {data.length > 50 && (
-                  <div className="p-3 text-center text-xs text-slate-500 bg-slate-800/30 border-t border-slate-700">
+                  <div className="p-3 text-center text-xs text-slate-500 bg-muted/30 border-t border-border">
                     Showing first 50 rows...
                   </div>
                 )}
               </div>
             </div>
             <div className="mt-6 flex justify-between">
-              <Button variant="outline" onClick={() => setStep('MAP')} disabled={isPending} className="border-slate-700 text-slate-300">
+              <Button variant="outline" onClick={() => setStep('MAP')} disabled={isPending} className="border-border text-foreground/80">
                 Back
               </Button>
-              <Button onClick={handleImport} disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-white">
+              <Button onClick={handleImport} disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-foreground">
                 {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Import {data.length} Assets
               </Button>
@@ -293,17 +293,17 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
             <div className="mt-6 space-y-6">
               
               <div className="grid grid-cols-3 gap-4">
-                <div className="bg-slate-800/50 rounded-lg p-4 text-center">
+                <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <p className="text-3xl font-bold text-emerald-500">{importResult.imported}</p>
-                  <p className="text-xs text-slate-400 uppercase mt-1">Imported</p>
+                  <p className="text-xs text-muted-foreground uppercase mt-1">Imported</p>
                 </div>
-                <div className="bg-slate-800/50 rounded-lg p-4 text-center">
+                <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <p className="text-3xl font-bold text-amber-500">{importResult.skipped?.length || 0}</p>
-                  <p className="text-xs text-slate-400 uppercase mt-1">Skipped</p>
+                  <p className="text-xs text-muted-foreground uppercase mt-1">Skipped</p>
                 </div>
-                <div className="bg-slate-800/50 rounded-lg p-4 text-center">
+                <div className="bg-muted/50 rounded-lg p-4 text-center">
                   <p className="text-3xl font-bold text-rose-500">{importResult.errors?.length || 0}</p>
-                  <p className="text-xs text-slate-400 uppercase mt-1">Failed</p>
+                  <p className="text-xs text-muted-foreground uppercase mt-1">Failed</p>
                 </div>
               </div>
 
@@ -312,7 +312,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                   <h4 className="text-sm font-semibold text-rose-400 flex items-center gap-2 mb-3">
                     <AlertCircle className="h-4 w-4" /> Import Errors
                   </h4>
-                  <ul className="space-y-2 text-sm text-slate-300">
+                  <ul className="space-y-2 text-sm text-foreground/80">
                     {importResult.errors.map((e: any, i: number) => (
                       <li key={i} className="flex gap-3">
                         <span className="text-slate-500 shrink-0 w-12">Row {e.row}</span>
@@ -325,7 +325,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
             </div>
             
             <div className="mt-8 flex justify-end">
-              <Button onClick={() => handleOpenChange(false)} className="bg-slate-700 hover:bg-slate-600 text-white">
+              <Button onClick={() => handleOpenChange(false)} className="bg-muted/80 hover:bg-muted/60 text-foreground">
                 Close & View Assets
               </Button>
             </div>

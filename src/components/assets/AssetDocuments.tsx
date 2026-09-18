@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState, useEffect, useTransition, useRef } from "react";
 import { AssetDocument } from "@prisma/client";
@@ -86,8 +86,8 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
         </h3>
       </div>
       
-      <div className="bg-[#11171d] rounded-lg border border-slate-800 border-dashed p-6 text-center">
-        <p className="text-sm text-slate-400 mb-4">Upload manuals, receipts, photos, etc.</p>
+      <div className="bg-muted rounded-lg border border-border border-dashed p-6 text-center">
+        <p className="text-sm text-muted-foreground mb-4">Upload manuals, receipts, photos, etc.</p>
         
         <input 
           type="file" 
@@ -102,7 +102,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
           disabled={isPending}
           variant="outline" 
           size="sm" 
-          className="border-slate-700 text-slate-300 hover:bg-slate-800 hover:text-white"
+          className="border-border text-foreground/80 hover:bg-muted hover:text-foreground"
         >
           {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
           Upload Document
@@ -116,14 +116,14 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
       ) : documents.length > 0 ? (
         <div className="space-y-2 mt-4">
           {documents.map((doc) => (
-            <div key={doc.id} className="bg-[#11171d] border border-slate-800 rounded-lg p-3 flex items-center justify-between group">
+            <div key={doc.id} className="bg-muted border border-border rounded-lg p-3 flex items-center justify-between group">
               <div className="flex items-center gap-3 overflow-hidden">
-                <div className="shrink-0 p-2 bg-slate-800/50 rounded-md">
+                <div className="shrink-0 p-2 bg-muted/50 rounded-md">
                   {getFileIcon(doc.mimeType)}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-white truncate">{doc.name}</p>
-                  <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                  <p className="text-sm font-medium text-foreground truncate">{doc.name}</p>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                     <span className="uppercase">{doc.mimeType?.split('/')[1] || doc.type || 'FILE'}</span>
                     <span>•</span>
                     <span>{formatFileSize(doc.size)}</span>
@@ -134,7 +134,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
               </div>
               <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                 <a href={doc.documentUrl} target="_blank" rel="noopener noreferrer">
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-white hover:bg-slate-800">
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted">
                     <Download className="h-4 w-4" />
                   </Button>
                 </a>
@@ -143,7 +143,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
                   size="icon" 
                   onClick={() => handleDelete(doc.id, doc.documentUrl)}
                   disabled={isPending}
-                  className="h-8 w-8 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10"
+                  className="h-8 w-8 text-muted-foreground hover:text-rose-500 hover:bg-rose-500/10"
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>

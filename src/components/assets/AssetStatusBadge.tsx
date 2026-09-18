@@ -1,4 +1,4 @@
-import { AssetStatus } from "@prisma/client";
+﻿import { AssetStatus } from "@prisma/client";
 import { cn } from "@/lib/utils";
 import { CheckCircle2, AlertTriangle, AlertCircle, Wrench, XOctagon, Archive } from "lucide-react";
 
@@ -31,12 +31,12 @@ const statusConfig: Record<AssetStatus, { label: string; icon: React.ElementType
   RETIRED: {
     label: "Retired",
     icon: XOctagon,
-    classes: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    classes: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
   },
   ARCHIVED: {
     label: "Archived",
     icon: Archive,
-    classes: "bg-slate-500/10 text-slate-400 border-slate-500/20",
+    classes: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
   },
 };
 

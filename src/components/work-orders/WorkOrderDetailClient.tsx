@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -89,21 +89,21 @@ export default function WorkOrderDetailClient({
       </div>
 
       {/* Asset Info Card */}
-      <Card className="bg-slate-900/50 border-slate-800">
+      <Card className="bg-muted/50 border-border">
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm text-slate-400">Asset Information</CardTitle>
+          <CardTitle className="text-sm text-muted-foreground">Asset Information</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="font-semibold">{workOrder.asset.name}</p>
-          <p className="text-sm text-slate-400">{workOrder.asset.location?.name || "No location"}</p>
+          <p className="text-sm text-muted-foreground">{workOrder.asset.location?.name || "No location"}</p>
         </CardContent>
       </Card>
 
       {/* Checklist */}
       {checklist.length > 0 && (
-        <Card className="bg-slate-900/50 border-slate-800">
+        <Card className="bg-muted/50 border-border">
           <CardHeader className="pb-2">
-            <div className="flex items-center gap-2 text-slate-400">
+            <div className="flex items-center gap-2 text-muted-foreground">
               <ListTodo className="w-4 h-4" />
               <CardTitle className="text-sm">Maintenance Checklist</CardTitle>
             </div>
@@ -121,7 +121,7 @@ export default function WorkOrderDetailClient({
                 <label 
                   htmlFor={`chk-${item.id}`} 
                   className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${
-                    item.isCompleted ? 'text-slate-500 line-through' : 'text-slate-200'
+                    item.isCompleted ? 'text-slate-500 line-through' : 'text-foreground'
                   }`}
                 >
                   {item.text}
@@ -134,11 +134,11 @@ export default function WorkOrderDetailClient({
 
       {/* Evidence Upload (Only if IN_PROGRESS or COMPLETED with image) */}
       {(currentStatus === "IN_PROGRESS" || (currentStatus === "COMPLETED" && imagePreview)) && (
-        <Card className="bg-slate-900/50 border-slate-800 overflow-hidden">
+        <Card className="bg-muted/50 border-border overflow-hidden">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-slate-400">Completion Evidence</CardTitle>
+            <CardTitle className="text-sm text-muted-foreground">Completion Evidence</CardTitle>
           </CardHeader>
-          <CardContent className="flex flex-col items-center justify-center p-6 bg-slate-950/50 min-h-[200px]">
+          <CardContent className="flex flex-col items-center justify-center p-6 bg-background/50 min-h-[200px]">
             {imagePreview ? (
               <img src={imagePreview} alt="Evidence" className="w-full h-auto rounded-md object-cover max-h-[300px]" />
             ) : (
@@ -153,10 +153,10 @@ export default function WorkOrderDetailClient({
       )}
 
       {/* Floating Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-slate-800 shadow-xl md:static md:bg-transparent md:border-0 md:p-0 md:shadow-none">
+      <div className="fixed bottom-0 left-0 right-0 p-4 bg-background border-t border-border shadow-xl md:static md:bg-transparent md:border-0 md:p-0 md:shadow-none">
         {currentStatus === "OPEN" && (
           <Button 
-            className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg"
+            className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-500 text-foreground rounded-xl shadow-lg"
             onClick={() => handleStatusChange("IN_PROGRESS")}
             disabled={isUpdating}
           >
@@ -167,7 +167,7 @@ export default function WorkOrderDetailClient({
         
         {currentStatus === "IN_PROGRESS" && (
           <Button 
-            className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg"
+            className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-500 text-foreground rounded-xl shadow-lg"
             onClick={() => handleStatusChange("COMPLETED")}
             disabled={isUpdating || !imagePreview || hasIncompleteChecklist} // Require image and completed checklist
           >

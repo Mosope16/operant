@@ -1,4 +1,4 @@
-export default function WorkspaceGeneralPage() {
+﻿export default function WorkspaceGeneralPage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
@@ -22,7 +22,7 @@ export default function WorkspaceGeneralPage() {
           </div>
         </div>
 
-        <button className="bg-emerald-600 text-white hover:bg-emerald-700 px-4 py-2 rounded-md font-medium text-sm transition-colors mt-4">
+        <button className="bg-emerald-600 text-foreground hover:bg-emerald-700 px-4 py-2 rounded-md font-medium text-sm transition-colors mt-4">
           Save Settings
         </button>
       </div>

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo } from "react";
 import type { User } from "@prisma/client";
@@ -104,13 +104,13 @@ export function AppNavigation({ user }: { user: User }) {
                   "flex items-center gap-3 rounded-lg px-3 h-9 text-sm font-medium transition-all border",
                   isActive
                     ? "bg-emerald-500/10 border-emerald-500/10 text-emerald-600 dark:text-emerald-500"
-                    : "border-transparent text-slate-500 dark:text-slate-400 hover:bg-muted/50 hover:text-foreground"
+                    : "border-transparent text-slate-500 dark:text-muted-foreground hover:bg-muted/50 hover:text-foreground"
                 )}
               >
                 <item.icon
                   className={cn(
                     "w-[18px] h-[18px] shrink-0",
-                    isActive ? "text-emerald-600 dark:text-emerald-500" : "text-slate-400 dark:text-slate-500"
+                    isActive ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground dark:text-slate-500"
                   )}
                 />
                 {item.name}
