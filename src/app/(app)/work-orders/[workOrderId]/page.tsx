@@ -19,7 +19,10 @@ export default async function WorkOrderDetailPage({
     include: { 
       asset: {
         include: { location: true }
-      } 
+      },
+      checklistItems: {
+        orderBy: { createdAt: 'asc' }
+      }
     },
   });
 
@@ -27,9 +30,26 @@ export default async function WorkOrderDetailPage({
     notFound();
   }
 
+  const safeWorkOrder = {
+    id: workOrder.id,
+    title: workOrder.title,
+    status: workOrder.status,
+    priority: workOrder.priority,
+    imageUrl: workOrder.imageUrl,
+    asset: {
+      name: workOrder.asset.name,
+      location: workOrder.asset.location ? { name: workOrder.asset.location.name } : null
+    },
+    checklistItems: workOrder.checklistItems.map(item => ({
+      id: item.id,
+      text: item.text,
+      isCompleted: item.isCompleted
+    }))
+  };
+
   return (
     <div className="max-w-md mx-auto w-full">
-      <WorkOrderDetailClient workOrder={serializeDecimals(workOrder)} orgId={orgId} />
+      <WorkOrderDetailClient workOrder={safeWorkOrder} orgId={orgId} />
     </div>
   );
 }

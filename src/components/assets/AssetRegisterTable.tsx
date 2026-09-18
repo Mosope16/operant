@@ -18,8 +18,9 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
   const someSelected = selectedIds.length > 0 && selectedIds.length < assets.length;
 
   return (
-    <div className="rounded-md border border-slate-800 bg-[#0a0f12] overflow-x-auto">
-      <Table>
+    <>
+      <div className="hidden md:block rounded-md border border-slate-800 bg-[#0a0f12] overflow-x-auto">
+        <Table className="min-w-[900px]">
         <TableHeader className="bg-[#0a0f12]/50 border-b border-slate-800">
           <TableRow className="hover:bg-transparent border-none">
             <TableHead className="w-12 text-center border-r border-slate-800/50">
@@ -92,7 +93,66 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
             })
           )}
         </TableBody>
-      </Table>
-    </div>
+        </Table>
+      </div>
+
+      {/* Mobile Card View */}
+      <div className="flex flex-col gap-3 md:hidden">
+        {assets.length === 0 ? (
+          <div className="h-32 flex items-center justify-center text-slate-500 border border-slate-800 rounded-md bg-[#0a0f12]">
+            No assets found matching your criteria.
+          </div>
+        ) : (
+          assets.map((asset) => {
+            const lastService = asset.maintenanceRecords[0]?.performedAt;
+            const nextDue = asset.maintenancePlans[0]?.nextDueDate;
+            const isOverdue = nextDue && new Date(nextDue) < new Date();
+
+            return (
+              <div 
+                key={asset.id} 
+                onClick={() => onAssetClick(asset)}
+                className="flex flex-col gap-3 p-4 border border-slate-800 rounded-lg bg-[#0a0f12] active:scale-[0.98] transition-transform cursor-pointer group relative"
+              >
+                <div className="absolute top-4 right-4 z-10" onClick={(e) => e.stopPropagation()}>
+                  <Checkbox 
+                    checked={selectedIds.includes(asset.id)}
+                    onCheckedChange={(c) => onSelect(asset.id, !!c)}
+                    className="border-slate-600 data-[state=checked]:bg-emerald-500 data-[state=checked]:border-emerald-500"
+                  />
+                </div>
+                
+                <div className="flex flex-col pr-8">
+                  <span className="font-medium text-emerald-500 text-sm">{asset.assetCode}</span>
+                  <span className="font-semibold text-slate-200 mt-0.5">{asset.name}</span>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <AssetStatusBadge status={asset.status} />
+                  <span className="text-xs text-slate-500">
+                    {asset.location?.name || "No location"}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-slate-800/50">
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Last Service</span>
+                    <span className="text-xs text-slate-300">
+                      {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Next Due</span>
+                    <span className={isOverdue ? "text-xs text-rose-500 font-medium" : "text-xs text-slate-300"}>
+                      {nextDue ? format(new Date(nextDue), 'MMM dd, yyyy') : '—'}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </>
   );
 }

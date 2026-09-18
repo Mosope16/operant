@@ -8,6 +8,7 @@ import { createAsset } from "@/app/actions/assets";
 import { AssetCategory, Department, Location } from "@prisma/client";
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface RegisterAssetSheetProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ interface RegisterAssetSheetProps {
 export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations, departments }: RegisterAssetSheetProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   function action(formData: FormData) {
     setError(null);
@@ -35,7 +37,10 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl bg-[#0a0f12] border-l border-slate-800 p-0 flex flex-col">
+      <SheetContent 
+        side={isDesktop ? "right" : "bottom"} 
+        className="sm:max-w-xl bg-[#0a0f12] border-slate-800 p-0 flex flex-col data-[side=bottom]:max-h-[90vh] data-[side=bottom]:rounded-t-2xl"
+      >
         <div className="p-6 relative border-b border-slate-800/50 shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
           <SheetHeader>
@@ -78,7 +83,7 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
                     </SelectTrigger>
                     <SelectContent className="bg-[#11171d] border-slate-800">
                       {categories.map((c) => (
-                        <SelectItem key={c.id} value={c.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{c.name}</SelectItem>
+                        <SelectItem key={c.id} value={c.id} label={c.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">{c.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -119,7 +124,7 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
                     <SelectContent className="bg-[#11171d] border-slate-800">
                       <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
                       {departments.map((d) => (
-                        <SelectItem key={d.id} value={d.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{d.name}</SelectItem>
+                        <SelectItem key={d.id} value={d.id} label={d.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">{d.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -133,7 +138,7 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
                     <SelectContent className="bg-[#11171d] border-slate-800">
                       <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
                       {locations.map((l) => (
-                        <SelectItem key={l.id} value={l.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{l.name}</SelectItem>
+                        <SelectItem key={l.id} value={l.id} label={l.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">{l.name}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>

@@ -1,5 +1,21 @@
+
 - [x] Update Prisma schema (`Invitation` model, relations, enums) and `db push`
-- [x] Create `src/lib/services/team.service.ts` with business logic (invite, resend, revoke, accept)
+- [x] Install `tsx` and configure `package.json`
+- [x] Create `prisma/seed/index.ts`
+- [x] Create `prisma/seed/users.ts`
+- [x] Create `prisma/seed/locations.ts`
+- [x] Create `prisma/seed/assets.ts`
+- [x] Create `prisma/seed/maintenance.ts`
+- [x] Create `prisma/seed/work-orders.ts`
+- [x] Create `prisma/seed/inventory.ts`
+- [x] Create `prisma/seed/system.ts`
+- [x] Run `npx prisma db push`
+- [x] Update `prisma/seed/work-orders.ts` to attach mock checklists
+- [x] Run `npx prisma db seed` to update database
+- [x] Modify `src/app/actions/checklists.ts` server actions
+- [x] Modify `src/components/work-orders/WorkOrderDetailClient.tsx` UI
+- [x] Modify Work Order fetching query to include `checklistItems`
+- [x] Verify checklist functionality in UI
 - [x] Update `src/lib/services/email.service.ts` with `sendTeamInviteEmail` mock
 - [x] Update `src/app/actions/team.ts` with thin server action wrappers
 - [x] Create `InviteMemberDialog` component

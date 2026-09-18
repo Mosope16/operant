@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { updateWorkOrderStatus } from "@/app/actions/work-orders";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Camera, CheckCircle2, PlayCircle, Loader2 } from "lucide-react";
+import { Camera, CheckCircle2, PlayCircle, Loader2, ListTodo } from "lucide-react";
+import { Checkbox } from "@/components/ui/checkbox";
+import { toggleChecklistItem } from "@/app/actions/checklists";
 
 type WorkOrderWithAsset = {
   id: string;
@@ -14,6 +16,7 @@ type WorkOrderWithAsset = {
   priority: string;
   imageUrl: string | null;
   asset: { name: string; location: { name: string } | null };
+  checklistItems?: { id: string; text: string; isCompleted: boolean }[];
 };
 
 export default function WorkOrderDetailClient({
@@ -26,6 +29,9 @@ export default function WorkOrderDetailClient({
   const [isUpdating, setIsUpdating] = useState(false);
   const [currentStatus, setCurrentStatus] = useState(workOrder.status);
   const [imagePreview, setImagePreview] = useState<string | null>(workOrder.imageUrl);
+  const [checklist, setChecklist] = useState(workOrder.checklistItems || []);
+
+  const hasIncompleteChecklist = checklist.some(item => !item.isCompleted);
 
   const handleStatusChange = async (newStatus: "IN_PROGRESS" | "COMPLETED") => {
     setIsUpdating(true);
@@ -41,6 +47,18 @@ export default function WorkOrderDetailClient({
       console.error("Failed to update status", error);
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleToggleChecklist = async (itemId: string, checked: boolean) => {
+    // Optimistic update
+    setChecklist(prev => prev.map(item => item.id === itemId ? { ...item, isCompleted: checked } : item));
+    try {
+      await toggleChecklistItem(itemId, checked);
+    } catch (error) {
+      // Revert on error
+      setChecklist(prev => prev.map(item => item.id === itemId ? { ...item, isCompleted: !checked } : item));
+      console.error("Failed to toggle checklist item", error);
     }
   };
 
@@ -81,6 +99,39 @@ export default function WorkOrderDetailClient({
         </CardContent>
       </Card>
 
+      {/* Checklist */}
+      {checklist.length > 0 && (
+        <Card className="bg-slate-900/50 border-slate-800">
+          <CardHeader className="pb-2">
+            <div className="flex items-center gap-2 text-slate-400">
+              <ListTodo className="w-4 h-4" />
+              <CardTitle className="text-sm">Maintenance Checklist</CardTitle>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {checklist.map(item => (
+              <div key={item.id} className="flex items-start space-x-3">
+                <Checkbox 
+                  id={`chk-${item.id}`} 
+                  checked={item.isCompleted} 
+                  onCheckedChange={(c) => handleToggleChecklist(item.id, c as boolean)}
+                  disabled={currentStatus !== "IN_PROGRESS"}
+                  className="mt-0.5"
+                />
+                <label 
+                  htmlFor={`chk-${item.id}`} 
+                  className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${
+                    item.isCompleted ? 'text-slate-500 line-through' : 'text-slate-200'
+                  }`}
+                >
+                  {item.text}
+                </label>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
+
       {/* Evidence Upload (Only if IN_PROGRESS or COMPLETED with image) */}
       {(currentStatus === "IN_PROGRESS" || (currentStatus === "COMPLETED" && imagePreview)) && (
         <Card className="bg-slate-900/50 border-slate-800 overflow-hidden">
@@ -118,10 +169,10 @@ export default function WorkOrderDetailClient({
           <Button 
             className="w-full h-14 text-lg bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl shadow-lg"
             onClick={() => handleStatusChange("COMPLETED")}
-            disabled={isUpdating || !imagePreview} // Require image to complete
+            disabled={isUpdating || !imagePreview || hasIncompleteChecklist} // Require image and completed checklist
           >
             {isUpdating ? <Loader2 className="w-6 h-6 animate-spin mr-2" /> : <CheckCircle2 className="w-6 h-6 mr-2" />}
-            {imagePreview ? "Complete Work Order" : "Photo Required to Complete"}
+            {hasIncompleteChecklist ? "Complete Checklist First" : imagePreview ? "Complete Work Order" : "Photo Required to Complete"}
           </Button>
         )}
       </div>

@@ -8,6 +8,7 @@ import { format } from "date-fns";
 import { assignWorkOrder, updateWorkOrderStatus } from "@/app/actions/work-orders";
 import { useState, useTransition } from "react";
 import { Badge } from "@/components/ui/badge";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
@@ -23,6 +24,7 @@ interface WorkOrderDetailSheetProps {
 
 export function WorkOrderDetailSheet({ workOrder, isOpen, onOpenChange, currentUserId }: WorkOrderDetailSheetProps) {
   const [isPending, startTransition] = useTransition();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   if (!workOrder) return null;
 
@@ -42,7 +44,10 @@ export function WorkOrderDetailSheet({ workOrder, isOpen, onOpenChange, currentU
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-md overflow-y-auto">
+      <SheetContent 
+        side={isDesktop ? "right" : "bottom"} 
+        className="w-full sm:max-w-md overflow-y-auto data-[side=bottom]:max-h-[90vh] data-[side=bottom]:rounded-t-2xl"
+      >
         <SheetHeader className="mb-6">
           <div className="flex items-center justify-between">
             <span className="text-sm font-medium text-emerald-600">{workOrder.workOrderNumber}</span>

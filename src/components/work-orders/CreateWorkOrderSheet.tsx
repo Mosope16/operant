@@ -8,6 +8,7 @@ import { createWorkOrder } from "@/app/actions/work-orders";
 import { Asset, User } from "@prisma/client";
 import { useState, useTransition } from "react";
 import { Loader2 } from "lucide-react";
+import { useMediaQuery } from "@/hooks/use-media-query";
 
 interface CreateWorkOrderSheetProps {
   isOpen: boolean;
@@ -18,6 +19,7 @@ interface CreateWorkOrderSheetProps {
 
 export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians }: CreateWorkOrderSheetProps) {
   const [isPending, startTransition] = useTransition();
+  const isDesktop = useMediaQuery("(min-width: 768px)");
 
   function action(formData: FormData) {
     startTransition(async () => {
@@ -28,7 +30,10 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="sm:max-w-xl bg-[#0a0f12] border-l border-slate-800 p-0 flex flex-col">
+      <SheetContent 
+        side={isDesktop ? "right" : "bottom"} 
+        className="sm:max-w-xl bg-[#0a0f12] border-slate-800 p-0 flex flex-col data-[side=bottom]:max-h-[90vh] data-[side=bottom]:rounded-t-2xl"
+      >
         <div className="p-6 relative border-b border-slate-800/50 shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
           <SheetHeader>
@@ -71,7 +76,7 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
                   </SelectTrigger>
                   <SelectContent className="bg-[#11171d] border-slate-800">
                     {assets.map((asset) => (
-                      <SelectItem key={asset.id} value={asset.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">
+                      <SelectItem key={asset.id} value={asset.id} label={asset.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">
                         {asset.name}
                       </SelectItem>
                     ))}
@@ -124,7 +129,7 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
                 <SelectContent className="bg-[#11171d] border-slate-800">
                   <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">Leave unassigned</SelectItem>
                   {technicians.map((tech) => (
-                    <SelectItem key={tech.id} value={tech.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">
+                    <SelectItem key={tech.id} value={tech.id} label={`${tech.firstName} ${tech.lastName}`} className="focus:bg-emerald-500/10 focus:text-emerald-500">
                       {tech.firstName} {tech.lastName}
                     </SelectItem>
                   ))}

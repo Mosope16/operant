@@ -363,6 +363,7 @@ model WorkOrder {
   updatedAt DateTime @updatedAt
 
   comments           WorkOrderComment[]
+  checklistItems     WorkOrderChecklistItem[]
   parts              WorkOrderPart[]
   maintenanceRecords MaintenanceRecord[]
 
@@ -388,6 +389,21 @@ model WorkOrderComment {
 
   @@index([workOrderId])
   @@index([userId])
+}
+
+model WorkOrderChecklistItem {
+  id          String    @id @default(uuid())
+  workOrderId String
+  workOrder   WorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  
+  text        String
+  isCompleted Boolean   @default(false)
+  completedAt DateTime?
+
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([workOrderId])
 }
 
 model MaintenanceRecord {
