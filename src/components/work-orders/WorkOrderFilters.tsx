@@ -91,15 +91,6 @@ export function WorkOrderFilters({
 
       <div className="flex items-center gap-2 border rounded-md p-1 bg-muted/50 w-full md:w-auto justify-center md:justify-start">
         <Button 
-          variant={viewMode === "BOARD" ? "secondary" : "ghost"} 
-          size="sm" 
-          className="h-8 px-3"
-          onClick={() => setViewMode("BOARD")}
-        >
-          <LayoutGrid className="w-4 h-4 mr-2" />
-          Board
-        </Button>
-        <Button 
           variant={viewMode === "TABLE" ? "secondary" : "ghost"} 
           size="sm" 
           className="h-8 px-3"
@@ -107,6 +98,15 @@ export function WorkOrderFilters({
         >
           <List className="w-4 h-4 mr-2" />
           Table
+        </Button>
+        <Button 
+          variant={viewMode === "BOARD" ? "secondary" : "ghost"} 
+          size="sm" 
+          className="h-8 px-3"
+          onClick={() => setViewMode("BOARD")}
+        >
+          <LayoutGrid className="w-4 h-4 mr-2" />
+          Board
         </Button>
       </div>
       

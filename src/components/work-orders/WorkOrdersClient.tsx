@@ -24,7 +24,7 @@ interface WorkOrdersClientProps {
 
 export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, technicians }: WorkOrdersClientProps) {
   const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<"BOARD" | "TABLE">("BOARD");
+  const [viewMode, setViewMode] = useState<"BOARD" | "TABLE">("TABLE");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");

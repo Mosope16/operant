@@ -6,6 +6,7 @@ import { Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { AppNavigation } from "./AppNavigation";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default async function OrgLayout({
   children,
@@ -19,7 +20,7 @@ export default async function OrgLayout({
   }
 
   return (
-    <div className="flex h-screen w-full bg-background text-foreground dark">
+    <div className="flex h-screen w-full bg-background text-foreground">
       <aside className="hidden w-60 border-r bg-muted/20 md:flex md:flex-col">
         <div className="flex h-14 items-center border-b px-4 lg:h-[60px] lg:px-6 shrink-0">
           <Link href="/" className="flex items-center gap-3">
@@ -49,12 +50,12 @@ export default async function OrgLayout({
         </div>
       </aside>
       <div className="flex flex-col flex-1 h-screen overflow-hidden">
-        <header className="flex h-14 items-center gap-4 border-b border-slate-800 bg-[#0a0f12] px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
+        <header className="flex h-14 items-center gap-4 border-b border-border bg-background px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
           <div className="flex items-center gap-4">
             <Sheet>
               <SheetTrigger
                 render={
-                  <Button variant="outline" size="icon" className="shrink-0 md:hidden bg-[#11171d] border-slate-800 text-slate-300 hover:text-white" />
+                  <Button variant="outline" size="icon" className="shrink-0 md:hidden" />
                 }
               >
                 <Menu className="h-5 w-5" />
@@ -90,7 +91,7 @@ export default async function OrgLayout({
             <div className="font-semibold hidden md:block">Operant Workspace</div>
           </div>
           <div className="flex gap-4 items-center">
-            {/* Additional header actions could go here */}
+            <ThemeToggle className="text-muted-foreground hover:text-foreground" />
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 overflow-y-auto">
