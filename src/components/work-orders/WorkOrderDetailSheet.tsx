@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { WorkOrder, Asset, User, WorkOrderPriority } from "@prisma/client";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
@@ -24,7 +24,8 @@ interface WorkOrderDetailSheetProps {
 
 export function WorkOrderDetailSheet({ workOrder, isOpen, onOpenChange, currentUserId }: WorkOrderDetailSheetProps) {
   const [isPending, startTransition] = useTransition();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isDesktopQuery = useMediaQuery("(min-width: 768px)");
+  const isDesktop = isDesktopQuery ?? true;
 
   if (!workOrder) return null;
 

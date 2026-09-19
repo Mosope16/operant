@@ -121,7 +121,7 @@ export default function WorkOrderDetailClient({
                 <label 
                   htmlFor={`chk-${item.id}`} 
                   className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70 ${
-                    item.isCompleted ? 'text-slate-500 line-through' : 'text-foreground'
+                    item.isCompleted ? 'text-muted-foreground line-through' : 'text-foreground'
                   }`}
                 >
                   {item.text}
@@ -143,7 +143,7 @@ export default function WorkOrderDetailClient({
               <img src={imagePreview} alt="Evidence" className="w-full h-auto rounded-md object-cover max-h-[300px]" />
             ) : (
               <label className="flex flex-col items-center justify-center w-full h-full cursor-pointer hover:text-emerald-400 transition-colors">
-                <Camera className="w-12 h-12 mb-2 text-slate-500" />
+                <Camera className="w-12 h-12 mb-2 text-muted-foreground" />
                 <span className="text-sm font-medium">Tap to capture photo</span>
                 <input type="file" accept="image/*" capture="environment" className="hidden" onChange={handleImageCapture} />
               </label>

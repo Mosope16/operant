@@ -1,4 +1,4 @@
-﻿import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +21,8 @@ interface RegisterAssetSheetProps {
 export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations, departments }: RegisterAssetSheetProps) {
   const [isPending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isDesktopQuery = useMediaQuery("(min-width: 768px)");
+  const isDesktop = isDesktopQuery ?? true;
 
   function action(formData: FormData) {
     setError(null);
@@ -122,7 +123,7 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
                       <SelectValue placeholder="Unassigned" />
                     </SelectTrigger>
                     <SelectContent className="bg-muted border-border">
-                      <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
+                      <SelectItem value="unassigned" className="text-muted-foreground italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
                       {departments.map((d) => (
                         <SelectItem key={d.id} value={d.id} label={d.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">{d.name}</SelectItem>
                       ))}
@@ -136,7 +137,7 @@ export function RegisterAssetSheet({ isOpen, onOpenChange, categories, locations
                       <SelectValue placeholder="Unassigned" />
                     </SelectTrigger>
                     <SelectContent className="bg-muted border-border">
-                      <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
+                      <SelectItem value="unassigned" className="text-muted-foreground italic focus:bg-emerald-500/10 focus:text-emerald-500">None</SelectItem>
                       {locations.map((l) => (
                         <SelectItem key={l.id} value={l.id} label={l.name} className="focus:bg-emerald-500/10 focus:text-emerald-500">{l.name}</SelectItem>
                       ))}

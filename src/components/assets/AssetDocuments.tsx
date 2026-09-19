@@ -81,7 +81,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-xs font-bold text-slate-500 tracking-wider uppercase flex items-center gap-2">
+        <h3 className="text-xs font-bold text-muted-foreground tracking-wider uppercase flex items-center gap-2">
           <FileText className="w-4 h-4" /> Documents
         </h3>
       </div>
@@ -111,7 +111,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
 
       {isLoading ? (
         <div className="flex justify-center p-4">
-          <Loader2 className="h-5 w-5 animate-spin text-slate-500" />
+          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
         </div>
       ) : documents.length > 0 ? (
         <div className="space-y-2 mt-4">

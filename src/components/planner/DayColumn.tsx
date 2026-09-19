@@ -47,7 +47,7 @@ export function DayColumn({ date, workOrders, onReschedule, currentUserId }: Day
         "text-center py-3 border-b border-border",
         today ? "border-emerald-900/50" : ""
       )}>
-        <div className="text-xs font-semibold text-slate-500 mb-1">{format(date, "EEE").toUpperCase()}</div>
+        <div className="text-xs font-semibold text-muted-foreground mb-1">{format(date, "EEE").toUpperCase()}</div>
         <div className={cn(
           "text-xl font-bold",
           today ? "text-emerald-500" : "text-foreground/80"

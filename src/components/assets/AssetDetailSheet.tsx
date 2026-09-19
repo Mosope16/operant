@@ -1,4 +1,4 @@
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+﻿import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { AssetStatusBadge } from "./AssetStatusBadge";
 import { Asset, Location, Department, AssetCategory, MaintenanceRecord, MaintenancePlan } from "@prisma/client";
@@ -41,7 +41,7 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
           
           {/* Information Section */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-slate-500 tracking-wider uppercase flex items-center gap-2">
+            <h3 className="text-xs font-bold text-muted-foreground tracking-wider uppercase flex items-center gap-2">
               <Info className="w-4 h-4" /> Information
             </h3>
             
@@ -65,14 +65,14 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
                 <span className="text-sm text-muted-foreground">Location</span>
                 <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-slate-500" />
+                  <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
                   {asset.location?.name || '—'}
                 </span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
                 <span className="text-sm text-muted-foreground">Department</span>
                 <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-slate-500" />
+                  <Building className="w-3.5 h-3.5 text-muted-foreground" />
                   {asset.department?.name || '—'}
                 </span>
               </div>
@@ -81,7 +81,7 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
 
           {/* Maintenance Section */}
           <div className="space-y-4">
-            <h3 className="text-xs font-bold text-slate-500 tracking-wider uppercase flex items-center gap-2">
+            <h3 className="text-xs font-bold text-muted-foreground tracking-wider uppercase flex items-center gap-2">
               <Wrench className="w-4 h-4" /> Maintenance
             </h3>
             

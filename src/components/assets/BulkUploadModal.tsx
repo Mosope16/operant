@@ -185,7 +185,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                 className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:bg-muted/50 transition cursor-pointer"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <UploadCloud className="mx-auto h-12 w-12 text-slate-500 mb-4" />
+                <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                 <p className="text-sm text-foreground font-medium">Click to upload CSV</p>
                 <p className="text-xs text-muted-foreground mt-1">Maximum file size: 10 MB</p>
                 <input 
@@ -212,11 +212,11 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
             </DialogHeader>
             <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-2">
               <div className="space-y-4">
-                <h4 className="text-xs font-bold text-slate-500 uppercase">Required Fields</h4>
+                <h4 className="text-xs font-bold text-muted-foreground uppercase">Required Fields</h4>
                 {REQUIRED_FIELDS.map(f => renderMappingSelect(f.key, f.label, true))}
               </div>
               <div className="space-y-4">
-                <h4 className="text-xs font-bold text-slate-500 uppercase">Optional Fields</h4>
+                <h4 className="text-xs font-bold text-muted-foreground uppercase">Optional Fields</h4>
                 {OPTIONAL_FIELDS.map(f => renderMappingSelect(f.key, f.label, false))}
               </div>
             </div>
@@ -267,7 +267,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                   </tbody>
                 </table>
                 {data.length > 50 && (
-                  <div className="p-3 text-center text-xs text-slate-500 bg-muted/30 border-t border-border">
+                  <div className="p-3 text-center text-xs text-muted-foreground bg-muted/30 border-t border-border">
                     Showing first 50 rows...
                   </div>
                 )}
@@ -315,7 +315,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                   <ul className="space-y-2 text-sm text-foreground/80">
                     {importResult.errors.map((e: any, i: number) => (
                       <li key={i} className="flex gap-3">
-                        <span className="text-slate-500 shrink-0 w-12">Row {e.row}</span>
+                        <span className="text-muted-foreground shrink-0 w-12">Row {e.row}</span>
                         <span>{e.message}</span>
                       </li>
                     ))}

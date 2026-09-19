@@ -1,4 +1,4 @@
-﻿import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +19,8 @@ interface CreateWorkOrderSheetProps {
 
 export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians }: CreateWorkOrderSheetProps) {
   const [isPending, startTransition] = useTransition();
-  const isDesktop = useMediaQuery("(min-width: 768px)");
+  const isDesktopQuery = useMediaQuery("(min-width: 768px)");
+  const isDesktop = isDesktopQuery ?? true; // null = not yet mounted, default to desktop
 
   function action(formData: FormData) {
     startTransition(async () => {
@@ -127,7 +128,7 @@ export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians
                   <SelectValue placeholder="Unassigned" />
                 </SelectTrigger>
                 <SelectContent className="bg-muted border-border">
-                  <SelectItem value="unassigned" className="text-slate-500 italic focus:bg-emerald-500/10 focus:text-emerald-500">Leave unassigned</SelectItem>
+                  <SelectItem value="unassigned" className="text-muted-foreground italic focus:bg-emerald-500/10 focus:text-emerald-500">Leave unassigned</SelectItem>
                   {technicians.map((tech) => (
                     <SelectItem key={tech.id} value={tech.id} label={`${tech.firstName} ${tech.lastName}`} className="focus:bg-emerald-500/10 focus:text-emerald-500">
                       {tech.firstName} {tech.lastName}

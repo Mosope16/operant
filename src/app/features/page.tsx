@@ -89,7 +89,7 @@ export default function FeaturesPage() {
         </div>
       </main>
 
-      <footer className="border-t border-border/50 py-12 text-center text-slate-500 text-sm mt-auto max-w-[1400px] w-full mx-auto px-6">
+      <footer className="border-t border-border/50 py-12 text-center text-muted-foreground text-sm mt-auto max-w-[1400px] w-full mx-auto px-6">
         <p>Copyright &copy; {new Date().getFullYear()} Operant.</p>
       </footer>
     </div>

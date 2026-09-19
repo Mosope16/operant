@@ -33,7 +33,7 @@ export function DraggableWorkOrder({ workOrder, currentUserId }: { workOrder: Pl
         onClick={() => setIsSheetOpen(true)}
         className="bg-muted border border-border rounded-lg p-3 cursor-grab active:cursor-grabbing hover:border-border transition-colors group shadow-sm flex flex-col min-h-[110px]"
       >
-        <div className="text-[11px] text-slate-500 mb-1 font-semibold tracking-wide">{workOrder.workOrderNumber}</div>
+        <div className="text-[11px] text-muted-foreground mb-1 font-semibold tracking-wide">{workOrder.workOrderNumber}</div>
         <div className="font-medium text-foreground text-sm leading-tight mb-2 group-hover:text-emerald-400 transition-colors line-clamp-2">
           {workOrder.title}
         </div>
@@ -56,7 +56,7 @@ export function DraggableWorkOrder({ workOrder, currentUserId }: { workOrder: Pl
             {workOrder.priority}
           </Badge>
           
-          <div className="text-[11px] font-medium text-slate-500 truncate max-w-[80px]">
+          <div className="text-[11px] font-medium text-muted-foreground truncate max-w-[80px]">
             {workOrder.technician ? workOrder.technician.firstName : "Unassigned"}
           </div>
         </div>

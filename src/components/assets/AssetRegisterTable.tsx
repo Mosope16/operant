@@ -41,7 +41,7 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
         <TableBody>
           {assets.length === 0 ? (
             <TableRow className="border-border hover:bg-muted/50 transition-colors">
-              <TableCell colSpan={7} className="h-32 text-center text-slate-500">
+              <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
                 No assets found matching your criteria.
               </TableCell>
             </TableRow>
@@ -99,7 +99,7 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
       {/* Mobile Card View */}
       <div className="flex flex-col gap-3 md:hidden">
         {assets.length === 0 ? (
-          <div className="h-32 flex items-center justify-center text-slate-500 border border-border rounded-md bg-background">
+          <div className="h-32 flex items-center justify-center text-muted-foreground border border-border rounded-md bg-background">
             No assets found matching your criteria.
           </div>
         ) : (
@@ -129,20 +129,20 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
                 
                 <div className="flex items-center gap-2">
                   <AssetStatusBadge status={asset.status} />
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-muted-foreground">
                     {asset.location?.name || "No location"}
                   </span>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2 mt-2 pt-3 border-t border-border/50">
                   <div className="flex flex-col">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Last Service</span>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Last Service</span>
                     <span className="text-xs text-foreground/80">
                       {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
                     </span>
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[10px] uppercase tracking-wider text-slate-500">Next Due</span>
+                    <span className="text-[10px] uppercase tracking-wider text-muted-foreground">Next Due</span>
                     <span className={isOverdue ? "text-xs text-rose-500 font-medium" : "text-xs text-foreground/80"}>
                       {nextDue ? format(new Date(nextDue), 'MMM dd, yyyy') : '—'}
                     </span>

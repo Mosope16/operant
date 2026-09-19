@@ -195,7 +195,7 @@ export default function LandingClient() {
       </main>
       
       {/* Footer */}
-      <footer className="border-t border-border/50 py-12 mt-12 text-center text-slate-500 text-sm max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
+      <footer className="border-t border-border/50 py-12 mt-12 text-center text-muted-foreground text-sm max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4 relative z-10">
         <div className="flex items-center gap-2">
            <OperantLogo className="w-6 h-6" />
            <span className="font-semibold text-foreground/80 tracking-tight">Operant</span>

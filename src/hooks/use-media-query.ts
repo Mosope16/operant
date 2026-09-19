@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 
-export function useMediaQuery(query: string) {
-  const [value, setValue] = useState(false);
+/**
+ * SSR-safe media query hook.
+ * Returns `null` on the server (and first render) to avoid hydration mismatches,
+ * then resolves to the real value after mount.
+ */
+export function useMediaQuery(query: string): boolean | null {
+  const [value, setValue] = useState<boolean | null>(null);
 
   useEffect(() => {
     function onChange(event: MediaQueryListEvent) {

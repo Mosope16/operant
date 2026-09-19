@@ -101,7 +101,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
           {/* Role Selection */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold text-slate-500 tracking-wider uppercase">
+              <Label className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
                 Role Template
               </Label>
               {isCustom && !isOwner && (
@@ -144,7 +144,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
 
           {/* Module Access */}
           <div className="space-y-4">
-            <Label className="text-xs font-bold text-slate-500 tracking-wider uppercase">
+            <Label className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
               Module Access
             </Label>
             <div className="space-y-3 p-1">
@@ -161,7 +161,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
                     />
                     <Label
                       htmlFor={m.viewPermission}
-                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-foreground'}`}
+                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-muted-foreground' : 'text-foreground'}`}
                     >
                       {m.label}
                     </Label>
@@ -173,7 +173,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
 
           {/* Admin Rights */}
           <div className="space-y-4">
-            <Label className="text-xs font-bold text-slate-500 tracking-wider uppercase">
+            <Label className="text-xs font-bold text-muted-foreground tracking-wider uppercase">
               Admin Rights
             </Label>
             <div className="space-y-3 p-1">
@@ -197,7 +197,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
                     />
                     <Label
                       htmlFor={m.managePermission}
-                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-slate-500' : 'text-foreground'}`}
+                      className={`text-sm font-medium leading-none peer-disabled:cursor-not-allowed ${!checked ? 'text-muted-foreground' : 'text-foreground'}`}
                     >
                       Manage {m.label}
                     </Label>

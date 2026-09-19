@@ -37,7 +37,7 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
     >
       <div className="p-4 border-b border-border">
         <h2 className="text-sm font-bold text-foreground/80 tracking-wider">UNSCHEDULED</h2>
-        <p className="text-xs text-slate-500 mt-1">{workOrders.length} work orders</p>
+        <p className="text-xs text-muted-foreground mt-1">{workOrders.length} work orders</p>
       </div>
       
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -45,7 +45,7 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
           <DraggableWorkOrder key={wo.id} workOrder={wo} currentUserId={currentUserId} />
         ))}
         {workOrders.length === 0 && (
-          <div className="text-center p-6 text-sm text-slate-500 border border-dashed border-border rounded-lg">
+          <div className="text-center p-6 text-sm text-muted-foreground border border-dashed border-border rounded-lg">
             No unscheduled work orders
           </div>
         )}
