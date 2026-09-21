@@ -12,10 +12,10 @@ export default function RegisterPage() {
   const handleSubmit = (formData: FormData) => {
     setError(null);
     startTransition(async () => {
-      try {
-        await signUp(formData);
-      } catch (err: any) {
-        setError(err.message || "Failed to register account");
+      const result = await signUp(formData);
+      // signUp calls redirect() on success — result only returned on error
+      if (result?.error) {
+        setError(result.error);
       }
     });
   };

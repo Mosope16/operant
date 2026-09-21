@@ -5,7 +5,13 @@ import { createSession, destroySession } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 import { prisma as globalDb } from "@/lib/db";
 
-export async function signUp(formData: FormData) {
+// --------------------------------------------------------------------------
+// Typed result — used by signIn and signUp so the client can read `.error`
+// without relying on caught thrown errors (which React sanitizes in prod).
+// --------------------------------------------------------------------------
+type ActionResult = { error: string } | { error: null };
+
+export async function signUp(formData: FormData): Promise<ActionResult> {
   const companyName = formData.get("companyName") as string;
   const firstName = formData.get("firstName") as string;
   const lastName = formData.get("lastName") as string;
@@ -13,7 +19,7 @@ export async function signUp(formData: FormData) {
   const password = formData.get("password") as string;
 
   if (!companyName || !firstName || !lastName || !email || !password) {
-    throw new Error("Missing required fields");
+    return { error: "All fields are required." };
   }
 
   const existingUser = await globalDb.user.findFirst({
@@ -21,7 +27,7 @@ export async function signUp(formData: FormData) {
   });
 
   if (existingUser) {
-    throw new Error("Email is already in use");
+    return { error: "An account with this email already exists." };
   }
 
   // Generate a unique slug for the tenant based on the company name
@@ -29,8 +35,8 @@ export async function signUp(formData: FormData) {
 
   const hashedPw = await hashPassword(password);
 
-  // Transaction: Tenant -> Admin -> Session
-  const tenantAndUser = await globalDb.$transaction(async (tx) => {
+  // Transaction: Tenant -> Admin User -> Session
+  const newUser = await globalDb.$transaction(async (tx) => {
     const tenant = await tx.tenant.create({
       data: {
         name: companyName,
@@ -50,7 +56,7 @@ export async function signUp(formData: FormData) {
       }
     });
 
-    // We can also scaffold default asset categories or departments here
+    // Scaffold default asset categories
     await tx.assetCategory.createMany({
       data: [
         { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
@@ -62,39 +68,40 @@ export async function signUp(formData: FormData) {
     return user;
   });
 
-  await createSession(tenantAndUser.id);
-  
+  await createSession(newUser.id);
+
   redirect("/dashboard");
 }
 
-export async function signIn(formData: FormData) {
+export async function signIn(formData: FormData): Promise<ActionResult> {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
   if (!email || !password) {
-    throw new Error("Missing required fields");
+    return { error: "Email and password are required." };
   }
 
+  // Look up user — let unexpected DB errors propagate (they'll appear in Vercel logs)
   const user = await globalDb.user.findFirst({
     where: { email }
   });
 
   if (!user) {
-    throw new Error("Invalid email or password");
+    return { error: "Invalid email or password." };
   }
 
   const isValid = await verifyPassword(password, user.passwordHash);
 
   if (!isValid) {
-    throw new Error("Invalid email or password");
+    return { error: "Invalid email or password." };
   }
 
   if (user.status !== "ACTIVE") {
-    throw new Error("Account is suspended or inactive");
+    return { error: "Your account is suspended or inactive. Please contact your administrator." };
   }
 
   await createSession(user.id);
-  
+
   redirect("/dashboard");
 }
 
@@ -105,9 +112,10 @@ export async function signOut() {
 
 export async function requestPasswordReset(formData: FormData) {
   const email = formData.get("email") as string;
-  if (!email) throw new Error("Email is required");
+  if (!email) return { error: "Email is required." };
 
   // Stub for password reset flow.
-  // In a real app, we'd generate a token, hash it, store in PasswordResetToken, and send an email via email.service.ts
+  // In production: generate a token, hash it, store in PasswordResetToken, send via email.service.ts
   console.log(`Password reset requested for ${email}`);
+  return { error: null };
 }

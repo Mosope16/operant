@@ -12,10 +12,11 @@ export default function SignInPage() {
   const handleSubmit = (formData: FormData) => {
     setError(null);
     startTransition(async () => {
-      try {
-        await signIn(formData);
-      } catch (err: any) {
-        setError(err.message || "Invalid credentials");
+      const result = await signIn(formData);
+      // If signIn succeeds it calls redirect() internally — result is never returned.
+      // We only reach here if it returned an error object.
+      if (result?.error) {
+        setError(result.error);
       }
     });
   };
@@ -75,7 +76,7 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={isPending}
-            className="inline-flex h-10 w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex h-10 w-full items-center justify-center rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50"
           >
             {isPending ? "Signing in..." : "Sign In"}
           </button>
