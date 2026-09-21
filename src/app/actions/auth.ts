@@ -22,51 +22,56 @@ type ActionResult = { error: string } | { error: null };
  * Creates the Tenant organisation and the corresponding Operant User record.
  */
 export async function provisionTenant(formData: FormData): Promise<ActionResult> {
-  const companyName = formData.get("companyName") as string;
-  const firstName = formData.get("firstName") as string;
-  const lastName = formData.get("lastName") as string;
-  const email = formData.get("email") as string;
+  try {
+    const companyName = (formData.get("companyName") as string)?.trim();
+    const firstName = (formData.get("firstName") as string)?.trim();
+    const lastName = (formData.get("lastName") as string)?.trim();
+    const email = (formData.get("email") as string)?.trim().toLowerCase();
 
-  if (!companyName || !firstName || !lastName || !email) {
-    return { error: "All fields are required." };
+    if (!companyName || !firstName || !lastName || !email) {
+      return { error: "All fields are required." };
+    }
+
+    // Check if this tenant/user already exists (idempotent re-runs are safe)
+    const existingUser = await prisma.user.findFirst({ where: { email } });
+    if (existingUser) {
+      return { error: null }; // Already provisioned — silent success
+    }
+
+    const slug = companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
+
+    await prisma.$transaction(async (tx) => {
+      const tenant = await tx.tenant.create({
+        data: { name: companyName, slug },
+      });
+
+      await tx.user.create({
+        data: {
+          tenantId: tenant.id,
+          email,
+          passwordHash: "", // No longer used — Better Auth owns credentials
+          firstName,
+          lastName,
+          role: "OWNER",
+          status: "ACTIVE",
+        },
+      });
+
+      // Scaffold default asset categories
+      await tx.assetCategory.createMany({
+        data: [
+          { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
+          { tenantId: tenant.id, name: "Electrical", description: "Electrical systems and panels" },
+          { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
+        ],
+      });
+    });
+
+    return { error: null };
+  } catch (error: any) {
+    console.error("[ProvisionTenant Error]", error);
+    return { error: error?.message || "Failed to set up organisation workspace." };
   }
-
-  // Check if this tenant/user already exists (idempotent re-runs are safe)
-  const existingUser = await prisma.user.findFirst({ where: { email } });
-  if (existingUser) {
-    return { error: null }; // Already provisioned — silent success
-  }
-
-  const slug = companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
-
-  await prisma.$transaction(async (tx) => {
-    const tenant = await tx.tenant.create({
-      data: { name: companyName, slug },
-    });
-
-    await tx.user.create({
-      data: {
-        tenantId: tenant.id,
-        email,
-        passwordHash: "", // No longer used — Better Auth owns credentials
-        firstName,
-        lastName,
-        role: "OWNER",
-        status: "ACTIVE",
-      },
-    });
-
-    // Scaffold default asset categories
-    await tx.assetCategory.createMany({
-      data: [
-        { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
-        { tenantId: tenant.id, name: "Electrical", description: "Electrical systems and panels" },
-        { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
-      ],
-    });
-  });
-
-  return { error: null };
 }
 
 /**

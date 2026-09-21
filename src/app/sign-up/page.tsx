@@ -18,10 +18,16 @@ export default function RegisterPage() {
   const handleGoogleSignUp = async () => {
     setError(null);
     setIsPending(true);
-    await signIn.social({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
+    try {
+      await signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+    } catch (err: any) {
+      console.error("[Google SignUp Error]", err);
+      setError(err?.message || "Could not connect to Google. Please try again.");
+      setIsPending(false);
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -29,45 +35,68 @@ export default function RegisterPage() {
     setError(null);
     setIsPending(true);
 
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-    const firstName = formData.get("firstName") as string;
-    const lastName = formData.get("lastName") as string;
-    const companyName = formData.get("companyName") as string;
+    try {
+      const formEl = e.currentTarget;
+      const formData = new FormData(formEl);
+      const email = (formData.get("email") as string)?.trim().toLowerCase();
+      const password = formData.get("password") as string;
+      const firstName = (formData.get("firstName") as string)?.trim();
+      const lastName = (formData.get("lastName") as string)?.trim();
+      const companyName = (formData.get("companyName") as string)?.trim();
 
-    // Step 1: Create the Neon Auth account
-    const { data: authData, error: authError } = await signUp.email({
-      email,
-      password,
-      name: `${firstName} ${lastName}`,
-      callbackURL: "/dashboard",
-    });
+      if (!companyName || !firstName || !lastName || !email || !password) {
+        setError("All fields are required.");
+        setIsPending(false);
+        return;
+      }
 
-    if (authError) {
-      setError(authError.message ?? "Failed to create account.");
+      if (password.length < 8) {
+        setError("Password must be at least 8 characters long.");
+        setIsPending(false);
+        return;
+      }
+
+      // Step 1: Create the Neon Auth account
+      const res = await signUp.email({
+        email,
+        password,
+        name: `${firstName} ${lastName}`,
+        callbackURL: "/dashboard",
+      });
+
+      if (res?.error) {
+        setError(res.error.message || "Failed to create account.");
+        setIsPending(false);
+        return;
+      }
+
+      // Step 2: Provision the Tenant + Operant User record in our app database
+      const result = await provisionTenant(formData);
+      if (result?.error) {
+        setError(result.error);
+        setIsPending(false);
+        return;
+      }
+
+      // If email verification is required by project policy
+      const authData = res?.data;
+      if ((authData as any)?.user && !(authData as any)?.user?.emailVerified && (authData as any)?.requiresVerification) {
+        setAwaitingVerification(true);
+        setIsPending(false);
+        return;
+      }
+
+      // Immediate access
+      window.location.href = "/dashboard";
+    } catch (err: any) {
+      console.error("[SignUp Error]", err);
+      const msg =
+        err?.message ||
+        err?.statusText ||
+        "Failed to create account. Please check your information and try again.";
+      setError(msg);
       setIsPending(false);
-      return;
     }
-
-    // Step 2: Provision the Tenant + Operant User record in our app database
-    const result = await provisionTenant(formData);
-    if (result.error) {
-      setError(result.error);
-      setIsPending(false);
-      return;
-    }
-
-    // If email verification is required by project policy
-    if ((authData as any)?.user && !(authData as any)?.user?.emailVerified && (authData as any)?.requiresVerification) {
-      setAwaitingVerification(true);
-      setIsPending(false);
-      return;
-    }
-
-    // Immediate access
-    router.push("/dashboard");
-    router.refresh();
   };
 
   if (awaitingVerification) {
@@ -216,9 +245,19 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isPending}
-              className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50 transition-all"
+              className="mt-2 inline-flex h-12 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50 transition-all cursor-pointer"
             >
-              {isPending ? "Creating account..." : "Create Account"}
+              {isPending ? (
+                <span className="flex items-center gap-2">
+                  <svg className="h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Creating account...
+                </span>
+              ) : (
+                "Create Account"
+              )}
             </button>
           </form>
 

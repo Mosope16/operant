@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { AppNavigation } from "./AppNavigation";
 import { ThemeToggle } from "@/components/theme-toggle";
 
+export const dynamic = "force-dynamic";
+
 export default async function OrgLayout({
   children,
 }: {

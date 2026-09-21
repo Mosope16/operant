@@ -18,33 +18,54 @@ export default function SignInPage() {
     setError(null);
     setIsPending(true);
 
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
+    try {
+      const formData = new FormData(e.currentTarget);
+      const email = (formData.get("email") as string)?.trim().toLowerCase();
+      const password = formData.get("password") as string;
 
-    const { error: authError } = await signIn.email({
-      email,
-      password,
-      callbackURL: "/dashboard",
-    });
+      if (!email || !password) {
+        setError("Please enter both your work email and password.");
+        setIsPending(false);
+        return;
+      }
 
-    if (authError) {
-      setError(authError.message ?? "Invalid email or password.");
+      const res = await signIn.email({
+        email,
+        password,
+        callbackURL: "/dashboard",
+      });
+
+      if (res?.error) {
+        setError(res.error.message || "Invalid email or password.");
+        setIsPending(false);
+        return;
+      }
+
+      window.location.href = "/dashboard";
+    } catch (err: any) {
+      console.error("[SignIn Error]", err);
+      const msg =
+        err?.message ||
+        err?.statusText ||
+        "Invalid email or password. Please check your credentials.";
+      setError(msg);
       setIsPending(false);
-      return;
     }
-
-    router.push("/dashboard");
-    router.refresh();
   };
 
   const handleGoogleSignIn = async () => {
     setError(null);
     setIsPending(true);
-    await signIn.social({
-      provider: "google",
-      callbackURL: "/dashboard",
-    });
+    try {
+      await signIn.social({
+        provider: "google",
+        callbackURL: "/dashboard",
+      });
+    } catch (err: any) {
+      console.error("[Google SignIn Error]", err);
+      setError(err?.message || "Could not connect to Google. Please try again.");
+      setIsPending(false);
+    }
   };
 
   return (
@@ -134,9 +155,19 @@ export default function SignInPage() {
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50 transition-all"
+              className="inline-flex h-12 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-base font-semibold text-white shadow-sm hover:bg-emerald-700 active:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 disabled:pointer-events-none disabled:opacity-50 transition-all cursor-pointer"
             >
-              {isPending ? "Signing in..." : "Sign In"}
+              {isPending ? (
+                <span className="flex items-center gap-2">
+                  <svg className="h-4 w-4 animate-spin text-white" viewBox="0 0 24 24" fill="none">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  Signing in...
+                </span>
+              ) : (
+                "Sign In"
+              )}
             </button>
           </form>
 
