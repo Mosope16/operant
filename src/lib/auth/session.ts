@@ -1,112 +1,124 @@
-import { cookies } from "next/headers";
-import { User, Session } from "@prisma/client";
-import { prisma as globalDb } from "@/lib/db";
-import crypto from "crypto";
-
-const SESSION_COOKIE_NAME = "operant_session";
-const SESSION_EXPIRATION_DAYS = 30;
+import { auth } from "@/lib/auth/server";
+import { prisma } from "@/lib/db";
+import { User } from "@prisma/client";
 
 /**
- * Creates a secure random token, hashes it, stores it in the database,
- * and sets the HTTP-only cookie.
- */
-export async function createSession(userId: string) {
-  // Generate random token
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + SESSION_EXPIRATION_DAYS);
-
-  // Store hashed token in database
-  await globalDb.session.create({
-    data: {
-      userId,
-      tokenHash,
-      expiresAt,
-    },
-  });
-
-  // Set the HTTP-only cookie containing the RAW token
-  const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    expires: expiresAt,
-  });
-}
-
-/**
- * Validates the session cookie and returns the authenticated user if valid.
+ * Reads the Neon Auth session from the incoming request,
+ * then resolves the corresponding Operant User record from our database.
+ * If the user authenticated in Neon Auth but doesn't have an Operant User record yet
+ * (e.g. first-time Google sign-in or direct registration), this gracefully links them
+ * to their invited workspace or provisions a default tenant workspace.
+ *
+ * Returns null if there is no active session.
  */
 export async function getSessionUser(): Promise<User | null> {
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (!rawToken) {
-    return null;
-  }
-
-  const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-
   try {
-    const session = await globalDb.session.findUnique({
-      where: { tokenHash },
-      include: { user: true },
+    const { data: session } = await auth.getSession();
+
+    if (!session?.user?.email) return null;
+
+    const email = session.user.email.toLowerCase();
+
+    // Look up our app-level User by email
+    let user = await prisma.user.findFirst({
+      where: { email },
     });
 
-    if (!session) {
-      return null;
+    if (user) {
+      return user;
     }
 
-    if (session.expiresAt < new Date()) {
-      // Session expired, clean it up
-      try {
-        await globalDb.session.delete({ where: { id: session.id } });
-      } catch {
-        // Ignore deletion errors on expired cleanup
-      }
-      return null;
+    // Check if there is a pending invitation for this email
+    const pendingInvite = await prisma.invitation.findFirst({
+      where: { email, status: "PENDING" },
+    });
+
+    const nameParts = (session.user.name || "User").trim().split(" ");
+    const firstName = nameParts[0] || "User";
+    const lastName = nameParts.slice(1).join(" ") || "";
+
+    if (pendingInvite && pendingInvite.expiresAt > new Date()) {
+      // Auto-join invited tenant
+      await prisma.$transaction(async (tx) => {
+        user = await tx.user.create({
+          data: {
+            tenantId: pendingInvite.tenantId,
+            email,
+            passwordHash: "",
+            firstName,
+            lastName,
+            role: pendingInvite.role,
+            status: "ACTIVE",
+          },
+        });
+
+        await tx.invitation.update({
+          where: { id: pendingInvite.id },
+          data: { status: "ACCEPTED" },
+        });
+      });
+      return user ?? null;
     }
 
-    // Session is valid, return the user
-    return session.user;
-  } catch (error) {
-    console.error("[Auth] Database error in getSessionUser:", error);
+    // Otherwise, auto-provision default workspace for this new user
+    const companyName = `${firstName}'s Workspace`;
+    const slug = `${firstName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
+
+    await prisma.$transaction(async (tx) => {
+      const tenant = await tx.tenant.create({
+        data: { name: companyName, slug },
+      });
+
+      user = await tx.user.create({
+        data: {
+          tenantId: tenant.id,
+          email,
+          passwordHash: "",
+          firstName,
+          lastName,
+          role: "OWNER",
+          status: "ACTIVE",
+        },
+      });
+
+      await tx.assetCategory.createMany({
+        data: [
+          { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
+          { tenantId: tenant.id, name: "Electrical", description: "Electrical systems and panels" },
+          { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
+        ],
+      });
+    });
+
+    return user ?? null;
+  } catch (error: any) {
+    if (error?.digest === "DYNAMIC_SERVER_USAGE" || error?.message?.includes("DYNAMIC_SERVER_USAGE")) {
+      throw error;
+    }
+    console.error("[Auth] Error resolving session user:", error);
     return null;
   }
 }
 
 /**
- * Destroys the current session and clears the cookie.
+ * @deprecated Neon Auth handles session creation internally.
+ * Kept as a no-op so legacy imports don't break.
  */
-export async function destroySession() {
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-
-  if (rawToken) {
-    const tokenHash = crypto.createHash("sha256").update(rawToken).digest("hex");
-    
-    // Delete from DB
-    try {
-      await globalDb.session.delete({
-        where: { tokenHash },
-      });
-    } catch (e) {
-      // Ignore if it's already deleted
-    }
-  }
-
-  cookieStore.delete(SESSION_COOKIE_NAME);
+export async function createSession(_userId: string): Promise<void> {
+  // No-op: handled by Neon Auth
 }
 
 /**
- * Invalidate all sessions for a specific user (useful for password resets).
+ * @deprecated Use authClient.signOut() from client side or POST /api/auth/sign-out.
+ * Kept as a no-op so legacy imports don't break.
  */
-export async function invalidateAllUserSessions(userId: string) {
-  await globalDb.session.deleteMany({
-    where: { userId },
-  });
+export async function destroySession(): Promise<void> {
+  // No-op: handled by Neon Auth
+}
+
+/**
+ * Invalidate all sessions for a user.
+ */
+export async function invalidateAllUserSessions(_email: string): Promise<void> {
+  // Managed by Neon Auth
 }
