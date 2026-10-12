@@ -24,16 +24,17 @@ export default function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const sessionCookie = request.cookies.get("operant_session");
+  // Neon Auth cookies: session_token or session_data
+  const hasSession =
+    request.cookies.has("__Secure-neon-auth.session_token") ||
+    request.cookies.has("neon-auth.session_token") ||
+    request.cookies.has("__Secure-neon-auth.local.session_data") ||
+    request.cookies.has("neon-auth.local.session_data") ||
+    request.cookies.has("operant_session");
 
   // If trying to access a protected route without a session
-  if (!sessionCookie && !isPublicRoute) {
+  if (!hasSession && !isPublicRoute) {
     return NextResponse.redirect(new URL("/signin", request.url));
-  }
-
-  // If trying to access auth pages while already logged in
-  if (sessionCookie && (pathname === "/signin" || pathname === "/sign-up")) {
-    return NextResponse.redirect(new URL("/dashboard", request.url)); // Dashboard route handles orgId routing
   }
 
   return NextResponse.next();

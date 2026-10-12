@@ -39,23 +39,21 @@ export async function getSessionUser(): Promise<User | null> {
 
     if (pendingInvite && pendingInvite.expiresAt > new Date()) {
       // Auto-join invited tenant
-      await prisma.$transaction(async (tx) => {
-        user = await tx.user.create({
-          data: {
-            tenantId: pendingInvite.tenantId,
-            email,
-            passwordHash: "",
-            firstName,
-            lastName,
-            role: pendingInvite.role,
-            status: "ACTIVE",
-          },
-        });
+      user = await prisma.user.create({
+        data: {
+          tenantId: pendingInvite.tenantId,
+          email,
+          passwordHash: "",
+          firstName,
+          lastName,
+          role: pendingInvite.role,
+          status: "ACTIVE",
+        },
+      });
 
-        await tx.invitation.update({
-          where: { id: pendingInvite.id },
-          data: { status: "ACCEPTED" },
-        });
+      await prisma.invitation.update({
+        where: { id: pendingInvite.id },
+        data: { status: "ACCEPTED" },
       });
       return user ?? null;
     }
@@ -64,30 +62,28 @@ export async function getSessionUser(): Promise<User | null> {
     const companyName = `${firstName}'s Workspace`;
     const slug = `${firstName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`;
 
-    await prisma.$transaction(async (tx) => {
-      const tenant = await tx.tenant.create({
-        data: { name: companyName, slug },
-      });
+    const tenant = await prisma.tenant.create({
+      data: { name: companyName, slug },
+    });
 
-      user = await tx.user.create({
-        data: {
-          tenantId: tenant.id,
-          email,
-          passwordHash: "",
-          firstName,
-          lastName,
-          role: "OWNER",
-          status: "ACTIVE",
-        },
-      });
+    user = await prisma.user.create({
+      data: {
+        tenantId: tenant.id,
+        email,
+        passwordHash: "",
+        firstName,
+        lastName,
+        role: "OWNER",
+        status: "ACTIVE",
+      },
+    });
 
-      await tx.assetCategory.createMany({
-        data: [
-          { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
-          { tenantId: tenant.id, name: "Electrical", description: "Electrical systems and panels" },
-          { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
-        ],
-      });
+    await prisma.assetCategory.createMany({
+      data: [
+        { tenantId: tenant.id, name: "HVAC", description: "Heating, Ventilation, and Air Conditioning" },
+        { tenantId: tenant.id, name: "Electrical", description: "Electrical systems and panels" },
+        { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
+      ],
     });
 
     return user ?? null;
