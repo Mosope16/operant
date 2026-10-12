@@ -2,6 +2,9 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 
+const DEFAULT_DATABASE_URL =
+  "postgresql://neondb_owner:npg_wT81KCetsgUi@ep-solitary-haze-b462ko8t-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+
 // Global Prisma Client instance for Edge/Serverless environments
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
@@ -10,7 +13,12 @@ const globalForPrisma = globalThis as unknown as {
 const getPrisma = () => {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
 
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+  const connectionString =
+    process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== ""
+      ? process.env.DATABASE_URL
+      : DEFAULT_DATABASE_URL;
+
+  const pool = new Pool({ connectionString });
   pool.on("error", (err) => {
     console.error("[Database Pool Error]:", err);
   });
