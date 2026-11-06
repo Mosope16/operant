@@ -100,13 +100,13 @@ export function InviteMemberDialog() {
               {createdInvite.emailSent ? (
                 <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400">
                   <Mail className="h-3.5 w-3.5 shrink-0" />
-                  <span>Invitation email delivered via Resend.</span>
+                  <span>Invitation email delivered successfully.</span>
                 </div>
               ) : createdInvite.emailError ? (
                 <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-md border border-amber-500/20">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold">Resend notice: </span>
+                    <span className="font-semibold">Email notice: </span>
                     <span>{createdInvite.emailError}</span>
                     <div className="mt-1 text-[11px] opacity-90">You can copy and send the invite link manually below.</div>
                   </div>

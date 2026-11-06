@@ -90,13 +90,13 @@ export function PendingInvitationActions({ invitationId }: { invitationId: strin
           <div className="space-y-4 py-2">
             {resendInfo?.emailSent ? (
               <div className="text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-md border border-emerald-500/20">
-                ✅ A fresh invitation email was dispatched via Resend.
+                ✅ A fresh invitation email was dispatched successfully.
               </div>
             ) : resendInfo?.emailError ? (
               <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-md border border-amber-500/20">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
-                  <span className="font-semibold">Resend notice: </span>
+                  <span className="font-semibold">Email notice: </span>
                   <span>{resendInfo.emailError}</span>
                   <div className="mt-1 text-[11px] opacity-90">Please share the refreshed link manually below.</div>
                 </div>

@@ -1,7 +1,9 @@
 /**
  * Transactional email service for Operant CMMS.
- * Uses Resend API when RESEND_API_KEY is configured,
- * with graceful fallback to console logging for development.
+ * Supports:
+ *  1. Gmail SMTP (via Nodemailer & Google App Password)
+ *  2. Resend REST API (via RESEND_API_KEY)
+ *  3. Local mock console logging
  */
 
 import { getBaseUrl } from "@/lib/url";
@@ -20,18 +22,53 @@ export interface EmailResult {
   error?: string;
 }
 
+async function sendViaNodemailer({ to, subject, html, text }: SendEmailOptions): Promise<EmailResult> {
+  const user = process.env.SMTP_USER || process.env.GMAIL_USER;
+  const pass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, ""); // strip any pasted spaces
+  const host = process.env.SMTP_HOST || "smtp.gmail.com";
+  const port = parseInt(process.env.SMTP_PORT || "465", 10);
+  const secure = port === 465;
+  const from = process.env.SMTP_FROM || `Operant <${user}>`;
+
+  if (!user || !pass) {
+    return { success: false, error: "Missing Gmail credentials (GMAIL_USER / GMAIL_APP_PASSWORD)" };
+  }
+
+  try {
+    const nodemailer = await import("nodemailer");
+    const transporter = nodemailer.createTransport({
+      host,
+      port,
+      secure,
+      auth: { user, pass },
+    });
+
+    const info = await transporter.sendMail({
+      from,
+      to,
+      subject,
+      html,
+      text,
+    });
+
+    console.log(`[GMAIL SMTP SUCCESS] Sent email to ${Array.isArray(to) ? to.join(", ") : to} (MsgId: ${info.messageId})`);
+    return { success: true, id: info.messageId };
+  } catch (err: any) {
+    console.error("[GMAIL SMTP ERROR]", err);
+    return { 
+      success: false, 
+      error: err?.message || "Failed to dispatch email via Gmail SMTP" 
+    };
+  }
+}
+
 async function sendViaResend({ to, subject, html, text }: SendEmailOptions): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL || "Operant <onboarding@resend.dev>";
   const toList = Array.isArray(to) ? to : [to];
 
   if (!apiKey) {
-    console.log("====================================");
-    console.log(`[EMAIL MOCK - NO RESEND API KEY CONFIGURED]`);
-    console.log(`To: ${toList.join(", ")}`);
-    console.log(`Subject: ${subject}`);
-    console.log("====================================");
-    return { success: true, mock: true };
+    return { success: false, error: "Missing RESEND_API_KEY" };
   }
 
   try {
@@ -69,6 +106,31 @@ async function sendViaResend({ to, subject, html, text }: SendEmailOptions): Pro
       error: err?.message || "Failed to dispatch email via Resend" 
     };
   }
+}
+
+/**
+ * Universal email dispatcher:
+ * 1. Checks if Gmail SMTP (GMAIL_USER / GMAIL_APP_PASSWORD) is provided.
+ * 2. Checks if Resend API (RESEND_API_KEY) is provided.
+ * 3. Falls back to development console logging.
+ */
+async function sendEmail(options: SendEmailOptions): Promise<EmailResult> {
+  const hasGmailConfig = !!((process.env.SMTP_USER || process.env.GMAIL_USER) && (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD));
+  
+  if (hasGmailConfig) {
+    return await sendViaNodemailer(options);
+  }
+
+  if (process.env.RESEND_API_KEY) {
+    return await sendViaResend(options);
+  }
+
+  console.log("====================================");
+  console.log(`[EMAIL MOCK - NO EMAIL PROVIDER CONFIGURED]`);
+  console.log(`To: ${Array.isArray(options.to) ? options.to.join(", ") : options.to}`);
+  console.log(`Subject: ${options.subject}`);
+  console.log("====================================");
+  return { success: true, mock: true };
 }
 
 export async function sendTeamInviteEmail(
@@ -172,7 +234,7 @@ ${inviteLink}
 This link is valid for 7 days.
   `.trim();
 
-  return await sendViaResend({
+  return await sendEmail({
     to: email,
     subject: `Invitation to join ${tenantName} on Operant`,
     html,
@@ -200,7 +262,7 @@ export async function sendPasswordResetEmail(email: string, token: string, expli
 </html>
   `.trim();
 
-  return await sendViaResend({
+  return await sendEmail({
     to: email,
     subject: "Reset your Operant password",
     html,
@@ -227,7 +289,7 @@ export async function sendVerificationEmail(email: string, token: string, explic
 </html>
   `.trim();
 
-  return await sendViaResend({
+  return await sendEmail({
     to: email,
     subject: "Verify your email address - Operant",
     html,
