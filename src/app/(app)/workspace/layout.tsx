@@ -1,34 +1,19 @@
 import { requireModuleAccess } from "@/lib/auth/server-permissions";
-import Link from "next/link";
-import { Building2, MapPin, Tags, Settings } from "lucide-react";
+import { WorkspaceNav } from "@/components/workspace/WorkspaceNav";
 
 export default async function WorkspaceLayout({ children }: { children: React.ReactNode }) {
   await requireModuleAccess("workspace");
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 h-full">
+    <div className="flex flex-col md:flex-row gap-6 lg:gap-8 min-h-[calc(100vh-8rem)]">
       <aside className="w-full md:w-56 shrink-0">
-        <h2 className="text-xl font-bold tracking-tight mb-4">Workspace</h2>
-        <nav className="flex flex-col gap-1 text-sm font-medium">
-          <Link href="/workspace" className="flex items-center gap-3 rounded-lg px-3 py-2 text-primary bg-muted/50 hover:bg-muted transition-colors">
-            <Settings className="w-4 h-4" />
-            General
-          </Link>
-          <Link href="/workspace" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-            <Building2 className="w-4 h-4" />
-            Departments
-          </Link>
-          <Link href="/workspace" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-            <MapPin className="w-4 h-4" />
-            Locations
-          </Link>
-          <Link href="/workspace" className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors">
-            <Tags className="w-4 h-4" />
-            Asset Categories
-          </Link>
-        </nav>
+        <div className="mb-4">
+          <h2 className="text-xl font-bold tracking-tight">Workspace</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Manage organization configuration</p>
+        </div>
+        <WorkspaceNav />
       </aside>
-      <main className="flex-1 bg-card rounded-xl border shadow-sm p-6 overflow-y-auto">
+      <main className="flex-1 bg-card rounded-xl border shadow-xs p-5 sm:p-6 lg:p-8 overflow-y-auto">
         {children}
       </main>
     </div>

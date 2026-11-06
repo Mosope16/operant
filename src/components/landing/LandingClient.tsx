@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { LayoutDashboard, Wrench, Smartphone, BarChart3, Clock, Play, Activity } from "lucide-react";
+import { LayoutDashboard, Wrench, Smartphone, BarChart3, Clock, ArrowRight, Activity } from "lucide-react";
 import { LandingNavbar } from "./LandingNavbar";
 import { OperantLogo } from "@/components/logo";
 
@@ -36,15 +36,17 @@ export default function LandingClient() {
               Streamline Maintenance, Reduce Downtime, and Optimize Operations with Operant—the intelligent CMMS.
             </p>
             
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
               <Link href="/sign-up">
-                <Button size="lg" className="h-12 px-8 text-base bg-emerald-500 text-[#0a0f12] hover:bg-emerald-400 font-bold rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] transition-all hover:shadow-[0_0_40px_rgba(16,185,129,0.6)]">
+                <Button size="lg" className="h-12 px-8 text-base bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-bold rounded-full shadow-[0_0_30px_rgba(16,185,129,0.4)] transition-all hover:shadow-[0_0_40px_rgba(16,185,129,0.6)]">
                   Get Started
                 </Button>
               </Link>
-              <Button size="lg" variant="outline" className="h-12 px-8 text-base border-border bg-muted/30 hover:bg-muted text-foreground rounded-full backdrop-blur-sm gap-2">
-                <Play className="w-4 h-4 fill-current" /> Watch Video
-              </Button>
+              <a href="#features">
+                <Button size="lg" variant="outline" className="h-12 px-8 text-base border-border bg-muted/30 hover:bg-muted text-foreground rounded-full backdrop-blur-sm gap-2">
+                  Explore Features <ArrowRight className="w-4 h-4" />
+                </Button>
+              </a>
             </div>
           </motion.div>
 
@@ -128,7 +130,7 @@ export default function LandingClient() {
           transition={{ duration: 0.7 }}
           className="w-full grid grid-cols-1 md:grid-cols-3 gap-6 text-left"
         >
-          {/* Predictive Maintenance */}
+          {/* Preventive Maintenance */}
           <div className="rounded-2xl bg-muted border border-border p-6 hover:border-emerald-500/40 transition-colors flex flex-col group relative overflow-hidden">
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <Activity className="w-24 h-24 text-emerald-500" />
@@ -136,9 +138,9 @@ export default function LandingClient() {
             <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
               <Activity className="w-5 h-5 text-emerald-400" />
             </div>
-            <h3 className="text-xl font-bold mb-2 text-foreground">Predictive Maintenance</h3>
-            <p className="text-muted-foreground text-sm mb-4">AI-powered insights, vibration analysis</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">Reduce Failures</p>
+            <h3 className="text-xl font-bold mb-2 text-foreground">Preventive Maintenance</h3>
+            <p className="text-muted-foreground text-sm mb-4">Recurring cycles, automatic work order scheduling</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Prevent Breakdowns</p>
           </div>
 
           {/* Work Order Management */}
@@ -200,12 +202,19 @@ export default function LandingClient() {
            <OperantLogo className="w-6 h-6" />
            <span className="font-semibold text-foreground/80 tracking-tight">Operant</span>
         </div>
-        <p>Copyright &copy; {new Date().getFullYear()} Operant.</p>
-        <div className="flex gap-4">
-           {/* Social links placeholders */}
-           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 cursor-pointer transition-colors"></div>
-           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 cursor-pointer transition-colors"></div>
-           <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center hover:bg-muted/80 cursor-pointer transition-colors"></div>
+        <p>Copyright &copy; {new Date().getFullYear()} Operant. All rights reserved.</p>
+        <div className="flex gap-4 items-center">
+           <a
+             href="https://github.com/Mosope16/operant"
+             target="_blank"
+             rel="noopener noreferrer"
+             aria-label="GitHub Repository"
+             className="w-9 h-9 rounded-full bg-muted/60 hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+           >
+             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+               <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+             </svg>
+           </a>
         </div>
       </footer>
     </div>
