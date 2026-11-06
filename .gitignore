@@ -48,6 +48,7 @@ next-env.d.ts
 .claude
 .windsurf
 .agents
+.mcp.json
 skills-lock.json
 *.webm
 operant_landing_page_mockup_*.jpg

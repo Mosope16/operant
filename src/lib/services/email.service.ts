@@ -4,6 +4,8 @@
  * with graceful fallback to console logging for development.
  */
 
+import { getBaseUrl } from "@/lib/url";
+
 interface SendEmailOptions {
   to: string | string[];
   subject: string;
@@ -74,9 +76,10 @@ export async function sendTeamInviteEmail(
   token: string,
   inviterName: string,
   role = "TEAM MEMBER",
-  tenantName = "Operant Workspace"
+  tenantName = "Operant Workspace",
+  explicitBaseUrl?: string
 ): Promise<EmailResult> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+  const baseUrl = await getBaseUrl(explicitBaseUrl);
   const inviteLink = `${baseUrl}/accept-invite?token=${token}`;
 
   const html = `
@@ -177,8 +180,8 @@ This link is valid for 7 days.
   });
 }
 
-export async function sendPasswordResetEmail(email: string, token: string): Promise<EmailResult> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+export async function sendPasswordResetEmail(email: string, token: string, explicitBaseUrl?: string): Promise<EmailResult> {
+  const baseUrl = await getBaseUrl(explicitBaseUrl);
   const resetLink = `${baseUrl}/reset-password?token=${token}`;
 
   const html = `
@@ -205,8 +208,8 @@ export async function sendPasswordResetEmail(email: string, token: string): Prom
   });
 }
 
-export async function sendVerificationEmail(email: string, token: string): Promise<EmailResult> {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+export async function sendVerificationEmail(email: string, token: string, explicitBaseUrl?: string): Promise<EmailResult> {
+  const baseUrl = await getBaseUrl(explicitBaseUrl);
   const verifyLink = `${baseUrl}/verify-email?token=${token}`;
 
   const html = `

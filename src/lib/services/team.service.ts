@@ -2,11 +2,18 @@ import { prisma as globalDb } from "@/lib/db";
 import { UserRole } from "@prisma/client";
 import { randomBytes, createHash } from "crypto";
 import { sendTeamInviteEmail } from "./email.service";
+import { getBaseUrl } from "@/lib/url";
 import { ROLE_PERMISSION_TEMPLATES } from "@/config/modules";
 import { createSession } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
 
-export async function inviteMember(emailInput: string, role: UserRole, tenantId: string, inviterId: string) {
+export async function inviteMember(
+  emailInput: string,
+  role: UserRole,
+  tenantId: string,
+  inviterId: string,
+  explicitBaseUrl?: string
+) {
   const email = emailInput.trim().toLowerCase();
 
   // 1. Check if user already exists
@@ -28,7 +35,7 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
   // 3. Create token and hash
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+  const baseUrl = await getBaseUrl(explicitBaseUrl);
   const inviteLink = `${baseUrl}/accept-invite?token=${rawToken}`;
 
   let emailResult: any = { success: false };
@@ -67,7 +74,7 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
     });
 
     const inviterName = inviter ? `${inviter.firstName || ""} ${inviter.lastName || ""}`.trim() || inviter.email : "An administrator";
-    emailResult = await sendTeamInviteEmail(email, rawToken, inviterName, role, tenant?.name || "Operant Workspace");
+    emailResult = await sendTeamInviteEmail(email, rawToken, inviterName, role, tenant?.name || "Operant Workspace", baseUrl);
   });
 
   return { 
@@ -78,7 +85,12 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
   };
 }
 
-export async function resendInvitation(invitationId: string, tenantId: string, inviterId: string) {
+export async function resendInvitation(
+  invitationId: string,
+  tenantId: string,
+  inviterId: string,
+  explicitBaseUrl?: string
+) {
   const invite = await globalDb.invitation.findUnique({
     where: { id: invitationId, tenantId },
     include: { invitedBy: true }
@@ -89,7 +101,7 @@ export async function resendInvitation(invitationId: string, tenantId: string, i
 
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+  const baseUrl = await getBaseUrl(explicitBaseUrl);
   const inviteLink = `${baseUrl}/accept-invite?token=${rawToken}`;
 
   let emailResult: any = { success: false };
@@ -119,7 +131,7 @@ export async function resendInvitation(invitationId: string, tenantId: string, i
     });
 
     const inviterName = inviter ? `${inviter.firstName || ""} ${inviter.lastName || ""}`.trim() || inviter.email : "An administrator";
-    emailResult = await sendTeamInviteEmail(invite.email, rawToken, inviterName, invite.role, tenant?.name || "Operant Workspace");
+    emailResult = await sendTeamInviteEmail(invite.email, rawToken, inviterName, invite.role, tenant?.name || "Operant Workspace", baseUrl);
   });
 
   return { 
