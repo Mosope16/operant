@@ -69,11 +69,11 @@ export function WorkOrderFilters({
           </SelectContent>
         </Select>
 
-        <div className="flex bg-muted p-1 rounded-md">
+        <div className="flex bg-muted p-1 rounded-md w-full sm:w-auto justify-center">
           <Button 
             variant={assigneeFilter === "ALL" ? "secondary" : "ghost"} 
             size="sm" 
-            className="h-7 text-xs"
+            className="flex-1 sm:flex-none h-7 text-xs"
             onClick={() => setAssigneeFilter("ALL")}
           >
             All Work
@@ -81,7 +81,7 @@ export function WorkOrderFilters({
           <Button 
             variant={assigneeFilter === "ME" ? "secondary" : "ghost"} 
             size="sm" 
-            className="h-7 text-xs"
+            className="flex-1 sm:flex-none h-7 text-xs"
             onClick={() => setAssigneeFilter("ME")}
           >
             My Work

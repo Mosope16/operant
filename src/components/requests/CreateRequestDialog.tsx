@@ -14,10 +14,14 @@ interface CreateRequestDialogProps {
   assets: Array<{ id: string; name: string; assetCode: string }>;
   defaultAssetId?: string;
   trigger?: React.ReactNode;
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export function CreateRequestDialog({ assets, defaultAssetId, trigger }: CreateRequestDialogProps) {
-  const [open, setOpen] = useState(false);
+export function CreateRequestDialog({ assets, defaultAssetId, trigger, isOpen, onOpenChange }: CreateRequestDialogProps) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = isOpen !== undefined ? isOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -72,7 +72,7 @@ const navigation: NavGroup[] = [
   },
 ];
 
-export function AppNavigation({ user }: { user: User }) {
+export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: () => void }) {
   const pathname = usePathname();
 
   const filteredNavigation = useMemo(() => {
@@ -97,6 +97,7 @@ export function AppNavigation({ user }: { user: User }) {
               <Link
                 key={item.name}
                 href={item.href}
+                onClick={onNavigate}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 h-9 text-sm font-medium transition-all border",
                   isActive

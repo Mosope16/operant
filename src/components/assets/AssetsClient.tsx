@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { AssetsHeader } from "./AssetsHeader";
 import { AssetHealthSummary } from "./AssetHealthSummary";
@@ -37,9 +37,24 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
   const pathname = usePathname();
   const searchParams = useSearchParams();
   
-  const [isRegisterOpen, setIsRegisterOpen] = useState(false);
+  const [isRegisterOpen, setIsRegisterOpen] = useState(searchParams.get("action") === "new");
   const [selectedAsset, setSelectedAsset] = useState<AssetWithRelations | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (searchParams.get("action") === "new") {
+      setIsRegisterOpen(true);
+    }
+  }, [searchParams]);
+
+  const handleRegisterOpenChange = (open: boolean) => {
+    setIsRegisterOpen(open);
+    if (!open && searchParams.get("action") === "new") {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("action");
+      router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+    }
+  };
 
   // Current filters from URL
   const filters = {
@@ -122,7 +137,7 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
 
       <RegisterAssetSheet 
         isOpen={isRegisterOpen}
-        onOpenChange={setIsRegisterOpen}
+        onOpenChange={handleRegisterOpenChange}
         categories={categories}
         locations={locations}
         departments={departments}

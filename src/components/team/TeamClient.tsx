@@ -190,31 +190,33 @@ export function TeamClient({ members, invitations }: TeamClientProps) {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 sm:gap-6 self-end sm:self-center shrink-0">
-                  <Badge
-                    variant={member.role === "OWNER" ? "default" : "secondary"}
-                    className={`text-[10px] tracking-wider uppercase font-semibold ${
-                      member.role === "OWNER"
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                        : ""
-                    }`}
-                  >
-                    {member.role}
-                  </Badge>
-
-                  <div className="flex items-center gap-1.5 min-w-[85px]">
-                    <span
-                      className={`w-2 h-2 rounded-full shrink-0 ${
-                        member.status === "ACTIVE"
-                          ? "bg-emerald-500"
-                          : member.status === "SUSPENDED"
-                          ? "bg-amber-500"
-                          : "bg-muted-foreground"
+                <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-6 w-full sm:w-auto pt-2.5 sm:pt-0 border-t sm:border-0 border-border/40 shrink-0">
+                  <div className="flex items-center gap-2 sm:gap-4">
+                    <Badge
+                      variant={member.role === "OWNER" ? "default" : "secondary"}
+                      className={`text-[10px] tracking-wider uppercase font-semibold ${
+                        member.role === "OWNER"
+                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                          : ""
                       }`}
-                    />
-                    <span className="text-xs text-muted-foreground capitalize">
-                      {member.status.toLowerCase()}
-                    </span>
+                    >
+                      {member.role}
+                    </Badge>
+
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className={`w-2 h-2 rounded-full shrink-0 ${
+                          member.status === "ACTIVE"
+                            ? "bg-emerald-500"
+                            : member.status === "SUSPENDED"
+                            ? "bg-amber-500"
+                            : "bg-muted-foreground"
+                        }`}
+                      />
+                      <span className="text-xs text-muted-foreground capitalize">
+                        {member.status.toLowerCase()}
+                      </span>
+                    </div>
                   </div>
 
                   <UserPermissionsEditor member={member} />

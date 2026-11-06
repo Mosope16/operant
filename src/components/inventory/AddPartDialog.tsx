@@ -21,8 +21,15 @@ const COMMON_CATEGORIES = [
   "General Spares",
 ];
 
-export function AddPartDialog() {
-  const [open, setOpen] = useState(false);
+interface AddPartDialogProps {
+  isOpen?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+
+export function AddPartDialog({ isOpen, onOpenChange }: AddPartDialogProps = {}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = isOpen !== undefined ? isOpen : internalOpen;
+  const setOpen = onOpenChange || setInternalOpen;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

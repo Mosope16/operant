@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { WorkOrder, Asset, User } from "@prisma/client";
 import { WorkOrdersHeader } from "./WorkOrdersHeader";
 import { WorkOrderSummary } from "./WorkOrderSummary";
@@ -23,14 +24,40 @@ interface WorkOrdersClientProps {
 }
 
 export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, technicians }: WorkOrdersClientProps) {
-  const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(false);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const isNewAction = searchParams.get("action") === "new";
+  const [isCreateSheetOpen, setIsCreateSheetOpen] = useState(isNewAction);
   const [viewMode, setViewMode] = useState<"BOARD" | "TABLE">("TABLE");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [priorityFilter, setPriorityFilter] = useState("ALL");
-  const [assigneeFilter, setAssigneeFilter] = useState("ALL");
+  const [assigneeFilter, setAssigneeFilter] = useState(searchParams.get("assignee") === "ME" ? "ME" : "ALL");
   
   const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrderWithRelations | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get("action") === "new") {
+      setIsCreateSheetOpen(true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (searchParams.get("assignee") === "ME") {
+      setAssigneeFilter("ME");
+    }
+  }, [searchParams]);
+
+  const handleCreateOpenChange = (open: boolean) => {
+    setIsCreateSheetOpen(open);
+    if (!open && searchParams.get("action") === "new") {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("action");
+      router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+    }
+  };
 
   // Apply filters
   const filteredWorkOrders = initialWorkOrders.filter(wo => {
@@ -88,7 +115,7 @@ export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, tec
 
       <CreateWorkOrderSheet 
         isOpen={isCreateSheetOpen}
-        onOpenChange={setIsCreateSheetOpen}
+        onOpenChange={handleCreateOpenChange}
         assets={assets}
         technicians={technicians}
       />

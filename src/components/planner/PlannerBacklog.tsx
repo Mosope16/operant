@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { PlannerWorkOrder } from "./PlannerClient";
 import { DraggableWorkOrder } from "./DraggableWorkOrder";
@@ -30,7 +30,7 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
 
   return (
     <div 
-      className="w-[280px] shrink-0 border-r border-border bg-background flex flex-col h-full transition-colors"
+      className="w-full shrink-0 border-r border-border bg-background flex flex-col h-full transition-colors"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}

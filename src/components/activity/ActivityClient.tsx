@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -133,94 +133,163 @@ export function ActivityClient({ initialLogs }: ActivityClientProps) {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-[180px]">Timestamp</TableHead>
-                  <TableHead className="w-[170px]">Action</TableHead>
-                  <TableHead className="w-[160px]">Entity</TableHead>
-                  <TableHead className="min-w-[180px]">Actor / User</TableHead>
-                  <TableHead className="min-w-[180px]">Target Record ID</TableHead>
-                  <TableHead className="w-[80px] text-right">Details</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredLogs.map((log) => {
-                  const isExpanded = !!expandedRows[log.id];
-                  return (
-                    <>
-                      <TableRow
-                        key={log.id}
-                        className="hover:bg-muted/40 transition-colors cursor-pointer"
-                        onClick={() => toggleExpand(log.id)}
-                      >
-                        <TableCell className="text-xs text-muted-foreground font-mono">
-                          {new Date(log.createdAt).toLocaleString()}
-                        </TableCell>
-                        <TableCell>{formatActionLabel(log.action)}</TableCell>
-                        <TableCell>
-                          <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground">
-                            {log.entity}
-                          </span>
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
-                            <User className="h-3 w-3 text-muted-foreground" />
-                            {log.user ? `${log.user.firstName || ""} ${log.user.lastName || ""}`.trim() : "System Action"}
-                          </div>
-                          {log.user?.email && (
-                            <div className="text-xs text-muted-foreground">{log.user.email}</div>
-                          )}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          {log.entityId}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <button
-                            type="button"
-                            className="p-1 text-muted-foreground hover:text-foreground inline-flex items-center"
-                          >
-                            {isExpanded ? (
-                              <ChevronDown className="h-4 w-4" />
-                            ) : (
-                              <ChevronRight className="h-4 w-4" />
-                            )}
-                          </button>
-                        </TableCell>
-                      </TableRow>
-                      {isExpanded && (
-                        <TableRow key={`${log.id}-detail`} className="bg-muted/20">
-                          <TableCell colSpan={6} className="p-4">
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
-                              {log.previousValue && (
-                                <div className="p-3 rounded bg-muted/60 border">
-                                  <p className="font-semibold text-muted-foreground mb-1">Previous Value:</p>
-                                  <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
-                                    {log.previousValue}
-                                  </pre>
-                                </div>
-                              )}
-                              {log.newValue && (
-                                <div className="p-3 rounded bg-emerald-500/5 border border-emerald-500/20">
-                                  <p className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
-                                    New / Recorded Value:
-                                  </p>
-                                  <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
-                                    {log.newValue}
-                                  </pre>
-                                </div>
-                              )}
+          <>
+            {/* Desktop Table View */}
+            <div className="hidden md:block overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-[180px]">Timestamp</TableHead>
+                    <TableHead className="w-[170px]">Action</TableHead>
+                    <TableHead className="w-[160px]">Entity</TableHead>
+                    <TableHead className="min-w-[180px]">Actor / User</TableHead>
+                    <TableHead className="min-w-[180px]">Target Record ID</TableHead>
+                    <TableHead className="w-[80px] text-right">Details</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filteredLogs.map((log) => {
+                    const isExpanded = !!expandedRows[log.id];
+                    return (
+                      <React.Fragment key={log.id}>
+                        <TableRow
+                          className="hover:bg-muted/40 transition-colors cursor-pointer"
+                          onClick={() => toggleExpand(log.id)}
+                        >
+                          <TableCell className="text-xs text-muted-foreground font-mono">
+                            {new Date(log.createdAt).toLocaleString()}
+                          </TableCell>
+                          <TableCell>{formatActionLabel(log.action)}</TableCell>
+                          <TableCell>
+                            <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                              {log.entity}
+                            </span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                              <User className="h-3 w-3 text-muted-foreground" />
+                              {log.user ? `${log.user.firstName || ""} ${log.user.lastName || ""}`.trim() : "System Action"}
                             </div>
+                            {log.user?.email && (
+                              <div className="text-xs text-muted-foreground">{log.user.email}</div>
+                            )}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs text-muted-foreground">
+                            {log.entityId}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <button
+                              type="button"
+                              className="p-1 text-muted-foreground hover:text-foreground inline-flex items-center"
+                            >
+                              {isExpanded ? (
+                                <ChevronDown className="h-4 w-4" />
+                              ) : (
+                                <ChevronRight className="h-4 w-4" />
+                              )}
+                            </button>
                           </TableCell>
                         </TableRow>
-                      )}
-                    </>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+                        {isExpanded && (
+                          <TableRow className="bg-muted/20">
+                            <TableCell colSpan={6} className="p-4">
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                                {log.previousValue && (
+                                  <div className="p-3 rounded bg-muted/60 border">
+                                    <p className="font-semibold text-muted-foreground mb-1">Previous Value:</p>
+                                    <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
+                                      {log.previousValue}
+                                    </pre>
+                                  </div>
+                                )}
+                                {log.newValue && (
+                                  <div className="p-3 rounded bg-emerald-500/5 border border-emerald-500/20">
+                                    <p className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+                                      New / Recorded Value:
+                                    </p>
+                                    <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
+                                      {log.newValue}
+                                    </pre>
+                                  </div>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </React.Fragment>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+
+            {/* Mobile Card View */}
+            <div className="flex flex-col divide-y divide-border/60 md:hidden">
+              {filteredLogs.map((log) => {
+                const isExpanded = !!expandedRows[log.id];
+                return (
+                  <div
+                    key={log.id}
+                    className="p-3.5 space-y-2.5 cursor-pointer hover:bg-muted/30 transition-colors"
+                    onClick={() => toggleExpand(log.id)}
+                  >
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      {formatActionLabel(log.action)}
+                      <span className="text-[11px] text-muted-foreground font-mono">
+                        {new Date(log.createdAt).toLocaleDateString()} {new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <div className="flex items-center gap-1.5 text-muted-foreground">
+                        <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted">
+                          {log.entity}
+                        </span>
+                        <span className="font-mono text-[11px] truncate max-w-[120px]">
+                          {log.entityId}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1 text-xs text-foreground font-medium shrink-0">
+                        <User className="h-3 w-3 text-muted-foreground" />
+                        <span>{log.user ? `${log.user.firstName || ""} ${log.user.lastName || ""}`.trim() : "System"}</span>
+                        {isExpanded ? (
+                          <ChevronDown className="h-3.5 w-3.5 ml-1 text-muted-foreground" />
+                        ) : (
+                          <ChevronRight className="h-3.5 w-3.5 ml-1 text-muted-foreground" />
+                        )}
+                      </div>
+                    </div>
+
+                    {isExpanded && (
+                      <div className="pt-2 border-t border-border/40 space-y-2 text-xs font-mono">
+                        {log.previousValue && (
+                          <div className="p-2.5 rounded bg-muted/60 border">
+                            <p className="font-semibold text-muted-foreground mb-1 text-[11px]">Previous Value:</p>
+                            <pre className="whitespace-pre-wrap text-foreground overflow-x-auto text-[11px]">
+                              {log.previousValue}
+                            </pre>
+                          </div>
+                        )}
+                        {log.newValue && (
+                          <div className="p-2.5 rounded bg-emerald-500/5 border border-emerald-500/20">
+                            <p className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1 text-[11px]">
+                              New / Recorded Value:
+                            </p>
+                            <pre className="whitespace-pre-wrap text-foreground overflow-x-auto text-[11px]">
+                              {log.newValue}
+                            </pre>
+                          </div>
+                        )}
+                        {!log.previousValue && !log.newValue && (
+                          <p className="text-[11px] text-muted-foreground italic">No state diff recorded for this operation.</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>

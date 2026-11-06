@@ -2,10 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { OperantLogo } from "@/components/logo";
 import { getAuthenticatedUser } from "@/lib/services/auth.service";
-import { Menu } from "lucide-react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
 import { AppNavigation } from "./AppNavigation";
+import { MobileNavSheet } from "./MobileNavSheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 
@@ -56,46 +54,14 @@ export default async function OrgLayout({
         </div>
       </aside>
       <div className="flex flex-col flex-1 h-screen overflow-hidden">
-        <header className="flex h-14 items-center gap-4 border-b border-border bg-background px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
-          <div className="flex items-center gap-4">
-            <Sheet>
-              <SheetTrigger
-                render={
-                  <Button variant="outline" size="icon" className="shrink-0 md:hidden" />
-                }
-              >
-                <Menu className="h-5 w-5" />
-                <span className="sr-only">Toggle navigation menu</span>
-              </SheetTrigger>
-              <SheetContent side="left" className="flex flex-col">
-                <Link href="/" className="flex items-center gap-3 px-2 pb-4 pt-2">
-                  <OperantLogo className="w-8 h-8 text-emerald-500" />
-                  <span className="font-bold text-xl tracking-tight">Operant</span>
-                </Link>
-                <div className="flex-1 overflow-y-auto no-scrollbar pt-2">
-                  <nav className="grid text-lg font-medium">
-                    <AppNavigation user={user as any} />
-                  </nav>
-                </div>
-                <div className="mt-auto border-t p-4 space-y-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20 text-xs">
-                      {user.firstName?.[0] || user.email[0]}
-                    </div>
-                    <div className="flex flex-col overflow-hidden min-w-0">
-                      <span className="text-sm font-medium truncate text-foreground">
-                        {user.firstName ? `${user.firstName} ${user.lastName || ""}` : user.email}
-                      </span>
-                      <span className="text-xs text-muted-foreground truncate capitalize">
-                        {user.role.toLowerCase()}
-                      </span>
-                    </div>
-                  </div>
-                  <SignOutButton variant="full" />
-                </div>
-              </SheetContent>
-            </Sheet>
+        <header className="flex h-14 items-center gap-3 sm:gap-4 border-b border-border bg-background px-3.5 sm:px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
+          <div className="flex items-center gap-2.5 sm:gap-4">
+            <MobileNavSheet user={user as any} />
             <div className="font-semibold hidden md:block">Operant Workspace</div>
+            <Link href="/" className="flex items-center gap-2 md:hidden">
+              <OperantLogo className="w-6 h-6 text-emerald-500" />
+              <span className="font-bold text-base tracking-tight">Operant</span>
+            </Link>
           </div>
           <div className="flex gap-2 sm:gap-3 items-center">
             <ThemeToggle className="text-muted-foreground hover:text-foreground" />
@@ -103,7 +69,7 @@ export default async function OrgLayout({
             <SignOutButton variant="header" />
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 overflow-y-auto">
+        <main className="flex flex-1 flex-col gap-4 p-3.5 sm:p-4 lg:gap-6 lg:p-6 overflow-y-auto">
           {children}
         </main>
       </div>

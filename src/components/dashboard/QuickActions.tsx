@@ -11,13 +11,19 @@ interface QuickActionsProps {
 export function QuickActions({ role }: QuickActionsProps) {
   if (role === "TECHNICIAN") {
     return (
-      <div className="flex flex-wrap gap-2">
-        <Link href="/work-orders" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white")}>
-          <PenTool className="h-4 w-4 mr-2" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/work-orders?assignee=ME"
+          className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8")}
+        >
+          <PenTool className="h-3.5 w-3.5 mr-1.5" />
           My Work Orders
         </Link>
-        <Link href="/requests" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <AlertTriangle className="h-4 w-4 mr-2" />
+        <Link
+          href="/requests?action=new"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs h-8")}
+        >
+          <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
           Report Issue
         </Link>
       </div>
@@ -26,13 +32,19 @@ export function QuickActions({ role }: QuickActionsProps) {
 
   if (role === "REQUESTER") {
     return (
-      <div className="flex flex-wrap gap-2">
-        <Link href="/requests" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white")}>
-          <AlertTriangle className="h-4 w-4 mr-2" />
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href="/requests?action=new"
+          className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8")}
+        >
+          <AlertTriangle className="h-3.5 w-3.5 mr-1.5" />
           Report Issue
         </Link>
-        <Link href="/requests" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          <FileText className="h-4 w-4 mr-2" />
+        <Link
+          href="/requests"
+          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs h-8")}
+        >
+          <FileText className="h-3.5 w-3.5 mr-1.5" />
           My Requests
         </Link>
       </div>
@@ -41,17 +53,26 @@ export function QuickActions({ role }: QuickActionsProps) {
 
   // Admin / Manager
   return (
-    <div className="flex flex-wrap gap-2">
-      <Link href="/assets/new" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700")}>
-        <Plus className="h-4 w-4 mr-2" />
+    <div className="flex flex-wrap items-center gap-2">
+      <Link
+        href="/assets?action=new"
+        className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8")}
+      >
+        <Plus className="h-3.5 w-3.5 mr-1.5" />
         Add Asset
       </Link>
-      <Link href="/work-orders/new" className={buttonVariants({ variant: "outline", size: "sm" })}>
-        <PenTool className="h-4 w-4 mr-2" />
+      <Link
+        href="/work-orders?action=new"
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs h-8")}
+      >
+        <PenTool className="h-3.5 w-3.5 mr-1.5" />
         Create Work Order
       </Link>
-      <Link href="/inventory/new" className={buttonVariants({ variant: "outline", size: "sm" })}>
-        <Box className="h-4 w-4 mr-2" />
+      <Link
+        href="/inventory?action=new"
+        className={cn(buttonVariants({ variant: "outline", size: "sm" }), "text-xs h-8")}
+      >
+        <Box className="h-3.5 w-3.5 mr-1.5" />
         Add Inventory
       </Link>
     </div>

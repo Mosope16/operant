@@ -15,6 +15,9 @@ import { PriorityWorkOrders } from "@/components/dashboard/PriorityWorkOrders";
 import { MaintenanceOverview } from "@/components/dashboard/MaintenanceOverview";
 import { InventoryAlerts } from "@/components/dashboard/InventoryAlerts";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
+import { DashboardGreeting } from "@/components/dashboard/DashboardGreeting";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const user = await requireModuleAccess("dashboard");
@@ -26,26 +29,32 @@ export default async function DashboardPage() {
     
     return (
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight">Good evening, {user.firstName || "Technician"}</h1>
-            <p className="text-muted-foreground mt-1">Here is your workload for today.</p>
-          </div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <DashboardGreeting
+            name={user.firstName || "Technician"}
+            subtitle="Here is your workload for today."
+          />
           <QuickActions role={user.role} />
         </div>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <div className="rounded-xl border bg-card text-card-foreground shadow p-6">
-            <h3 className="tracking-tight text-sm font-medium mb-2">Assigned to You</h3>
-            <div className="text-2xl font-bold">{techData.stats.assigned}</div>
+        <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
+            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+              Assigned to You
+            </h3>
+            <div className="text-2xl sm:text-3xl font-bold">{techData.stats.assigned}</div>
           </div>
-          <div className="rounded-xl border bg-card text-card-foreground shadow p-6">
-            <h3 className="tracking-tight text-sm font-medium mb-2">Due Today</h3>
-            <div className="text-2xl font-bold">{techData.stats.dueToday}</div>
+          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
+            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+              Due Today
+            </h3>
+            <div className="text-2xl sm:text-3xl font-bold">{techData.stats.dueToday}</div>
           </div>
-          <div className="rounded-xl border bg-card text-card-foreground shadow p-6">
-            <h3 className="tracking-tight text-sm font-medium mb-2">Overdue</h3>
-            <div className="text-2xl font-bold text-rose-500">{techData.stats.overdue}</div>
+          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
+            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+              Overdue
+            </h3>
+            <div className="text-2xl sm:text-3xl font-bold text-rose-500">{techData.stats.overdue}</div>
           </div>
         </div>
 
@@ -75,11 +84,11 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight">Good evening, {user.firstName || "Manager"}</h1>
-          <p className="text-muted-foreground mt-1">Here&apos;s what&apos;s happening across your operations.</p>
-        </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <DashboardGreeting
+          name={user.firstName || "Manager"}
+          subtitle="Here's what's happening across your operations."
+        />
         <QuickActions role={user.role} />
       </div>
       
@@ -97,7 +106,7 @@ export default async function DashboardPage() {
         <div className="lg:col-span-1">
           <InventoryAlerts items={inventoryAlerts} />
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 md:col-span-2 lg:col-span-1">
           <RecentActivity logs={recentActivity} />
         </div>
       </div>

@@ -83,15 +83,15 @@ export function ReportsClient({ data }: ReportsClientProps) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Reports & Analytics</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Reports & Analytics</h1>
+          <p className="text-muted-foreground mt-1 text-xs sm:text-sm">
             Analyze asset reliability, maintenance expenditures, team resolution performance, and export audit datasets.
           </p>
         </div>
         <Button
           onClick={() => downloadCsv("workOrders", "operant_work_orders")}
           variant="outline"
-          className="gap-2"
+          className="gap-2 w-full sm:w-auto"
         >
           <FileSpreadsheet className="h-4 w-4 text-emerald-500" />
           Quick Export (Work Orders)
@@ -99,68 +99,68 @@ export function ReportsClient({ data }: ReportsClientProps) {
       </div>
 
       {/* KPI Cards */}
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Asset Uptime Rate</CardTitle>
-            <Activity className="h-4 w-4 text-emerald-500" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3.5 sm:p-5 pb-1 sm:pb-2">
+            <CardTitle className="text-xs sm:text-sm font-medium">Asset Uptime</CardTitle>
+            <Activity className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="text-xl sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400">
               {metrics.operationalRate}%
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {metrics.operationalAssets} of {metrics.totalAssets} assets operational
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
+              {metrics.operationalAssets} of {metrics.totalAssets} operational
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">WO Completion Rate</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-blue-500" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3.5 sm:p-5 pb-1 sm:pb-2">
+            <CardTitle className="text-xs sm:text-sm font-medium">WO Completion</CardTitle>
+            <CheckCircle2 className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-blue-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="text-xl sm:text-2xl font-bold text-blue-600 dark:text-blue-400">
               {metrics.completionRate}%
             </div>
-            <p className="text-xs text-muted-foreground mt-1">
-              {metrics.completedWorkOrders} completed / {metrics.totalWorkOrders} total
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
+              {metrics.completedWorkOrders} of {metrics.totalWorkOrders} done
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Maintenance Spend</CardTitle>
-            <DollarSign className="h-4 w-4 text-amber-500" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3.5 sm:p-5 pb-1 sm:pb-2">
+            <CardTitle className="text-xs sm:text-sm font-medium">Maintenance Spend</CardTitle>
+            <DollarSign className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${metrics.totalExpenditure.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground mt-1">
-              Avg. ${metrics.averageWorkOrderCost} per completed work order
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="text-xl sm:text-2xl font-bold">${metrics.totalExpenditure.toLocaleString()}</div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">
+              Avg. ${metrics.averageWorkOrderCost} per WO
             </p>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Spare Parts Valuation</CardTitle>
-            <Package className="h-4 w-4 text-purple-500" />
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 p-3.5 sm:p-5 pb-1 sm:pb-2">
+            <CardTitle className="text-xs sm:text-sm font-medium">Parts Valuation</CardTitle>
+            <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-purple-500 shrink-0" />
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">${metrics.totalInventoryValuation.toLocaleString()}</div>
-            <p className="text-xs text-muted-foreground mt-1">Across {metrics.totalSkus} registered spare parts</p>
+          <CardContent className="p-3.5 sm:p-5 pt-0">
+            <div className="text-xl sm:text-2xl font-bold">${metrics.totalInventoryValuation.toLocaleString()}</div>
+            <p className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 truncate">Across {metrics.totalSkus} SKUs</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Report Tabs */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="grid grid-cols-3 w-full sm:w-[480px]">
-          <TabsTrigger value="overview">Executive Overview</TabsTrigger>
-          <TabsTrigger value="spending">Expenditure Breakdown</TabsTrigger>
-          <TabsTrigger value="exports">Export to CSV</TabsTrigger>
+        <TabsList className="flex overflow-x-auto no-scrollbar w-full sm:w-auto p-1 gap-1 justify-start">
+          <TabsTrigger value="overview" className="shrink-0 text-xs sm:text-sm">Overview</TabsTrigger>
+          <TabsTrigger value="spending" className="shrink-0 text-xs sm:text-sm">Spending Breakdown</TabsTrigger>
+          <TabsTrigger value="exports" className="shrink-0 text-xs sm:text-sm">Export to CSV</TabsTrigger>
         </TabsList>
 
         {/* Tab 1: Overview */}

@@ -39,11 +39,11 @@ export function PlannerHeader({ baseDate }: { baseDate: string }) {
     : `${format(start, "MMMM d")} - ${format(end, "MMMM d, yyyy")}`;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between border-b border-border bg-background p-4 lg:px-6">
-      <div className="flex items-center gap-4 mb-4 sm:mb-0">
+    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-border bg-background p-3.5 sm:p-4 lg:px-6 gap-3">
+      <div className="flex items-center justify-between w-full sm:w-auto">
         <h1 className="text-xl font-bold text-foreground tracking-tight">Planner</h1>
         
-        {/* Placeholder for tabs as requested by the user */}
+        {/* View toggle */}
         <div className="hidden md:flex bg-muted rounded-lg p-1 border border-border ml-4">
           <Button variant="ghost" size="sm" className="h-7 text-xs px-3 text-muted-foreground opacity-50 cursor-not-allowed">Month</Button>
           <Button variant="ghost" size="sm" className="h-7 text-xs px-3 bg-background text-foreground shadow-sm">Week</Button>
@@ -51,19 +51,19 @@ export function PlannerHeader({ baseDate }: { baseDate: string }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
         <div className="flex items-center gap-1 bg-muted rounded-lg border border-border p-0.5">
           <Button variant="ghost" size="icon" onClick={handlePreviousWeek} className="h-8 w-8 text-muted-foreground hover:text-foreground">
             <ChevronLeft className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" onClick={handleToday} className="h-8 px-3 text-sm text-foreground/80 hover:text-foreground">
+          <Button variant="ghost" onClick={handleToday} className="h-8 px-3 text-xs sm:text-sm text-foreground/80 hover:text-foreground">
             Today
           </Button>
           <Button variant="ghost" size="icon" onClick={handleNextWeek} className="h-8 w-8 text-muted-foreground hover:text-foreground">
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
-        <div className="text-sm font-medium text-foreground/80 min-w-[200px] text-right">
+        <div className="text-xs sm:text-sm font-medium text-foreground/80 text-right">
           {weekRangeLabel}
         </div>
       </div>

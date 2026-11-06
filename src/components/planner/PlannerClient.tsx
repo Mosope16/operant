@@ -1,6 +1,7 @@
 "use client";
 
-import { useTransition, useOptimistic } from "react";
+import { useTransition, useOptimistic, useState } from "react";
+import { cn } from "@/lib/utils";
 import { PlannerHeader } from "./PlannerHeader";
 import { PlannerFilters } from "./PlannerFilters";
 import { PlannerBacklog } from "./PlannerBacklog";
@@ -70,28 +71,61 @@ export function PlannerClient({
 
   const scheduledWorkOrders = optimisticWorkOrders.filter((wo) => wo.scheduledDate !== null);
   const unscheduledWorkOrders = optimisticWorkOrders.filter((wo) => wo.scheduledDate === null);
+  const [mobileTab, setMobileTab] = useState<"board" | "backlog">("board");
 
   return (
     <div className="flex flex-col w-full h-full">
       <PlannerHeader baseDate={baseDate} />
 
-      <div className="border-b border-border bg-background/80 p-4">
+      <div className="border-b border-border bg-background/80 p-3.5 sm:p-4">
         <PlannerFilters technicians={technicians} currentUserId={currentUserId} />
       </div>
 
+      {/* Mobile Tab Switcher */}
+      <div className="flex md:hidden border-b border-border bg-background p-2 gap-2">
+        <button
+          type="button"
+          onClick={() => setMobileTab("board")}
+          className={cn(
+            "flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-center border",
+            mobileTab === "board"
+              ? "bg-primary text-primary-foreground border-transparent shadow-sm"
+              : "text-muted-foreground border-transparent hover:bg-muted"
+          )}
+        >
+          Calendar ({scheduledWorkOrders.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobileTab("backlog")}
+          className={cn(
+            "flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-center border",
+            mobileTab === "backlog"
+              ? "bg-primary text-primary-foreground border-transparent shadow-sm"
+              : "text-muted-foreground border-transparent hover:bg-muted"
+          )}
+        >
+          Backlog ({unscheduledWorkOrders.length})
+        </button>
+      </div>
+
       <div className="flex flex-1 overflow-hidden">
-        <PlannerBacklog
-          workOrders={unscheduledWorkOrders}
-          onReschedule={handleReschedule}
-          currentUserId={currentUserId}
-        />
-        <PlannerBoard
-          workOrders={scheduledWorkOrders}
-          startDate={startDate}
-          endDate={endDate}
-          onReschedule={handleReschedule}
-          currentUserId={currentUserId}
-        />
+        <div className={cn("h-full", mobileTab === "backlog" ? "w-full md:w-[280px]" : "hidden md:flex md:w-[280px]")}>
+          <PlannerBacklog
+            workOrders={unscheduledWorkOrders}
+            onReschedule={handleReschedule}
+            currentUserId={currentUserId}
+          />
+        </div>
+        <div className={cn("flex-1 h-full overflow-x-auto", mobileTab === "board" ? "flex" : "hidden md:flex")}>
+          <PlannerBoard
+            workOrders={scheduledWorkOrders}
+            startDate={startDate}
+            endDate={endDate}
+            onReschedule={handleReschedule}
+            currentUserId={currentUserId}
+          />
+        </div>
       </div>
     </div>
   );
