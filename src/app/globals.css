@@ -128,7 +128,7 @@
     @apply font-sans;
   }
 
-  /* Custom enterprise scrollbar */
+  /* Custom enterprise scrollbar matching light and dark themes */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -153,5 +153,27 @@
 
   .dark ::-webkit-scrollbar-thumb:hover {
     background: #475569;
+  }
+
+  /* Firefox scrollbar matching light and dark themes */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  .dark * {
+    scrollbar-color: #334155 transparent;
+  }
+
+  /* Utility to completely hide scrollbar while preserving full scrolling functionality */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none !important; /* IE and Edge */
+    scrollbar-width: none !important; /* Firefox */
   }
 }

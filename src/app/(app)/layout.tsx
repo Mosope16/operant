@@ -31,7 +31,7 @@ export default async function OrgLayout({
             <span className="font-bold text-xl tracking-tight">Operant</span>
           </Link>
         </div>
-        <div className="flex-1 py-4 overflow-hidden">
+        <div className="flex-1 py-4 overflow-y-auto no-scrollbar">
           <nav className="grid items-start px-2 text-sm font-medium lg:px-4">
             <AppNavigation user={user as any} />
           </nav>
@@ -72,7 +72,7 @@ export default async function OrgLayout({
                   <OperantLogo className="w-8 h-8 text-emerald-500" />
                   <span className="font-bold text-xl tracking-tight">Operant</span>
                 </Link>
-                <div className="flex-1 overflow-hidden pt-2">
+                <div className="flex-1 overflow-y-auto no-scrollbar pt-2">
                   <nav className="grid text-lg font-medium">
                     <AppNavigation user={user as any} />
                   </nav>

@@ -19,7 +19,7 @@ export function WorkspaceNav() {
   const currentTab = searchParams.get("tab") || "general";
 
   return (
-    <nav className="flex md:flex-col gap-1.5 overflow-x-auto pb-2 md:pb-0 text-sm font-medium">
+    <nav className="flex md:flex-col gap-1.5 overflow-x-auto no-scrollbar pb-2 md:pb-0 text-sm font-medium">
       {WORKSPACE_TABS.map((item) => {
         const Icon = item.icon;
         const isActive = currentTab === item.id;
