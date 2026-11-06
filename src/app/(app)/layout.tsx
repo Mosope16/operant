@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { AppNavigation } from "./AppNavigation";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { SignOutButton } from "@/components/auth/SignOutButton";
 
 export const dynamic = "force-dynamic";
 
@@ -35,19 +36,22 @@ export default async function OrgLayout({
             <AppNavigation user={user as any} />
           </nav>
         </div>
-        <div className="mt-auto p-4 border-t shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20">
-              {user.firstName?.[0] || user.email[0]}
+        <div className="mt-auto p-3.5 border-t shrink-0 bg-background/50">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20 text-xs">
+                {user.firstName?.[0] || user.email[0]}
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="text-xs font-semibold truncate text-foreground leading-tight">
+                  {user.firstName ? `${user.firstName} ${user.lastName || ""}` : user.email}
+                </span>
+                <span className="text-[11px] text-muted-foreground truncate capitalize leading-tight">
+                  {user.role.toLowerCase()}
+                </span>
+              </div>
             </div>
-            <div className="flex flex-col overflow-hidden">
-              <span className="text-sm font-medium truncate text-foreground">
-                {user.firstName} {user.lastName}
-              </span>
-              <span className="text-xs text-muted-foreground truncate capitalize">
-                {user.role.toLowerCase()}
-              </span>
-            </div>
+            <SignOutButton variant="icon" title="Clock out / Sign out" />
           </div>
         </div>
       </aside>
@@ -73,27 +77,30 @@ export default async function OrgLayout({
                     <AppNavigation user={user as any} />
                   </nav>
                 </div>
-                <div className="mt-auto border-t pt-4 pb-2">
-                  <div className="flex items-center gap-3 px-2">
-                    <div className="w-10 h-10 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20">
+                <div className="mt-auto border-t p-4 space-y-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20 text-xs">
                       {user.firstName?.[0] || user.email[0]}
                     </div>
-                    <div className="flex flex-col overflow-hidden">
+                    <div className="flex flex-col overflow-hidden min-w-0">
                       <span className="text-sm font-medium truncate text-foreground">
-                        {user.firstName} {user.lastName}
+                        {user.firstName ? `${user.firstName} ${user.lastName || ""}` : user.email}
                       </span>
                       <span className="text-xs text-muted-foreground truncate capitalize">
                         {user.role.toLowerCase()}
                       </span>
                     </div>
                   </div>
+                  <SignOutButton variant="full" />
                 </div>
               </SheetContent>
             </Sheet>
             <div className="font-semibold hidden md:block">Operant Workspace</div>
           </div>
-          <div className="flex gap-4 items-center">
+          <div className="flex gap-2 sm:gap-3 items-center">
             <ThemeToggle className="text-muted-foreground hover:text-foreground" />
+            <div className="h-4 w-px bg-border hidden sm:block" />
+            <SignOutButton variant="header" />
           </div>
         </header>
         <main className="flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6 overflow-y-auto">
