@@ -22,12 +22,16 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
     where: { email, tenantId, status: "PENDING" },
   });
   if (existingInvite) {
-    throw new Error("A pending invitation already exists for this email.");
+    throw new Error("A pending invitation already exists for this email. You can resend or copy its invite link below.");
   }
 
   // 3. Create token and hash
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+  const inviteLink = `${baseUrl}/accept-invite?token=${rawToken}`;
+
+  let emailResult: any = { success: false };
 
   // 4. Create Invitation & Audit inside transaction
   await globalDb.$transaction(async (tx) => {
@@ -46,7 +50,10 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
       },
     });
 
-    const inviter = await tx.user.findUnique({ where: { id: inviterId } });
+    const [inviter, tenant] = await Promise.all([
+      tx.user.findUnique({ where: { id: inviterId } }),
+      tx.tenant.findUnique({ where: { id: tenantId } }),
+    ]);
 
     await tx.auditLog.create({
       data: {
@@ -59,11 +66,16 @@ export async function inviteMember(emailInput: string, role: UserRole, tenantId:
       },
     });
 
-    // 5. Send email (mock)
-    await sendTeamInviteEmail(email, rawToken, inviter?.firstName || "A team member");
+    const inviterName = inviter ? `${inviter.firstName || ""} ${inviter.lastName || ""}`.trim() || inviter.email : "An administrator";
+    emailResult = await sendTeamInviteEmail(email, rawToken, inviterName, role, tenant?.name || "Operant Workspace");
   });
 
-  return { success: true };
+  return { 
+    success: true, 
+    inviteLink,
+    emailSent: !!emailResult?.success && !emailResult?.mock,
+    emailError: emailResult?.error || null,
+  };
 }
 
 export async function resendInvitation(invitationId: string, tenantId: string, inviterId: string) {
@@ -77,6 +89,10 @@ export async function resendInvitation(invitationId: string, tenantId: string, i
 
   const rawToken = randomBytes(32).toString("hex");
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || process.env.BETTER_AUTH_URL || "http://localhost:3000";
+  const inviteLink = `${baseUrl}/accept-invite?token=${rawToken}`;
+
+  let emailResult: any = { success: false };
 
   await globalDb.$transaction(async (tx) => {
     const expiresAt = new Date();
@@ -86,6 +102,11 @@ export async function resendInvitation(invitationId: string, tenantId: string, i
       where: { id: invitationId },
       data: { tokenHash, expiresAt },
     });
+
+    const [inviter, tenant] = await Promise.all([
+      tx.user.findUnique({ where: { id: inviterId } }),
+      tx.tenant.findUnique({ where: { id: tenantId } }),
+    ]);
 
     await tx.auditLog.create({
       data: {
@@ -97,11 +118,16 @@ export async function resendInvitation(invitationId: string, tenantId: string, i
       },
     });
 
-    const inviter = await tx.user.findUnique({ where: { id: inviterId } });
-    await sendTeamInviteEmail(invite.email, rawToken, inviter?.firstName || "A team member");
+    const inviterName = inviter ? `${inviter.firstName || ""} ${inviter.lastName || ""}`.trim() || inviter.email : "An administrator";
+    emailResult = await sendTeamInviteEmail(invite.email, rawToken, inviterName, invite.role, tenant?.name || "Operant Workspace");
   });
 
-  return { success: true };
+  return { 
+    success: true, 
+    inviteLink,
+    emailSent: !!emailResult?.success && !emailResult?.mock,
+    emailError: emailResult?.error || null,
+  };
 }
 
 export async function revokeInvitation(invitationId: string, tenantId: string, inviterId: string) {

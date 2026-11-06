@@ -64,14 +64,12 @@ import * as TeamService from "@/lib/services/team.service";
 
 export async function inviteMemberAction(email: string, role: UserRole) {
   const caller = await requirePermission("team.manage");
-  await TeamService.inviteMember(email, role, caller.tenantId, caller.id);
-  return { success: true };
+  return await TeamService.inviteMember(email, role, caller.tenantId, caller.id);
 }
 
 export async function resendInvitationAction(invitationId: string) {
   const caller = await requirePermission("team.manage");
-  await TeamService.resendInvitation(invitationId, caller.tenantId, caller.id);
-  return { success: true };
+  return await TeamService.resendInvitation(invitationId, caller.tenantId, caller.id);
 }
 
 export async function revokeInvitationAction(invitationId: string) {
