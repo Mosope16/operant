@@ -1,37 +1,290 @@
 import { getTenantContext, requirePermission } from "./tenant.service";
-import { InventoryItem, TransactionType } from "@prisma/client";
+import { InventoryItem, TransactionType, Prisma } from "@prisma/client";
+import { serializeDecimals } from "@/lib/serialization";
+
+export interface InventoryFilters {
+  category?: string;
+  lowStockOnly?: boolean;
+  search?: string;
+  limit?: number;
+  page?: number;
+}
 
 export class InventoryService {
   /**
-   * Adjusts stock level and creates a transaction record.
+   * Fetch inventory items with tenant isolation and optional filtering.
+   */
+  static async getInventoryItems(filters?: InventoryFilters) {
+    const { db, tenantId } = await getTenantContext();
+
+    const limit = filters?.limit || 100;
+    const page = filters?.page || 1;
+    const skip = (page - 1) * limit;
+
+    const whereClause: any = { tenantId };
+
+    if (filters?.category && filters.category !== "ALL") {
+      whereClause.category = filters.category;
+    }
+
+    if (filters?.search) {
+      whereClause.OR = [
+        { name: { contains: filters.search, mode: "insensitive" } },
+        { partNumber: { contains: filters.search, mode: "insensitive" } },
+        { supplier: { contains: filters.search, mode: "insensitive" } },
+        { storageLocation: { contains: filters.search, mode: "insensitive" } },
+      ];
+    }
+
+    const [items, total] = await Promise.all([
+      db.inventoryItem.findMany({
+        where: whereClause,
+        include: {
+          _count: {
+            select: {
+              transactions: true,
+              workOrderParts: true,
+            },
+          },
+        },
+        orderBy: [{ quantity: "asc" }, { name: "asc" }],
+        take: limit,
+        skip,
+      }),
+      db.inventoryItem.count({ where: whereClause }),
+    ]);
+
+    let filteredItems = items.map((item) => {
+      const isLowStock = item.quantity <= item.minimumQuantity && item.quantity > 0;
+      const isOutOfStock = item.quantity <= 0;
+      return {
+        ...item,
+        isLowStock,
+        isOutOfStock,
+      };
+    });
+
+    if (filters?.lowStockOnly) {
+      filteredItems = filteredItems.filter((i) => i.isLowStock || i.isOutOfStock);
+    }
+
+    return {
+      items: serializeDecimals(filteredItems),
+      total: filters?.lowStockOnly ? filteredItems.length : total,
+      page,
+      limit,
+    };
+  }
+
+  /**
+   * Inventory summary stats: Total parts, Low stock alerts, Out of stock count, Total inventory value
+   */
+  static async getInventoryStats() {
+    const { db, tenantId } = await getTenantContext();
+
+    const items = await db.inventoryItem.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        quantity: true,
+        minimumQuantity: true,
+        unitCost: true,
+      },
+    });
+
+    let totalQuantity = 0;
+    let totalValuation = 0;
+    let lowStockCount = 0;
+    let outOfStockCount = 0;
+
+    for (const item of items) {
+      totalQuantity += item.quantity;
+      if (item.unitCost) {
+        totalValuation += item.quantity * Number(item.unitCost);
+      }
+      if (item.quantity <= 0) {
+        outOfStockCount++;
+      } else if (item.quantity <= item.minimumQuantity) {
+        lowStockCount++;
+      }
+    }
+
+    return {
+      totalItems: items.length,
+      totalQuantity,
+      totalValuation: Math.round(totalValuation * 100) / 100,
+      lowStockCount,
+      outOfStockCount,
+      healthyCount: items.length - (lowStockCount + outOfStockCount),
+    };
+  }
+
+  /**
+   * Fetch single item with recent transactions and work orders
+   */
+  static async getInventoryItemById(id: string) {
+    const { db, tenantId } = await getTenantContext();
+
+    const item = await db.inventoryItem.findUnique({
+      where: { id },
+      include: {
+        transactions: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                firstName: true,
+                lastName: true,
+                email: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+        },
+        workOrderParts: {
+          include: {
+            workOrder: {
+              select: {
+                id: true,
+                workOrderNumber: true,
+                title: true,
+                status: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+          take: 20,
+        },
+      },
+    });
+
+    if (!item || item.tenantId !== tenantId) {
+      throw new Error("Inventory item not found.");
+    }
+
+    return serializeDecimals(item);
+  }
+
+  /**
+   * Register a new spare part in the catalogue.
+   * Restricted to Manager, Admin, Owner.
+   */
+  static async createInventoryItem(data: {
+    partNumber: string;
+    name: string;
+    category?: string;
+    quantity?: number;
+    minimumQuantity?: number;
+    unitCost?: number;
+    supplier?: string;
+    storageLocation?: string;
+  }): Promise<InventoryItem> {
+    const { db, user, tenantId } = await getTenantContext();
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER"]);
+
+    if (!data.partNumber?.trim() || !data.name?.trim()) {
+      throw new Error("Part number and part name are required.");
+    }
+
+    const cleanPartNumber = data.partNumber.trim().toUpperCase();
+
+    // Check duplicate SKU/Part number
+    const existing = await db.inventoryItem.findFirst({
+      where: { tenantId, partNumber: cleanPartNumber },
+    });
+
+    if (existing) {
+      throw new Error(`Part number "${cleanPartNumber}" already exists in your workspace.`);
+    }
+
+    const initialQuantity = Number(data.quantity) || 0;
+    const minQty = Number(data.minimumQuantity) || 0;
+    const cost = data.unitCost !== undefined && data.unitCost !== null ? new Prisma.Decimal(data.unitCost) : null;
+
+    return await db.$transaction(async (tx) => {
+      const item = await tx.inventoryItem.create({
+        data: {
+          tenantId,
+          partNumber: cleanPartNumber,
+          name: data.name.trim(),
+          category: data.category?.trim() || null,
+          quantity: initialQuantity,
+          minimumQuantity: minQty,
+          unitCost: cost,
+          supplier: data.supplier?.trim() || null,
+          storageLocation: data.storageLocation?.trim() || null,
+        },
+      });
+
+      // If initial stock was entered, log transaction
+      if (initialQuantity > 0) {
+        await tx.inventoryTransaction.create({
+          data: {
+            tenantId,
+            inventoryItemId: item.id,
+            transactionType: "PART_ADDED",
+            quantity: initialQuantity,
+            referenceType: "INITIAL_STOCK",
+            userId: user.id,
+            notes: "Initial inventory setup count.",
+          },
+        });
+      }
+
+      await tx.auditLog.create({
+        data: {
+          tenantId,
+          userId: user.id,
+          action: "CREATE_INVENTORY_ITEM",
+          entity: "INVENTORY_ITEM",
+          entityId: item.id,
+          newValue: JSON.stringify({
+            partNumber: item.partNumber,
+            name: item.name,
+            quantity: item.quantity,
+          }),
+        },
+      });
+
+      return item;
+    });
+  }
+
+  /**
+   * Adjusts stock level and records an immutable transaction.
+   * Can be performed by Technicians (consuming parts), Managers, Admins.
    */
   static async adjustStock(data: {
     inventoryItemId: string;
-    quantityChange: number; // Positive for receipt, negative for removal
+    quantityChange: number;
     transactionType: TransactionType;
     notes?: string;
   }): Promise<InventoryItem> {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]);
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER", "TECHNICIAN"]);
 
     const item = await db.inventoryItem.findUnique({
       where: { id: data.inventoryItemId },
     });
 
     if (!item || item.tenantId !== tenantId) {
-      throw new Error("Inventory item not found");
+      throw new Error("Inventory item not found.");
+    }
+
+    const newQuantity = item.quantity + data.quantityChange;
+    if (newQuantity < 0) {
+      throw new Error(`Insufficient stock. Current stock is ${item.quantity}, cannot deduct ${Math.abs(data.quantityChange)}.`);
     }
 
     return await db.$transaction(async (tx) => {
-      // 1. Update quantity
       const updatedItem = await tx.inventoryItem.update({
         where: { id: item.id },
         data: {
-          quantity: { increment: data.quantityChange },
+          quantity: newQuantity,
         },
       });
 
-      // 2. Create transaction record
       await tx.inventoryTransaction.create({
         data: {
           tenantId,
@@ -40,11 +293,10 @@ export class InventoryService {
           quantity: data.quantityChange,
           referenceType: "MANUAL_ADJUSTMENT",
           userId: user.id,
-          notes: data.notes,
+          notes: data.notes || null,
         },
       });
 
-      // 3. Create Audit Log
       await tx.auditLog.create({
         data: {
           tenantId,
@@ -53,11 +305,44 @@ export class InventoryService {
           entity: "INVENTORY_ITEM",
           entityId: item.id,
           previousValue: JSON.stringify({ quantity: item.quantity }),
-          newValue: JSON.stringify({ quantity: updatedItem.quantity }),
+          newValue: JSON.stringify({ quantity: updatedItem.quantity, change: data.quantityChange }),
         },
       });
 
       return updatedItem;
     });
+  }
+
+  /**
+   * Fetch recent stock transactions across the entire tenant
+   */
+  static async getRecentTransactions(limit = 50) {
+    const { db, tenantId } = await getTenantContext();
+
+    const transactions = await db.inventoryTransaction.findMany({
+      where: { tenantId },
+      include: {
+        inventoryItem: {
+          select: {
+            id: true,
+            partNumber: true,
+            name: true,
+            category: true,
+          },
+        },
+        user: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+      take: limit,
+    });
+
+    return serializeDecimals(transactions);
   }
 }

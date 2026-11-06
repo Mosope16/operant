@@ -1,13 +1,29 @@
 import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { Socket } from "node:net";
 
-const DEFAULT_DATABASE_URL =
-  "postgresql://neondb_owner:npg_wT81KCetsgUi@ep-solitary-haze-b462ko8t-pooler.c-6.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require";
+// Force IPv4 to prevent Happy Eyeballs / unrouted IPv6 ENETUNREACH socket timeouts
+class IPv4Socket extends Socket {
+  connect(...args: any[]) {
+    if (typeof args[0] === "number") {
+      const [port, host, ...rest] = args;
+      return (super.connect as any)({ port, host, family: 4, autoSelectFamily: false }, ...rest);
+    }
+    if (typeof args[0] === "object" && args[0] !== null) {
+      return (super.connect as any)({ ...args[0], family: 4, autoSelectFamily: false });
+    }
+    return (super.connect as any)(...args);
+  }
+}
 
-// Global Prisma Client instance for Edge/Serverless environments
+const PLACEHOLDER_DATABASE_URL =
+  "postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable";
+
+// Global Prisma and Pool instances for Next.js hot-reloading / dev persistence
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
+  pool: Pool | undefined;
 };
 
 const getPrisma = () => {
@@ -16,23 +32,43 @@ const getPrisma = () => {
   const connectionString =
     process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== ""
       ? process.env.DATABASE_URL
-      : DEFAULT_DATABASE_URL;
+      : PLACEHOLDER_DATABASE_URL;
 
-  const pool = new Pool({ connectionString });
+  const pool =
+    globalForPrisma.pool ||
+    new Pool({
+      connectionString,
+      stream: () => new IPv4Socket(),
+      connectionTimeoutMillis: 15000,
+      idleTimeoutMillis: 30000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
+      max: 20,
+    });
+
   pool.on("error", (err) => {
     console.error("[Database Pool Error]:", err);
   });
+
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.pool = pool;
+  }
+
   const adapter = new PrismaPg(pool);
 
-  return new PrismaClient({
+  const client = new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
+
+  if (process.env.NODE_ENV !== "production") {
+    globalForPrisma.prisma = client;
+  }
+
+  return client;
 };
 
 export const prisma = getPrisma();
-
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
 
 /**
  * Wraps Prisma operations to automatically inject the tenant scope.

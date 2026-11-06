@@ -18,13 +18,13 @@ export function hasPermission(user: User, permission: string): boolean {
  * Takes into account if the module is enabled system-wide.
  */
 export function hasModuleAccess(user: User, moduleKey: ModuleKey): boolean {
-  const module = MODULE_REGISTRY[moduleKey];
+  const moduleDef = MODULE_REGISTRY[moduleKey];
   
-  if (!module || !module.enabled) {
+  if (!moduleDef || !moduleDef.enabled) {
     return false;
   }
 
-  return hasPermission(user, module.viewPermission);
+  return hasPermission(user, moduleDef.viewPermission);
 }
 
 

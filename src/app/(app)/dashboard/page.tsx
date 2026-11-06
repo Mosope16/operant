@@ -78,7 +78,7 @@ export default async function DashboardPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Good evening, {user.firstName || "Manager"}</h1>
-          <p className="text-muted-foreground mt-1">Here's what's happening across your operations.</p>
+          <p className="text-muted-foreground mt-1">Here&apos;s what&apos;s happening across your operations.</p>
         </div>
         <QuickActions role={user.role} />
       </div>

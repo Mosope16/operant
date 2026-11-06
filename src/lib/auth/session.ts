@@ -101,7 +101,7 @@ export async function getSessionUser(): Promise<User | null> {
  * Kept as a no-op so legacy imports don't break.
  */
 export async function createSession(_userId: string): Promise<void> {
-  // No-op: handled by Neon Auth
+  void _userId;
 }
 
 /**
@@ -116,5 +116,5 @@ export async function destroySession(): Promise<void> {
  * Invalidate all sessions for a user.
  */
 export async function invalidateAllUserSessions(_email: string): Promise<void> {
-  // Managed by Neon Auth
+  void _email;
 }

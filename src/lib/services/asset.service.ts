@@ -1,5 +1,5 @@
 import { getTenantDb } from "@/lib/db";
-import { Asset, AssetStatus, Prisma } from "@prisma/client";
+import { AssetStatus, Prisma } from "@prisma/client";
 
 export class AssetService {
   /**

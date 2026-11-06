@@ -1,14 +1,13 @@
-﻿"use client";
+"use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { User, WorkOrderPriority } from "@prisma/client";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 import { useState, useEffect } from "react";
 
 interface PlannerFiltersProps {
-  technicians: User[];
+  technicians: Array<{ id: string; firstName: string | null; lastName: string | null; email?: string }>;
   currentUserId: string;
 }
 

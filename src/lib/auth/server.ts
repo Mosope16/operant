@@ -7,12 +7,12 @@ import { createNeonAuth } from "@neondatabase/auth/next/server";
  */
 const baseUrl =
   process.env.NEON_AUTH_BASE_URL ||
-  "https://ep-solitary-haze-b462ko8t.neonauth.c-6.us-east-2.aws.neon.tech/neondb/auth";
+  "http://localhost:3000/api/auth";
 
 const secret =
   process.env.NEON_AUTH_COOKIE_SECRET ||
   process.env.BETTER_AUTH_SECRET ||
-  "d3235e41fc9e48eb153e17a9273936272c3d428e45750a8c6348d5fa58b193a1";
+  "development-secret-minimum-32-chars-long-placeholder";
 
 export const auth = createNeonAuth({
   baseUrl,

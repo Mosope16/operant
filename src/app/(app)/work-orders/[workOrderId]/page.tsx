@@ -2,7 +2,6 @@ import { getTenantDb } from "@/lib/db";
 import { notFound } from "next/navigation";
 import WorkOrderDetailClient from "@/components/work-orders/WorkOrderDetailClient";
 import { getAuthenticatedUser } from "@/lib/services/auth.service";
-import { serializeDecimals } from "@/lib/serialization";
 
 export default async function WorkOrderDetailPage({
   params,

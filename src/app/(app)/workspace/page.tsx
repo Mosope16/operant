@@ -1,9 +1,9 @@
-﻿export default function WorkspaceGeneralPage() {
+export default function WorkspaceGeneralPage() {
   return (
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">General Settings</h1>
-        <p className="text-muted-foreground mt-1">Manage your workspace's high-level configuration.</p>
+        <p className="text-muted-foreground mt-1">Manage your workspace&apos;s high-level configuration.</p>
       </div>
 
       <div className="space-y-4">

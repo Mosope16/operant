@@ -1,24 +1,22 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 /**
- * SSR-safe media query hook.
- * Returns `null` on the server (and first render) to avoid hydration mismatches,
- * then resolves to the real value after mount.
+ * SSR-safe media query hook powered by useSyncExternalStore.
+ * Returns `null` on the server to prevent hydration mismatches.
  */
 export function useMediaQuery(query: string): boolean | null {
-  const [value, setValue] = useState<boolean | null>(null);
+  const subscribe = useCallback(
+    (callback: () => void) => {
+      const matchMedia = window.matchMedia(query);
+      matchMedia.addEventListener("change", callback);
+      return () => matchMedia.removeEventListener("change", callback);
+    },
+    [query]
+  );
 
-  useEffect(() => {
-    function onChange(event: MediaQueryListEvent) {
-      setValue(event.matches);
-    }
-
-    const result = matchMedia(query);
-    result.addEventListener("change", onChange);
-    setValue(result.matches);
-
-    return () => result.removeEventListener("change", onChange);
-  }, [query]);
-
-  return value;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => null
+  );
 }

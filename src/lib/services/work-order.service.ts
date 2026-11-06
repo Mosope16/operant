@@ -1,5 +1,5 @@
 import { getTenantContext, requirePermission } from "./tenant.service";
-import { WorkOrder, WorkOrderStatus, MaintenanceType, TransactionType, AssetStatus, WorkOrderPriority } from "@prisma/client";
+import { WorkOrder, WorkOrderStatus, AssetStatus, WorkOrderPriority } from "@prisma/client";
 import { serializeDecimals } from "@/lib/serialization";
 export class WorkOrderService {
 

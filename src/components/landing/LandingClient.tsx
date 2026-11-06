@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -138,7 +138,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Predictive Maintenance</h3>
             <p className="text-muted-foreground text-sm mb-4">AI-powered insights, vibration analysis</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Reduce Failures'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Reduce Failures</p>
           </div>
 
           {/* Work Order Management */}
@@ -148,7 +148,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Work Order Management</h3>
             <p className="text-muted-foreground text-sm mb-4">Automate workflows</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Complete Jobs Faster'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Complete Jobs Faster</p>
           </div>
           
           {/* Asset Lifecycle Tracking */}
@@ -158,7 +158,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Asset Lifecycle Tracking</h3>
             <p className="text-muted-foreground text-sm mb-4">Monitor history</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Optimize Performance'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Optimize Performance</p>
           </div>
 
           {/* Inventory & Parts Control */}
@@ -168,7 +168,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Inventory & Parts Control</h3>
             <p className="text-muted-foreground text-sm mb-4">Real-time tracking</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Avoid Stockouts'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Avoid Stockouts</p>
           </div>
 
           {/* Mobile Access */}
@@ -178,7 +178,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Mobile Access & Team App</h3>
             <p className="text-muted-foreground text-sm mb-4">Dispatch technicians</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Work Anywhere'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Work Anywhere</p>
           </div>
 
           {/* Reporting & Analytics */}
@@ -188,7 +188,7 @@ export default function LandingClient() {
             </div>
             <h3 className="text-xl font-bold mb-2 text-foreground">Reporting & Analytics</h3>
             <p className="text-muted-foreground text-sm mb-4">Custom dashboards</p>
-            <p className="text-emerald-400 text-sm font-semibold mt-auto">'Data-Driven Decisions'</p>
+            <p className="text-emerald-400 text-sm font-semibold mt-auto">Data-Driven Decisions</p>
           </div>
 
         </motion.div>

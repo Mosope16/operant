@@ -1,0 +1,229 @@
+"use client";
+
+import { useState, useMemo } from "react";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Search, Activity, ShieldCheck, ChevronDown, ChevronRight, User } from "lucide-react";
+
+interface ActivityClientProps {
+  initialLogs: any[];
+  total: number;
+}
+
+export function ActivityClient({ initialLogs }: ActivityClientProps) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [entityFilter, setEntityFilter] = useState("ALL");
+  const [expandedRows, setExpandedRows] = useState<Record<string, boolean>>({});
+
+  const toggleExpand = (id: string) => {
+    setExpandedRows((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  const filteredLogs = useMemo(() => {
+    return initialLogs.filter((log) => {
+      if (entityFilter !== "ALL" && log.entity !== entityFilter) {
+        return false;
+      }
+
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesAction = log.action.toLowerCase().includes(q);
+        const matchesEntity = log.entity.toLowerCase().includes(q);
+        const matchesEntityId = log.entityId.toLowerCase().includes(q);
+        const matchesUser =
+          log.user?.firstName?.toLowerCase().includes(q) ||
+          log.user?.lastName?.toLowerCase().includes(q) ||
+          log.user?.email?.toLowerCase().includes(q);
+        return matchesAction || matchesEntity || matchesEntityId || matchesUser;
+      }
+
+      return true;
+    });
+  }, [initialLogs, entityFilter, searchQuery]);
+
+  function formatActionLabel(action: string) {
+    switch (action) {
+      case "CREATE_REQUEST":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Request Created</Badge>;
+      case "CONVERT_REQUEST_TO_WORK_ORDER":
+        return <Badge variant="outline" className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">Converted to WO</Badge>;
+      case "UPDATE_REQUEST_STATUS":
+        return <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">Request Updated</Badge>;
+      case "STATUS_CHANGE":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Status Changed</Badge>;
+      case "ASSIGN":
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">Technician Assigned</Badge>;
+      case "UNASSIGN":
+        return <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">Technician Unassigned</Badge>;
+      case "COMPLETE":
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">WO Completed</Badge>;
+      case "RESCHEDULE":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Rescheduled</Badge>;
+      case "CREATE_INVENTORY_ITEM":
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">Part Registered</Badge>;
+      case "ADJUST_STOCK":
+        return <Badge variant="outline" className="bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20">Stock Adjusted</Badge>;
+      case "CREATE_MAINTENANCE_PLAN":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20">Plan Created</Badge>;
+      case "GENERATE_PM_WORK_ORDER":
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">PM Dispatched</Badge>;
+      case "INVITE_MEMBER":
+        return <Badge variant="outline" className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">Member Invited</Badge>;
+      case "ACCEPT_INVITATION":
+        return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20">Invite Accepted</Badge>;
+      default:
+        return <Badge variant="outline">{action}</Badge>;
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">Activity & Audit Logs</h1>
+          <p className="text-muted-foreground mt-1">
+            Immutable system audit trail tracking all work order transitions, stock adjustments, assignments, and approvals.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground bg-muted/50 px-3 py-1.5 rounded-lg border">
+          <ShieldCheck className="h-4 w-4 text-emerald-500" />
+          <span>Tenant Isolated &bull; Compliance Ready</span>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center justify-between">
+        <div className="relative w-full sm:w-80">
+          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search action, actor, entity ID..."
+            className="pl-8 h-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+
+        <select
+          value={entityFilter}
+          onChange={(e) => setEntityFilter(e.target.value)}
+          className="h-9 px-3 py-1 bg-background border rounded-md text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring w-full sm:w-auto"
+        >
+          <option value="ALL">All Entities</option>
+          <option value="WORK_ORDER">Work Orders</option>
+          <option value="MAINTENANCE_REQUEST">Maintenance Requests</option>
+          <option value="INVENTORY_ITEM">Inventory & Spares</option>
+          <option value="MAINTENANCE_PLAN">Preventive Plans</option>
+          <option value="ASSET">Assets</option>
+          <option value="USER">Users & Invites</option>
+        </select>
+      </div>
+
+      {/* Logs Table */}
+      <div className="rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+        {filteredLogs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center p-12 text-center">
+            <Activity className="h-10 w-10 text-muted-foreground/50 mb-3" />
+            <h3 className="text-base font-semibold">No audit entries found</h3>
+            <p className="text-sm text-muted-foreground mt-1 max-w-sm">
+              {searchQuery || entityFilter !== "ALL"
+                ? "No audit records match your current filter parameters."
+                : "No system activities have been logged yet."}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[180px]">Timestamp</TableHead>
+                  <TableHead className="w-[170px]">Action</TableHead>
+                  <TableHead className="w-[160px]">Entity</TableHead>
+                  <TableHead className="min-w-[180px]">Actor / User</TableHead>
+                  <TableHead className="min-w-[180px]">Target Record ID</TableHead>
+                  <TableHead className="w-[80px] text-right">Details</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredLogs.map((log) => {
+                  const isExpanded = !!expandedRows[log.id];
+                  return (
+                    <>
+                      <TableRow
+                        key={log.id}
+                        className="hover:bg-muted/40 transition-colors cursor-pointer"
+                        onClick={() => toggleExpand(log.id)}
+                      >
+                        <TableCell className="text-xs text-muted-foreground font-mono">
+                          {new Date(log.createdAt).toLocaleString()}
+                        </TableCell>
+                        <TableCell>{formatActionLabel(log.action)}</TableCell>
+                        <TableCell>
+                          <span className="font-mono text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                            {log.entity}
+                          </span>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                            <User className="h-3 w-3 text-muted-foreground" />
+                            {log.user ? `${log.user.firstName || ""} ${log.user.lastName || ""}`.trim() : "System Action"}
+                          </div>
+                          {log.user?.email && (
+                            <div className="text-xs text-muted-foreground">{log.user.email}</div>
+                          )}
+                        </TableCell>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {log.entityId}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <button
+                            type="button"
+                            className="p-1 text-muted-foreground hover:text-foreground inline-flex items-center"
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="h-4 w-4" />
+                            ) : (
+                              <ChevronRight className="h-4 w-4" />
+                            )}
+                          </button>
+                        </TableCell>
+                      </TableRow>
+                      {isExpanded && (
+                        <TableRow key={`${log.id}-detail`} className="bg-muted/20">
+                          <TableCell colSpan={6} className="p-4">
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+                              {log.previousValue && (
+                                <div className="p-3 rounded bg-muted/60 border">
+                                  <p className="font-semibold text-muted-foreground mb-1">Previous Value:</p>
+                                  <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
+                                    {log.previousValue}
+                                  </pre>
+                                </div>
+                              )}
+                              {log.newValue && (
+                                <div className="p-3 rounded bg-emerald-500/5 border border-emerald-500/20">
+                                  <p className="font-semibold text-emerald-600 dark:text-emerald-400 mb-1">
+                                    New / Recorded Value:
+                                  </p>
+                                  <pre className="whitespace-pre-wrap text-foreground overflow-x-auto">
+                                    {log.newValue}
+                                  </pre>
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+

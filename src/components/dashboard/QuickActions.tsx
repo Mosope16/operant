@@ -12,11 +12,11 @@ export function QuickActions({ role }: QuickActionsProps) {
   if (role === "TECHNICIAN") {
     return (
       <div className="flex flex-wrap gap-2">
-        <Link href="/work-orders/my-tasks" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700")}>
+        <Link href="/work-orders" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white")}>
           <PenTool className="h-4 w-4 mr-2" />
           My Work Orders
         </Link>
-        <Link href="/maintenance/request" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link href="/requests" className={buttonVariants({ variant: "outline", size: "sm" })}>
           <AlertTriangle className="h-4 w-4 mr-2" />
           Report Issue
         </Link>
@@ -27,11 +27,11 @@ export function QuickActions({ role }: QuickActionsProps) {
   if (role === "REQUESTER") {
     return (
       <div className="flex flex-wrap gap-2">
-        <Link href="/maintenance/request" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700")}>
+        <Link href="/requests" className={cn(buttonVariants({ size: "sm" }), "bg-emerald-600 hover:bg-emerald-700 text-white")}>
           <AlertTriangle className="h-4 w-4 mr-2" />
           Report Issue
         </Link>
-        <Link href="/requests/my-requests" className={buttonVariants({ variant: "outline", size: "sm" })}>
+        <Link href="/requests" className={buttonVariants({ variant: "outline", size: "sm" })}>
           <FileText className="h-4 w-4 mr-2" />
           My Requests
         </Link>

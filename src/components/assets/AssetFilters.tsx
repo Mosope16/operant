@@ -1,8 +1,8 @@
-﻿import { Input } from "@/components/ui/input";
+import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Search } from "lucide-react";
 import { useState, useEffect } from "react";
-import { AssetCategory, Department, Location, AssetStatus } from "@prisma/client";
+import { AssetCategory, Department, Location } from "@prisma/client";
 
 interface AssetFiltersProps {
   categories: AssetCategory[];
@@ -19,7 +19,13 @@ interface AssetFiltersProps {
 }
 
 export function AssetFilters({ categories, locations, departments, filters, onFilterChange }: AssetFiltersProps) {
+  const [prevSearch, setPrevSearch] = useState(filters.search);
   const [localSearch, setLocalSearch] = useState(filters.search);
+
+  if (filters.search !== prevSearch) {
+    setPrevSearch(filters.search);
+    setLocalSearch(filters.search);
+  }
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -29,11 +35,6 @@ export function AssetFilters({ categories, locations, departments, filters, onFi
     }, 400);
     return () => clearTimeout(timer);
   }, [localSearch, filters.search, onFilterChange]);
-
-  // Sync if URL changes externally
-  useEffect(() => {
-    setLocalSearch(filters.search);
-  }, [filters.search]);
 
   return (
     <div className="flex flex-col sm:flex-row gap-4">

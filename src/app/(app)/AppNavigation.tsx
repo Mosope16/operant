@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo } from "react";
 import type { User } from "@prisma/client";
@@ -13,11 +13,12 @@ import {
   CalendarDays,
   MessageSquare,
   Box,
-  CheckSquare,
   LineChart,
   Users,
   Activity,
   Settings,
+  Package,
+  CalendarClock,
 } from "lucide-react";
 
 type NavGroup = {
@@ -42,16 +43,18 @@ const navigation: NavGroup[] = [
   {
     label: "OPERATIONS",
     items: [
+      { name: "Assets", href: "/assets", icon: Box, moduleKey: "assets" },
+      { name: "Maintenance", href: "/maintenance", icon: CalendarClock, moduleKey: "maintenance" },
       { name: "Work Orders", href: "/work-orders", icon: Wrench, moduleKey: "work_orders" },
       { name: "Planner", href: "/planner", icon: CalendarDays, moduleKey: "planner" },
       { name: "Requests", href: "/requests", icon: MessageSquare, moduleKey: "requests" },
     ],
   },
   {
-    label: "ASSETS",
+    label: "RESOURCES",
     items: [
-      { name: "Assets", href: "/assets", icon: Box, moduleKey: "assets" },
-      { name: "Checklists", href: "/checklists", icon: CheckSquare, moduleKey: "checklists" },
+      { name: "Inventory", href: "/inventory", icon: Package, moduleKey: "inventory" },
+      { name: "Team", href: "/team", icon: Users, moduleKey: "team" },
     ],
   },
   {
@@ -59,12 +62,6 @@ const navigation: NavGroup[] = [
     items: [
       { name: "Reports", href: "/reports", icon: LineChart, moduleKey: "reports" },
       { name: "Activity", href: "/activity", icon: Activity, moduleKey: "activity" },
-    ],
-  },
-  {
-    label: "PEOPLE",
-    items: [
-      { name: "Team", href: "/team", icon: Users, moduleKey: "team" },
     ],
   },
   {

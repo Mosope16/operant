@@ -7,8 +7,7 @@ import { redirect } from "next/navigation";
 import { getAuthenticatedUser } from "@/lib/services/auth.service";
 
 export default async function NewAssetPage() {
-  const user = await getAuthenticatedUser();
-  const orgId = user.tenantId;
+  await getAuthenticatedUser();
 
   async function action(formData: FormData) {
     "use server";

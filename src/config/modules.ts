@@ -4,6 +4,8 @@ export type ModuleKey =
   | "planner" 
   | "requests" 
   | "assets" 
+  | "maintenance"
+  | "inventory"
   | "checklists" 
   | "reports" 
   | "team" 
@@ -59,6 +61,22 @@ export const MODULE_REGISTRY: Record<ModuleKey, ModuleDefinition> = {
     managePermission: "assets.manage",
   },
 
+  maintenance: {
+    key: "maintenance",
+    label: "Maintenance",
+    enabled: true,
+    viewPermission: "maintenance.view",
+    managePermission: "maintenance.manage",
+  },
+
+  inventory: {
+    key: "inventory",
+    label: "Inventory",
+    enabled: true,
+    viewPermission: "inventory.view",
+    managePermission: "inventory.manage",
+  },
+
   checklists: {
     key: "checklists",
     label: "Checklists",
@@ -111,6 +129,10 @@ export const ROLE_PERMISSION_TEMPLATES = {
     "requests.manage",
     "assets.view",
     "assets.manage",
+    "maintenance.view",
+    "maintenance.manage",
+    "inventory.view",
+    "inventory.manage",
     "reports.view",
     "reports.manage",
     "team.view",
@@ -129,6 +151,10 @@ export const ROLE_PERMISSION_TEMPLATES = {
     "requests.manage",
     "assets.view",
     "assets.manage",
+    "maintenance.view",
+    "maintenance.manage",
+    "inventory.view",
+    "inventory.manage",
     "reports.view",
     "reports.manage",
     "team.view",
@@ -146,6 +172,10 @@ export const ROLE_PERMISSION_TEMPLATES = {
     "requests.manage",
     "assets.view",
     "assets.manage",
+    "maintenance.view",
+    "maintenance.manage",
+    "inventory.view",
+    "inventory.manage",
     "reports.view",
     "reports.manage",
     "team.view",
@@ -158,6 +188,8 @@ export const ROLE_PERMISSION_TEMPLATES = {
     "planner.view",
     "requests.view",
     "assets.view",
+    "maintenance.view",
+    "inventory.view",
     "activity.view",
   ],
   REQUESTER: [

@@ -1,4 +1,4 @@
-﻿import { LandingNavbar } from "@/components/landing/LandingNavbar";
+import { LandingNavbar } from "@/components/landing/LandingNavbar";
 
 export default function AboutPage() {
   return (
@@ -31,7 +31,7 @@ export default function AboutPage() {
                 For too long, CMMS systems have been bloated, difficult to use, and focused entirely on management reporting rather than helping the people turning the wrenches.
               </p>
               <p className="text-muted-foreground text-lg leading-relaxed">
-                We're building Operant to change that. By combining a beautiful, lightning-fast interface with intelligent automation and predictive algorithms, we empower maintenance teams to do their best work with zero friction.
+                We&apos;re building Operant to change that. By combining a beautiful, lightning-fast interface with intelligent automation and predictive algorithms, we empower maintenance teams to do their best work with zero friction.
               </p>
             </div>
           </div>
@@ -39,7 +39,7 @@ export default function AboutPage() {
           <div className="bg-muted border border-border p-10 rounded-3xl text-center">
             <h3 className="text-2xl font-bold mb-4 text-foreground">Join our mission</h3>
             <p className="text-muted-foreground max-w-2xl mx-auto mb-8">
-              We're a fast-growing team of engineers, designers, and former maintenance professionals. We're always looking for talented people who share our passion for building world-class industrial software.
+              We&apos;re a fast-growing team of engineers, designers, and former maintenance professionals. We&apos;re always looking for talented people who share our passion for building world-class industrial software.
             </p>
             <a href="mailto:careers@operant.app" className="inline-flex items-center justify-center px-8 py-3 rounded-full bg-emerald-500 text-[#0a0f12] font-bold hover:bg-emerald-400 transition-colors">
               View Open Roles

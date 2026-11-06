@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { PlannerWorkOrder } from "./PlannerClient";
 import { useState } from "react";
@@ -38,10 +38,12 @@ export function DraggableWorkOrder({ workOrder, currentUserId }: { workOrder: Pl
           {workOrder.title}
         </div>
         
-        <div className="text-xs text-muted-foreground mb-3 truncate flex items-center gap-1.5 mt-auto">
-          <div className="w-1.5 h-1.5 rounded-full bg-muted/80 shrink-0"></div>
-          <span className="truncate">{workOrder.asset.name}</span>
-        </div>
+        {workOrder.asset && (
+          <div className="text-xs text-muted-foreground mb-3 truncate flex items-center gap-1.5 mt-auto">
+            <div className="w-1.5 h-1.5 rounded-full bg-muted/80 shrink-0"></div>
+            <span className="truncate">{workOrder.asset.name}</span>
+          </div>
+        )}
         
         <div className="flex items-center justify-between">
           <Badge 
