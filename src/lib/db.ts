@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Socket } from "node:net";
-import { getDatabaseConnectionString } from "@/lib/env";
+import { getDatabaseConnectionString, isPooledDatabaseUrl } from "@/lib/env";
 
 // Force IPv4 to prevent Happy Eyeballs / unrouted IPv6 ENETUNREACH socket timeouts
 class IPv4Socket extends Socket {
@@ -21,7 +21,7 @@ class IPv4Socket extends Socket {
 const PLACEHOLDER_DATABASE_URL =
   "postgresql://postgres:postgres@localhost:5432/neondb?sslmode=disable";
 
-// Global Prisma and Pool instances for Next.js hot-reloading / dev persistence
+// Global Prisma and Pool instances for Next.js hot-reloading and warm serverless reuse
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
   pool: Pool | undefined;
@@ -32,25 +32,29 @@ const getPrisma = () => {
 
   const connectionString = getDatabaseConnectionString();
 
+  const maxPoolSize = process.env.DATABASE_MAX_POOL_SIZE
+    ? parseInt(process.env.DATABASE_MAX_POOL_SIZE, 10)
+    : 5;
+
   const pool =
     globalForPrisma.pool ||
     new Pool({
       connectionString,
       stream: () => new IPv4Socket(),
-      connectionTimeoutMillis: 15000,
+      connectionTimeoutMillis: 10000,
       idleTimeoutMillis: 30000,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10000,
-      max: 20,
+      max: maxPoolSize,
     });
 
   pool.on("error", (err) => {
-    console.error("[Database Pool Error]:", err);
+    // Only log error message, never leak credentials or connection strings
+    console.error("[Database Pool Error]:", err?.message || "Database pool background error");
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.pool = pool;
-  }
+  // Persist pool and client on globalThis across warm serverless container invocations
+  globalForPrisma.pool = pool;
 
   const adapter = new PrismaPg(pool);
 
@@ -59,9 +63,7 @@ const getPrisma = () => {
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForPrisma.prisma = client;
-  }
+  globalForPrisma.prisma = client;
 
   return client;
 };
@@ -70,6 +72,55 @@ let customPrismaClient: any = undefined;
 
 export function __setTestPrismaClient(mock: any) {
   customPrismaClient = mock;
+}
+
+export function __getGlobalPool(): Pool | undefined {
+  return globalForPrisma.pool;
+}
+
+export interface DatabaseDiagnostics {
+  status: "healthy" | "unhealthy" | "misconfigured";
+  isPooled: boolean;
+  maxPoolSize: number;
+  activeConnections?: number;
+  idleConnections?: number;
+  waitingRequests?: number;
+  error?: string;
+}
+
+/**
+ * Returns safe diagnostic metrics without exposing database connection strings,
+ * secrets, passwords, or internal server topology.
+ */
+export async function getDatabaseConnectionDiagnostics(): Promise<DatabaseDiagnostics> {
+  const isPooled = isPooledDatabaseUrl();
+  const maxPoolSize = process.env.DATABASE_MAX_POOL_SIZE
+    ? parseInt(process.env.DATABASE_MAX_POOL_SIZE, 10)
+    : 5;
+
+  try {
+    const client = customPrismaClient || getPrisma();
+    if (typeof client.$queryRawUnsafe === "function") {
+      await client.$queryRawUnsafe("SELECT 1");
+    }
+
+    const pool = globalForPrisma.pool;
+    return {
+      status: "healthy",
+      isPooled,
+      maxPoolSize,
+      activeConnections: pool ? pool.totalCount - pool.idleCount : undefined,
+      idleConnections: pool?.idleCount,
+      waitingRequests: pool?.waitingCount,
+    };
+  } catch (err: any) {
+    return {
+      status: "unhealthy",
+      isPooled,
+      maxPoolSize,
+      error: "Database connectivity check failed",
+    };
+  }
 }
 
 export const prisma: PrismaClient = new Proxy({} as PrismaClient, {

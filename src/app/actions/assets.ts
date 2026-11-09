@@ -122,20 +122,34 @@ export async function uploadAssetDocumentAction(assetId: string, formData: FormD
     throw new Error("Asset not found or access denied.");
   }
 
-  // Upload to storage
+  // Upload to private storage with orphaned blob rollback protection
   const filename = `${assetId}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
-  const url = await StorageService.uploadFile(filename, file);
+  let url: string | null = null;
   
-  // Create DB record
-  const document = await AssetService.createAssetDocument(user.tenantId, user.id, assetId, {
-    name: file.name,
-    documentUrl: url,
-    mimeType: file.type,
-    size: file.size
-  });
-  
-  safeRevalidatePath("/assets");
-  return document;
+  try {
+    url = await StorageService.uploadFile(filename, file, { access: 'private' });
+    
+    // Create DB record
+    const document = await AssetService.createAssetDocument(user.tenantId, user.id, assetId, {
+      name: file.name,
+      documentUrl: url,
+      mimeType: file.type,
+      size: file.size
+    });
+    
+    safeRevalidatePath("/assets");
+    return document;
+  } catch (error) {
+    // If DB record creation fails, delete uploaded blob to prevent orphaned private storage objects
+    if (url) {
+      try {
+        await StorageService.deleteFile(url);
+      } catch (cleanupError) {
+        console.error("[StorageService] Failed to clean up orphaned blob after database failure:", cleanupError);
+      }
+    }
+    throw error;
+  }
 }
 
 export async function deleteAssetDocumentAction(documentId: string, _documentUrl?: string) {

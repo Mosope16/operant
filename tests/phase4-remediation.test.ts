@@ -330,7 +330,7 @@ test("8. OPS-01: Environment validator detects missing or insecure secrets", () 
     );
 
     // Valid production secrets succeed
-    process.env.DATABASE_URL = "postgresql://prod_user:strong_password@ep-prod-db.us-east-2.aws.neon.tech/neondb?sslmode=require";
+    process.env.DATABASE_URL = "postgresql://prod_user:strong_password@ep-prod-db-pooler.us-east-2.aws.neon.tech/neondb?sslmode=require";
     process.env.NEON_AUTH_COOKIE_SECRET = "production_super_strong_secret_hex_value_1234567890abcdef";
 
     assert.doesNotThrow(() => validateEnvironment(), "Valid production configuration must succeed");
