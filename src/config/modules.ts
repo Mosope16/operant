@@ -161,6 +161,7 @@ export const ROLE_PERMISSION_TEMPLATES = {
     "team.manage",
     "activity.view",
     "workspace.view",
+    "workspace.manage",
   ],
   MANAGER: [
     "dashboard.view",

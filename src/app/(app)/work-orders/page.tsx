@@ -11,11 +11,22 @@ export default async function WorkOrdersPage() {
   const result = await WorkOrderService.getWorkOrders();
 
   const assets = await db.asset.findMany({
+    where: { tenantId: user.tenantId },
     orderBy: { name: "asc" }
   });
   
   const technicians = await db.user.findMany({
-    where: { status: "ACTIVE" },
+    where: { 
+      tenantId: user.tenantId,
+      status: "ACTIVE" 
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      role: true,
+    },
     orderBy: { firstName: "asc" }
   });
 

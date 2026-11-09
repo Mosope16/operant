@@ -13,6 +13,7 @@ export default async function RequestsPage() {
   const [requestsData, assets, technicians] = await Promise.all([
     RequestService.getRequests(),
     db.asset.findMany({
+      where: { tenantId },
       select: {
         id: true,
         name: true,
@@ -22,6 +23,7 @@ export default async function RequestsPage() {
     }),
     db.user.findMany({
       where: {
+        tenantId,
         status: "ACTIVE",
         role: { in: ["TECHNICIAN", "MANAGER", "ADMIN", "OWNER"] },
       },
@@ -30,6 +32,7 @@ export default async function RequestsPage() {
         firstName: true,
         lastName: true,
         email: true,
+        role: true,
       },
       orderBy: { firstName: "asc" },
     }),

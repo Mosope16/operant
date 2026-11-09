@@ -41,11 +41,14 @@ export function RequestsClient({
   const [priorityFilter, setPriorityFilter] = useState<string>("ALL");
   const [selectedRequest, setSelectedRequest] = useState<any | null>(null);
 
-  useEffect(() => {
+  const [prevParams, setPrevParams] = useState(searchParams.toString());
+  const currentParamsStr = searchParams.toString();
+  if (prevParams !== currentParamsStr) {
+    setPrevParams(currentParamsStr);
     if (searchParams.get("action") === "new") {
       setIsCreateOpen(true);
     }
-  }, [searchParams]);
+  }
 
   const handleCreateOpenChange = (open: boolean) => {
     setIsCreateOpen(open);

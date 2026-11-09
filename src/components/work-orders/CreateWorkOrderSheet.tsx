@@ -14,7 +14,7 @@ interface CreateWorkOrderSheetProps {
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
   assets: Asset[];
-  technicians: User[];
+  technicians: Array<Pick<User, "id" | "firstName" | "lastName"> & Partial<User>>;
 }
 
 export function CreateWorkOrderSheet({ isOpen, onOpenChange, assets, technicians }: CreateWorkOrderSheetProps) {

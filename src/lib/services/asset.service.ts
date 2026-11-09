@@ -11,8 +11,12 @@ export class AssetService {
     locationId?: string;
     departmentId?: string;
     search?: string;
+    page?: number;
+    limit?: number;
   }) {
     const db = getTenantDb(tenantId);
+    const limit = filters?.limit ? Math.min(filters.limit, 250) : 100;
+    const skip = filters?.page && filters.page > 1 ? (filters.page - 1) * limit : 0;
     
     const where: Prisma.AssetWhereInput = { tenantId };
 
@@ -37,6 +41,8 @@ export class AssetService {
 
     const assets = await db.asset.findMany({
       where,
+      take: limit,
+      skip,
       include: {
         category: true,
         location: true,
@@ -116,6 +122,35 @@ export class AssetService {
     }
 
     const { departmentId, locationId, categoryId, ...rest } = data;
+
+    // SEC-02: Strictly validate foreign key references against the tenant workspace
+    const category = await db.assetCategory.findFirst({
+      where: { id: categoryId, tenantId },
+      select: { id: true },
+    });
+    if (!category) {
+      throw new Error("Selected category does not exist in this organization.");
+    }
+
+    if (departmentId) {
+      const dept = await db.department.findFirst({
+        where: { id: departmentId, tenantId },
+        select: { id: true },
+      });
+      if (!dept) {
+        throw new Error("Selected department does not exist in this organization.");
+      }
+    }
+
+    if (locationId) {
+      const loc = await db.location.findFirst({
+        where: { id: locationId, tenantId },
+        select: { id: true },
+      });
+      if (!loc) {
+        throw new Error("Selected location does not exist in this organization.");
+      }
+    }
     
     return db.asset.create({
       data: {
@@ -130,14 +165,19 @@ export class AssetService {
   }
 
   /**
-   * Get documents for an asset
+   * Get documents for an asset with secure authenticated download URLs
    */
   static async getAssetDocuments(tenantId: string, assetId: string) {
     const db = getTenantDb(tenantId);
-    return db.assetDocument.findMany({
+    const docs = await db.assetDocument.findMany({
       where: { assetId, asset: { tenantId } },
       orderBy: { createdAt: 'desc' }
     });
+
+    return docs.map((doc) => ({
+      ...doc,
+      downloadUrl: `/api/assets/${assetId}/documents/${doc.id}`,
+    }));
   }
 
   /**

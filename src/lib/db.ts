@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Socket } from "node:net";
+import { getDatabaseConnectionString } from "@/lib/env";
 
 // Force IPv4 to prevent Happy Eyeballs / unrouted IPv6 ENETUNREACH socket timeouts
 class IPv4Socket extends Socket {
@@ -29,10 +30,7 @@ const globalForPrisma = globalThis as unknown as {
 const getPrisma = () => {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
 
-  const connectionString =
-    process.env.DATABASE_URL && process.env.DATABASE_URL.trim() !== ""
-      ? process.env.DATABASE_URL
-      : PLACEHOLDER_DATABASE_URL;
+  const connectionString = getDatabaseConnectionString();
 
   const pool =
     globalForPrisma.pool ||
@@ -68,7 +66,35 @@ const getPrisma = () => {
   return client;
 };
 
-export const prisma = getPrisma();
+let customPrismaClient: any = undefined;
+
+export function __setTestPrismaClient(mock: any) {
+  customPrismaClient = mock;
+}
+
+export const prisma: PrismaClient = new Proxy({} as PrismaClient, {
+  get(_target, prop) {
+    const client = customPrismaClient || getPrisma();
+    return (client as any)[prop];
+  },
+});
+
+export const TENANT_OWNED_MODELS = [
+  "Asset",
+  "WorkOrder",
+  "MaintenancePlan",
+  "MaintenanceRequest",
+  "MaintenanceRecord",
+  "InventoryItem",
+  "InventoryTransaction",
+  "Department",
+  "Location",
+  "AssetCategory",
+  "User",
+  "AuditLog",
+  "Notification",
+  "Invitation",
+] as const;
 
 /**
  * Wraps Prisma operations to automatically inject the tenant scope.
@@ -77,31 +103,64 @@ export const prisma = getPrisma();
  * const db = getTenantDb(orgId);
  * const assets = await db.asset.findMany(); // automatically scoped to tenantId: orgId
  */
-export function getTenantDb(tenantId: string) {
+export function getTenantDb(tenantId: string): PrismaClient {
   if (!tenantId) {
     throw new Error("tenantId is required to access the database securely.");
   }
 
+  if (customPrismaClient) {
+    if (typeof customPrismaClient.getTenantDb === "function") {
+      return customPrismaClient.getTenantDb(tenantId);
+    }
+    return customPrismaClient;
+  }
+
+  const baseClient = getPrisma();
+
   // We return a Prisma extension that automatically adds `{ tenantId }`
   // to the `where` clause of all model operations for models that support it.
-  return prisma.$extends({
+  return (baseClient.$extends({
     query: {
       $allModels: {
-        async $allOperations({ model, operation, args, query }) {
-          // If the model does not have a tenantId field (e.g., Tenant itself),
-          // we should bypass the scoping or handle it explicitly.
-          const modelsWithTenantId = ["Asset", "WorkOrder", "PreventiveSchedule"];
-          
-          if (modelsWithTenantId.includes(model)) {
-            // For operations that read or write, inject the tenantId
+        async $allOperations({ model, operation, args, query }: { model?: string; operation: string; args: any; query: (args: any) => Promise<any> }) {
+          if (model && (TENANT_OWNED_MODELS as readonly string[]).includes(model)) {
+            // For create operations, inject the verified tenantId and override any relation disconnects
             if (operation === "create" || operation === "createMany") {
-              (args as any).data = Array.isArray((args as any).data) 
-                ? ((args as any).data as any[]).map(d => ({ ...d, tenantId }))
-                : { ...((args as any).data), tenantId };
+              const sanitizeItem = (item: any) => {
+                if (!item || typeof item !== "object") return item;
+                const { tenant, ...rest } = item;
+                return { ...rest, tenantId };
+              };
+              args.data = Array.isArray(args.data)
+                ? args.data.map(sanitizeItem)
+                : sanitizeItem(args.data);
+            } else if (operation === "upsert") {
+              args.where = { ...(args.where || {}), tenantId };
+              if (args.create) {
+                const { tenant, ...rest } = args.create;
+                args.create = { ...rest, tenantId };
+              }
+              if (args.update) {
+                const { tenant, ...rest } = args.update;
+                args.update = { ...rest };
+              }
             } else if (
-              ["findFirst", "findFirstOrThrow", "findMany", "findUnique", "findUniqueOrThrow", "update", "updateMany", "delete", "deleteMany", "count", "aggregate", "groupBy"].includes(operation)
+              [
+                "findFirst",
+                "findFirstOrThrow",
+                "findMany",
+                "findUnique",
+                "findUniqueOrThrow",
+                "update",
+                "updateMany",
+                "delete",
+                "deleteMany",
+                "count",
+                "aggregate",
+                "groupBy",
+              ].includes(operation)
             ) {
-              (args as any).where = { ...((args as any).where || {}), tenantId };
+              args.where = { ...(args.where || {}), tenantId };
             }
           }
           
@@ -109,5 +168,5 @@ export function getTenantDb(tenantId: string) {
         },
       },
     },
-  });
+  }) as unknown) as PrismaClient;
 }

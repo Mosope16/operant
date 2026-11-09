@@ -12,7 +12,7 @@ import { useMediaQuery } from "@/hooks/use-media-query";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
-  technician: User | null;
+  technician: (Pick<User, "id" | "firstName" | "lastName" | "email" | "role"> & Partial<User>) | null;
 };
 
 interface WorkOrderDetailSheetProps {

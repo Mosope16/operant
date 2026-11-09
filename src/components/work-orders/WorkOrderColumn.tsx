@@ -3,7 +3,7 @@ import { WorkOrderCard } from "./WorkOrderCard";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
-  technician: User | null;
+  technician: (Pick<User, "id" | "firstName" | "lastName" | "email" | "role"> & Partial<User>) | null;
 };
 
 interface WorkOrderColumnProps {

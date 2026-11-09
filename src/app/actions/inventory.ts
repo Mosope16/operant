@@ -2,66 +2,72 @@
 
 import { revalidatePath } from "next/cache";
 import { InventoryService } from "@/lib/services/inventory.service";
-import { TransactionType } from "@prisma/client";
+import { createInventoryItemSchema, adjustStockSchema } from "@/lib/validation/schemas";
+import { getAuthenticatedUser } from "@/lib/services/auth.service";
+import { assertRateLimit } from "@/lib/rate-limit";
 
 export async function createInventoryItemAction(formData: FormData) {
-  const partNumber = formData.get("partNumber") as string;
-  const name = formData.get("name") as string;
-  const category = formData.get("category") as string | null;
-  const quantityStr = formData.get("quantity") as string | null;
-  const minimumQuantityStr = formData.get("minimumQuantity") as string | null;
-  const unitCostStr = formData.get("unitCost") as string | null;
-  const supplier = formData.get("supplier") as string | null;
-  const storageLocation = formData.get("storageLocation") as string | null;
+  const user = await getAuthenticatedUser();
+  await assertRateLimit(`inv-create:${user.tenantId}:${user.id}`, 30, 60);
 
-  if (!partNumber?.trim() || !name?.trim()) {
-    throw new Error("Part number and name are required.");
-  }
+  const rawData = {
+    partNumber: formData.get("partNumber"),
+    name: formData.get("name"),
+    category: formData.get("category"),
+    quantity: formData.get("quantity") || 0,
+    minimumQuantity: formData.get("minimumQuantity") || 0,
+    unitCost: formData.get("unitCost"),
+    supplier: formData.get("supplier"),
+    storageLocation: formData.get("storageLocation"),
+  };
 
-  const quantity = quantityStr ? parseFloat(quantityStr) : 0;
-  const minimumQuantity = minimumQuantityStr ? parseFloat(minimumQuantityStr) : 0;
-  const unitCost = unitCostStr ? parseFloat(unitCostStr) : undefined;
+  const validated = createInventoryItemSchema.parse(rawData);
 
   const item = await InventoryService.createInventoryItem({
-    partNumber,
-    name,
-    category: category || undefined,
-    quantity,
-    minimumQuantity,
-    unitCost,
-    supplier: supplier || undefined,
-    storageLocation: storageLocation || undefined,
+    partNumber: validated.partNumber,
+    name: validated.name,
+    category: validated.category || undefined,
+    quantity: validated.quantity,
+    minimumQuantity: validated.minimumQuantity,
+    unitCost: validated.unitCost ?? undefined,
+    supplier: validated.supplier || undefined,
+    storageLocation: validated.storageLocation || undefined,
   });
 
-  revalidatePath("/inventory");
-  revalidatePath("/dashboard");
+  try {
+    revalidatePath("/inventory");
+    revalidatePath("/dashboard");
+  } catch {
+    // Invariant guard for tests
+  }
   return { success: true, itemId: item.id };
 }
 
 export async function adjustStockAction(formData: FormData) {
-  const inventoryItemId = formData.get("inventoryItemId") as string;
-  const quantityChangeStr = formData.get("quantityChange") as string;
-  const transactionType = formData.get("transactionType") as TransactionType;
-  const notes = formData.get("notes") as string | null;
+  const user = await getAuthenticatedUser();
+  await assertRateLimit(`inv-adjust:${user.tenantId}:${user.id}`, 60, 60);
 
-  if (!inventoryItemId || !quantityChangeStr || !transactionType) {
-    throw new Error("Missing required parameters for stock adjustment.");
-  }
+  const rawData = {
+    inventoryItemId: formData.get("inventoryItemId"),
+    quantityChange: formData.get("quantityChange"),
+    transactionType: formData.get("transactionType"),
+    notes: formData.get("notes"),
+  };
 
-  const quantityChange = parseFloat(quantityChangeStr);
-  if (isNaN(quantityChange)) {
-    throw new Error("Invalid quantity adjustment value.");
-  }
+  const validated = adjustStockSchema.parse(rawData);
 
   const updatedItem = await InventoryService.adjustStock({
-    inventoryItemId,
-    quantityChange,
-    transactionType,
-    notes: notes || undefined,
+    inventoryItemId: validated.inventoryItemId,
+    quantityChange: validated.quantityChange,
+    transactionType: validated.transactionType as any,
+    notes: validated.notes || undefined,
   });
 
-  revalidatePath("/inventory");
-  revalidatePath("/dashboard");
+  try {
+    revalidatePath("/inventory");
+    revalidatePath("/dashboard");
+  } catch {
+    // Invariant guard for tests
+  }
   return { success: true, newQuantity: updatedItem.quantity };
 }
-

@@ -13,14 +13,14 @@ import { CreateWorkOrderSheet } from "./CreateWorkOrderSheet";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
-  technician: User | null;
+  technician: (Pick<User, "id" | "firstName" | "lastName" | "email" | "role"> & Partial<User>) | null;
 };
 
 interface WorkOrdersClientProps {
   initialWorkOrders: WorkOrderWithRelations[];
   currentUserId: string;
   assets: Asset[];
-  technicians: User[];
+  technicians: Array<Pick<User, "id" | "firstName" | "lastName"> & Partial<User>>;
 }
 
 export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, technicians }: WorkOrdersClientProps) {
@@ -38,17 +38,17 @@ export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, tec
   
   const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrderWithRelations | null>(null);
 
-  useEffect(() => {
+  const [prevParams, setPrevParams] = useState(searchParams.toString());
+  const currentParamsStr = searchParams.toString();
+  if (prevParams !== currentParamsStr) {
+    setPrevParams(currentParamsStr);
     if (searchParams.get("action") === "new") {
       setIsCreateSheetOpen(true);
     }
-  }, [searchParams]);
-
-  useEffect(() => {
     if (searchParams.get("assignee") === "ME") {
       setAssigneeFilter("ME");
     }
-  }, [searchParams]);
+  }
 
   const handleCreateOpenChange = (open: boolean) => {
     setIsCreateSheetOpen(open);

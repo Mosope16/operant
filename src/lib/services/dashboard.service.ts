@@ -3,33 +3,43 @@ import { serializeDecimals } from "@/lib/serialization";
 
 export async function getDashboardStats(tenantId: string) {
   const db = getTenantDb(tenantId);
-  const totalAssets = await db.asset.count();
-  const operationalAssets = await db.asset.count({ where: { status: "OPERATIONAL" } });
-  const maintenanceAssets = await db.asset.count({ where: { status: "UNDER_MAINTENANCE" } });
-  const faultyAssets = await db.asset.count({ where: { status: "FAULTY" } });
-  const criticalAssets = await db.asset.count({ where: { status: "CRITICAL" } });
+  const totalAssets = await db.asset.count({ where: { tenantId } });
+  const operationalAssets = await db.asset.count({ where: { tenantId, status: "OPERATIONAL" } });
+  const maintenanceAssets = await db.asset.count({ where: { tenantId, status: "UNDER_MAINTENANCE" } });
+  const faultyAssets = await db.asset.count({ where: { tenantId, status: "FAULTY" } });
+  const criticalAssets = await db.asset.count({ where: { tenantId, status: "CRITICAL" } });
 
   const activeWorkOrders = await db.workOrder.count({
-    where: { status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } }
+    where: { 
+      tenantId,
+      status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } 
+    }
   });
   const criticalWorkOrders = await db.workOrder.count({
     where: { 
+      tenantId,
       status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] },
       priority: "CRITICAL"
     }
   });
 
   const pendingRequests = await db.maintenanceRequest.count({
-    where: { status: { in: ["SUBMITTED", "UNDER_REVIEW"] } }
+    where: { 
+      tenantId,
+      status: { in: ["SUBMITTED", "UNDER_REVIEW"] } 
+    }
   });
   const highPriorityRequests = await db.maintenanceRequest.count({
     where: { 
+      tenantId,
       status: { in: ["SUBMITTED", "UNDER_REVIEW"] },
       priority: { in: ["HIGH", "CRITICAL"] }
     }
   });
 
-  const allItems = await db.inventoryItem.findMany();
+  const allItems = await db.inventoryItem.findMany({
+    where: { tenantId },
+  });
   const inventoryAlertsCount = allItems.filter(item => item.quantity <= item.minimumQuantity && item.quantity > 0).length;
   const outOfStockCount = allItems.filter(item => item.quantity <= 0).length;
 
@@ -73,8 +83,21 @@ export async function getCriticalAssets(tenantId: string) {
 export async function getPriorityWorkOrders(tenantId: string) {
   const db = getTenantDb(tenantId);
   const activeWOs = await db.workOrder.findMany({
-    where: { status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } },
-    include: { technician: true },
+    where: { 
+      tenantId,
+      status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } 
+    },
+    include: { 
+      technician: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+        }
+      } 
+    },
   });
 
   const priorityWeight = { CRITICAL: 1, HIGH: 2, MEDIUM: 3, LOW: 4 } as Record<string, number>;
@@ -104,7 +127,9 @@ export async function getPriorityWorkOrders(tenantId: string) {
 
 export async function getInventoryAlerts(tenantId: string) {
   const db = getTenantDb(tenantId);
-  const allItems = await db.inventoryItem.findMany();
+  const allItems = await db.inventoryItem.findMany({
+    where: { tenantId },
+  });
   const filtered = allItems.filter(item => item.quantity <= item.minimumQuantity).slice(0, 5);
   return serializeDecimals(filtered);
 }
@@ -117,30 +142,50 @@ export async function getMaintenanceOverview(tenantId: string) {
 
   const scheduledThisWeek = await db.workOrder.count({
     where: {
+      tenantId,
       scheduledDate: { gte: startOfWeek, lte: endOfWeek }
     }
   });
 
   const completed = await db.workOrder.count({
-    where: { status: "COMPLETED" }
+    where: { 
+      tenantId,
+      status: "COMPLETED" 
+    }
   });
 
   const overdue = await db.workOrder.count({
     where: {
+      tenantId,
       status: { notIn: ["COMPLETED", "CANCELLED"] },
       dueDate: { lt: new Date() }
     }
   });
 
   const totalClosed = await db.workOrder.count({
-    where: { status: { in: ["COMPLETED", "CANCELLED"] } }
+    where: { 
+      tenantId,
+      status: { in: ["COMPLETED", "CANCELLED"] } 
+    }
   });
-  const allWorkOrders = await db.workOrder.count();
+  const allWorkOrders = await db.workOrder.count({
+    where: { tenantId }
+  });
   
   const completionRate = allWorkOrders > 0 ? Math.round((totalClosed / allWorkOrders) * 100) : 0;
 
-  const preventiveCount = await db.workOrder.count({ where: { maintenanceType: "PREVENTIVE" } });
-  const correctiveCount = await db.workOrder.count({ where: { maintenanceType: "CORRECTIVE" } });
+  const preventiveCount = await db.workOrder.count({ 
+    where: { 
+      tenantId,
+      maintenanceType: "PREVENTIVE" 
+    } 
+  });
+  const correctiveCount = await db.workOrder.count({ 
+    where: { 
+      tenantId,
+      maintenanceType: "CORRECTIVE" 
+    } 
+  });
   const totalTypes = preventiveCount + correctiveCount;
   
   const preventiveRate = totalTypes > 0 ? Math.round((preventiveCount / totalTypes) * 100) : 0;
@@ -159,7 +204,18 @@ export async function getMaintenanceOverview(tenantId: string) {
 export async function getRecentActivity(tenantId: string) {
   const db = getTenantDb(tenantId);
   return db.auditLog.findMany({
-    include: { user: true },
+    where: { tenantId },
+    include: { 
+      user: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          email: true,
+          role: true,
+        }
+      } 
+    },
     orderBy: { createdAt: "desc" },
     take: 5
   });
@@ -169,7 +225,11 @@ export async function getTechnicianDashboard(tenantId: string, technicianId: str
   const db = getTenantDb(tenantId);
   
   const assigned = await db.workOrder.count({
-    where: { technicianId, status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } }
+    where: { 
+      tenantId,
+      technicianId, 
+      status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } 
+    }
   });
 
   const startOfDay = new Date();
@@ -179,6 +239,7 @@ export async function getTechnicianDashboard(tenantId: string, technicianId: str
 
   const dueToday = await db.workOrder.count({
     where: { 
+      tenantId,
       technicianId, 
       status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] },
       dueDate: { gte: startOfDay, lte: endOfDay }
@@ -187,6 +248,7 @@ export async function getTechnicianDashboard(tenantId: string, technicianId: str
 
   const overdue = await db.workOrder.count({
     where: { 
+      tenantId,
       technicianId, 
       status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] },
       dueDate: { lt: new Date() }
@@ -194,7 +256,11 @@ export async function getTechnicianDashboard(tenantId: string, technicianId: str
   });
 
   const activeWOs = await db.workOrder.findMany({
-    where: { technicianId, status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } },
+    where: { 
+      tenantId,
+      technicianId, 
+      status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] } 
+    },
     orderBy: [
       { priority: 'asc' }, 
     ],

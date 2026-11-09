@@ -221,18 +221,47 @@ export class MaintenancePlanService {
     const { db, user, tenantId } = await getTenantContext();
     requirePermission(user, ["OWNER", "ADMIN", "MANAGER"]);
 
-    const plan = await db.maintenancePlan.findUnique({
-      where: { id: planId },
+    const plan = await db.maintenancePlan.findFirst({
+      where: { id: planId, tenantId },
       include: { asset: true },
     });
 
-    if (!plan || plan.tenantId !== tenantId) {
+    if (!plan) {
       throw new Error("Maintenance plan not found.");
+    }
+
+    // DATA-03: Ensure inactive maintenance plans cannot generate work orders
+    if (!plan.isActive) {
+      throw new Error("Cannot generate work order from an inactive maintenance plan.");
+    }
+
+    if (technicianId) {
+      const technician = await db.user.findFirst({
+        where: { id: technicianId, tenantId },
+        select: { id: true },
+      });
+      if (!technician) {
+        throw new Error("Assigned technician not found in this workspace.");
+      }
     }
 
     const workOrderNumber = `PM-${Math.floor(100000 + Math.random() * 900000)}`;
 
     return await db.$transaction(async (tx) => {
+      // DATA-03: Prevent duplicate work order generation for the same schedule cycle
+      const existingActiveWo = await tx.workOrder.findFirst({
+        where: {
+          tenantId,
+          assetId: plan.assetId,
+          maintenanceType: "PREVENTIVE",
+          status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] },
+        },
+      });
+
+      if (existingActiveWo) {
+        throw new Error(`An active work order (${existingActiveWo.workOrderNumber}) already exists for this scheduled cycle.`);
+      }
+
       // 1. Create Work Order
       const workOrder = await tx.workOrder.create({
         data: {
@@ -249,17 +278,26 @@ export class MaintenancePlanService {
         },
       });
 
-      // 2. Advance plan's nextDueDate by frequencyDays
+      // 2. Advance plan's nextDueDate by frequencyDays atomically
       const nextDate = new Date(plan.nextDueDate);
       nextDate.setDate(nextDate.getDate() + plan.frequencyDays);
 
-      await tx.maintenancePlan.update({
-        where: { id: plan.id },
+      const planUpdate = await tx.maintenancePlan.updateMany({
+        where: {
+          id: plan.id,
+          tenantId,
+          isActive: true,
+          nextDueDate: plan.nextDueDate,
+        },
         data: {
           lastPerformedAt: new Date(),
           nextDueDate: nextDate,
         },
       });
+
+      if (planUpdate.count === 0) {
+        throw new Error("Maintenance plan has already been advanced concurrently or deactivated.");
+      }
 
       // 3. Audit Log
       await tx.auditLog.create({

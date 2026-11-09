@@ -40,7 +40,16 @@ export class WorkOrderService {
         where: whereClause,
         include: {
           asset: true,
-          technician: true,
+          technician: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              role: true,
+              specialization: true,
+            },
+          },
         },
         orderBy: { createdAt: "desc" },
         take: limit,
@@ -110,7 +119,16 @@ export class WorkOrderService {
       where: whereClause,
       include: {
         asset: true,
-        technician: true,
+        technician: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            email: true,
+            role: true,
+            specialization: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -124,13 +142,10 @@ export class WorkOrderService {
    */
   static async rescheduleWorkOrder(workOrderId: string, newScheduledDate: Date | null) {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]); // Depending on roles, maybe only MANAGER? The user said "requires planner.manage". We will check permissions in the server action or via getTenantContext. Actually, wait, let's just use the current basic permission check.
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER"]);
     
-    // For MVP, we will allow MANAGER and ADMIN, but also TECHNICIAN if they are just moving their own?
-    // Let's stick to the standard requirePermission here. The action can do more.
-    
-    const workOrder = await db.workOrder.findUnique({ where: { id: workOrderId } });
-    if (!workOrder || workOrder.tenantId !== tenantId) throw new Error("Work order not found");
+    const workOrder = await db.workOrder.findFirst({ where: { id: workOrderId, tenantId } });
+    if (!workOrder) throw new Error("Work order not found");
 
     if (["COMPLETED", "CANCELLED"].includes(workOrder.status)) {
       throw new Error(`Cannot reschedule a work order that is currently ${workOrder.status}`);
@@ -165,13 +180,13 @@ export class WorkOrderService {
    */
   static async assignWorkOrder(workOrderId: string, technicianId: string) {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]);
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER"]);
 
-    const workOrder = await db.workOrder.findUnique({ where: { id: workOrderId } });
-    if (!workOrder || workOrder.tenantId !== tenantId) throw new Error("Work order not found");
+    const workOrder = await db.workOrder.findFirst({ where: { id: workOrderId, tenantId } });
+    if (!workOrder) throw new Error("Work order not found");
 
-    const technician = await db.user.findUnique({ where: { id: technicianId } });
-    if (!technician || technician.tenantId !== tenantId) throw new Error("Technician not found or invalid tenant");
+    const technician = await db.user.findFirst({ where: { id: technicianId, tenantId } });
+    if (!technician) throw new Error("Technician not found or invalid tenant");
 
     // Only OPEN or ASSIGNED can be assigned/reassigned
     if (!["OPEN", "ASSIGNED"].includes(workOrder.status)) {
@@ -208,10 +223,10 @@ export class WorkOrderService {
    */
   static async unassignWorkOrder(workOrderId: string) {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]);
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER"]);
 
-    const workOrder = await db.workOrder.findUnique({ where: { id: workOrderId } });
-    if (!workOrder || workOrder.tenantId !== tenantId) throw new Error("Work order not found");
+    const workOrder = await db.workOrder.findFirst({ where: { id: workOrderId, tenantId } });
+    if (!workOrder) throw new Error("Work order not found");
 
     if (workOrder.status !== "ASSIGNED") {
       throw new Error(`Cannot unassign a work order that is currently ${workOrder.status}`);
@@ -247,10 +262,15 @@ export class WorkOrderService {
    */
   static async updateWorkOrderStatus(workOrderId: string, newStatus: WorkOrderStatus) {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]);
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER", "TECHNICIAN"]);
 
-    const workOrder = await db.workOrder.findUnique({ where: { id: workOrderId } });
-    if (!workOrder || workOrder.tenantId !== tenantId) throw new Error("Work order not found");
+    const workOrder = await db.workOrder.findFirst({ where: { id: workOrderId, tenantId } });
+    if (!workOrder) throw new Error("Work order not found");
+
+    // RBAC-02: Technicians can only execute work orders assigned to them
+    if (user.role === "TECHNICIAN" && workOrder.technicianId !== user.id) {
+      throw new Error("Technicians can only execute work orders assigned to them.");
+    }
 
     const currentStatus = workOrder.status;
 
@@ -301,14 +321,19 @@ export class WorkOrderService {
     partsUsed?: { inventoryItemId: string; quantity: number; unitCost: number }[];
   }): Promise<WorkOrder> {
     const { db, user, tenantId } = await getTenantContext();
-    requirePermission(user, ["ADMIN", "MANAGER", "TECHNICIAN"]);
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER", "TECHNICIAN"]);
 
-    const workOrder = await db.workOrder.findUnique({
-      where: { id: data.workOrderId },
+    const workOrder = await db.workOrder.findFirst({
+      where: { id: data.workOrderId, tenantId },
     });
 
-    if (!workOrder || workOrder.tenantId !== tenantId) {
+    if (!workOrder) {
       throw new Error("Work order not found");
+    }
+
+    // RBAC-02: Technicians can only execute work orders assigned to them
+    if (user.role === "TECHNICIAN" && workOrder.technicianId !== user.id) {
+      throw new Error("Technicians can only execute work orders assigned to them.");
     }
 
     // Must be IN_PROGRESS to complete (strict transitions)
@@ -317,15 +342,23 @@ export class WorkOrderService {
     }
 
     return await db.$transaction(async (tx) => {
-      // 1. Update Work Order
-      const updatedWorkOrder = await tx.workOrder.update({
-        where: { id: data.workOrderId },
+      // 1. Update Work Order atomically ensuring no concurrent completion
+      const updateResult = await tx.workOrder.updateMany({
+        where: { id: data.workOrderId, tenantId, status: "IN_PROGRESS" },
         data: {
           status: "COMPLETED",
           completedAt: new Date(),
           actualCost: data.actualCost,
           notes: data.notes,
         },
+      });
+
+      if (updateResult.count === 0) {
+        throw new Error("Work order has already been completed or updated concurrently.");
+      }
+
+      const updatedWorkOrder = await tx.workOrder.findFirstOrThrow({
+        where: { id: data.workOrderId, tenantId },
       });
 
       // 2. Create Maintenance Record
@@ -342,16 +375,33 @@ export class WorkOrderService {
         },
       });
 
-      // 3. Deduct Inventory & Create Transactions for ACTUALLY USED parts
+      // 3. Deduct Inventory & Create Transactions with atomic stock validation
       if (data.partsUsed && data.partsUsed.length > 0) {
         for (const part of data.partsUsed) {
-          const item = await tx.inventoryItem.findUnique({ where: { id: part.inventoryItemId } });
-          if (!item || item.tenantId !== tenantId) throw new Error("Invalid inventory item");
+          if (part.quantity <= 0) {
+            throw new Error("Part quantity must be greater than zero.");
+          }
 
-          await tx.inventoryItem.update({
-            where: { id: item.id },
-            data: { quantity: { decrement: part.quantity } },
+          const item = await tx.inventoryItem.findFirst({
+            where: { id: part.inventoryItemId, tenantId },
           });
+          if (!item) throw new Error("Invalid inventory item");
+
+          // DATA-01: Atomic decrement ensuring quantity cannot drop below zero
+          const deductResult = await tx.inventoryItem.updateMany({
+            where: {
+              id: item.id,
+              tenantId,
+              quantity: { gte: part.quantity },
+            },
+            data: {
+              quantity: { decrement: part.quantity },
+            },
+          });
+
+          if (deductResult.count === 0) {
+            throw new Error(`Insufficient stock for inventory item "${item.name}" (${item.partNumber}). Current stock is ${item.quantity}, required ${part.quantity}.`);
+          }
 
           await tx.workOrderPart.create({
             data: {

@@ -4,105 +4,184 @@ import { serializeDecimals } from "@/lib/serialization";
 export class ReportsService {
   /**
    * Generates comprehensive analytics and exportable datasets for the tenant.
+   * PERF-01: Uses database-level aggregations and bounded projections rather than
+   * dumping entire tables into V8 heap memory.
    */
   static async getComprehensiveReportData() {
     const { db, tenantId } = await getTenantContext();
 
+    // 1. Asset Health Metrics via parallel count queries
     const [
-      assets,
+      totalAssets,
+      operationalAssets,
+      underMaintenanceAssets,
+      faultyAssets,
+      criticalAssets,
+      retiredAssets,
       categories,
-      workOrders,
-      maintenanceRecords,
-      inventoryItems,
     ] = await Promise.all([
-      db.asset.findMany({
-        where: { tenantId },
-        include: {
-          category: true,
-          location: true,
-          department: true,
-        },
-        orderBy: { createdAt: "desc" },
-      }),
+      db.asset.count({ where: { tenantId } }),
+      db.asset.count({ where: { tenantId, status: "OPERATIONAL" } }),
+      db.asset.count({ where: { tenantId, status: "UNDER_MAINTENANCE" } }),
+      db.asset.count({ where: { tenantId, status: "FAULTY" } }),
+      db.asset.count({ where: { tenantId, status: "CRITICAL" } }),
+      db.asset.count({ where: { tenantId, status: { in: ["RETIRED", "ARCHIVED"] } } }),
       db.assetCategory.findMany({
         where: { tenantId },
-      }),
-      db.workOrder.findMany({
-        where: { tenantId },
-        include: {
-          asset: true,
-          technician: true,
+        select: {
+          id: true,
+          name: true,
+          _count: { select: { assets: true } },
         },
-        orderBy: { createdAt: "desc" },
-      }),
-      db.maintenanceRecord.findMany({
-        where: { tenantId },
-        include: {
-          asset: true,
-          technician: true,
-        },
-        orderBy: { performedAt: "desc" },
-      }),
-      db.inventoryItem.findMany({
-        where: { tenantId },
-        orderBy: { name: "asc" },
       }),
     ]);
 
-    // 1. Asset Health Metrics
-    const totalAssets = assets.length;
-    const operationalAssets = assets.filter((a) => a.status === "OPERATIONAL").length;
-    const underMaintenanceAssets = assets.filter((a) => a.status === "UNDER_MAINTENANCE").length;
-    const faultyAssets = assets.filter((a) => a.status === "FAULTY").length;
-    const criticalAssets = assets.filter((a) => a.status === "CRITICAL").length;
-    const retiredAssets = assets.filter((a) => ["RETIRED", "ARCHIVED"].includes(a.status)).length;
-
-    // Assets by Category
     const categoryDistribution: Record<string, number> = {};
-    assets.forEach((a) => {
-      const cat = a.category?.name || "Uncategorized";
-      categoryDistribution[cat] = (categoryDistribution[cat] || 0) + 1;
-    });
+    for (const c of categories) {
+      categoryDistribution[c.name] = (c as any)._count?.assets ?? 0;
+    }
 
-    // 2. Work Order Metrics
-    const totalWorkOrders = workOrders.length;
-    const completedWorkOrders = workOrders.filter((w) => w.status === "COMPLETED").length;
-    const activeWorkOrders = workOrders.filter((w) =>
-      ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"].includes(w.status)
-    ).length;
-    const cancelledWorkOrders = workOrders.filter((w) => w.status === "CANCELLED").length;
+    // 2. Work Order Metrics via parallel count queries
+    const [
+      totalWorkOrders,
+      completedWorkOrders,
+      activeWorkOrders,
+      cancelledWorkOrders,
+    ] = await Promise.all([
+      db.workOrder.count({ where: { tenantId } }),
+      db.workOrder.count({ where: { tenantId, status: "COMPLETED" } }),
+      db.workOrder.count({
+        where: {
+          tenantId,
+          status: { in: ["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"] },
+        },
+      }),
+      db.workOrder.count({ where: { tenantId, status: "CANCELLED" } }),
+    ]);
 
     const completionRate =
       totalWorkOrders > 0 ? Math.round((completedWorkOrders / totalWorkOrders) * 100) : 0;
 
-    // 3. Maintenance Expenditure Metrics
+    // 3. Maintenance Expenditure Metrics (queried efficiently with lean projection)
+    const completedOrdersWithCost = await db.workOrder.findMany({
+      where: {
+        tenantId,
+        actualCost: { not: null },
+      },
+      select: {
+        actualCost: true,
+        asset: {
+          select: { categoryId: true },
+        },
+      },
+      take: 2000,
+    });
+
     let totalExpenditure = 0;
     const costByCategory: Record<string, number> = {};
-
-    workOrders.forEach((wo) => {
+    for (const wo of completedOrdersWithCost) {
       if (wo.actualCost) {
         const cost = Number(wo.actualCost);
         totalExpenditure += cost;
-
-        const catId = wo.asset?.categoryId;
-        const category = categories.find((c) => c.id === catId)?.name || "General";
-        costByCategory[category] = (costByCategory[category] || 0) + cost;
+        const catName = categories.find((c) => c.id === wo.asset?.categoryId)?.name || "General";
+        costByCategory[catName] = (costByCategory[catName] || 0) + cost;
       }
+    }
+
+    // 4. Inventory Metrics (queried with lean numerical fields)
+    const inventorySummary = await db.inventoryItem.findMany({
+      where: { tenantId },
+      select: {
+        quantity: true,
+        minimumQuantity: true,
+        unitCost: true,
+      },
+      take: 2000,
     });
 
-    // 4. Inventory Metrics
+    const totalSkus = inventorySummary.length;
     let totalInventoryValuation = 0;
     let lowStockCount = 0;
-    inventoryItems.forEach((i) => {
+    for (const i of inventorySummary) {
       if (i.unitCost) {
         totalInventoryValuation += i.quantity * Number(i.unitCost);
       }
       if (i.quantity <= i.minimumQuantity) {
         lowStockCount++;
       }
-    });
+    }
 
-    // 5. CSV-Ready Flattened Datasets
+    // 5. CSV-Ready Datasets (bounded with explicit take: 500)
+    const [assets, workOrders, maintenanceRecords, inventoryItems] = await Promise.all([
+      db.asset.findMany({
+        where: { tenantId },
+        select: {
+          assetCode: true,
+          name: true,
+          status: true,
+          condition: true,
+          manufacturer: true,
+          model: true,
+          serialNumber: true,
+          purchaseCost: true,
+          purchaseDate: true,
+          warrantyExpiry: true,
+          category: { select: { name: true } },
+          location: { select: { name: true } },
+          department: { select: { name: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      }),
+      db.workOrder.findMany({
+        where: { tenantId },
+        select: {
+          workOrderNumber: true,
+          title: true,
+          maintenanceType: true,
+          priority: true,
+          status: true,
+          actualCost: true,
+          dueDate: true,
+          completedAt: true,
+          createdAt: true,
+          asset: { select: { assetCode: true, name: true } },
+          technician: { select: { firstName: true, lastName: true } },
+        },
+        orderBy: { createdAt: "desc" },
+        take: 500,
+      }),
+      db.maintenanceRecord.findMany({
+        where: { tenantId },
+        select: {
+          performedAt: true,
+          maintenanceType: true,
+          description: true,
+          cost: true,
+          notes: true,
+          asset: { select: { assetCode: true, name: true } },
+          technician: { select: { firstName: true, lastName: true } },
+        },
+        orderBy: { performedAt: "desc" },
+        take: 500,
+      }),
+      db.inventoryItem.findMany({
+        where: { tenantId },
+        select: {
+          partNumber: true,
+          name: true,
+          category: true,
+          quantity: true,
+          minimumQuantity: true,
+          unitCost: true,
+          supplier: true,
+          storageLocation: true,
+        },
+        orderBy: { name: "asc" },
+        take: 500,
+      }),
+    ]);
+
     const assetsCsvData = assets.map((a) => ({
       "Asset Code": a.assetCode,
       "Asset Name": a.name,

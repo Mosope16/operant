@@ -314,6 +314,17 @@ export class RequestService {
       throw new Error("This request has already been converted into a work order.");
     }
 
+    // DATA-02: Prevent conversion of rejected or closed maintenance requests
+    if (request.status === "REJECTED") {
+      throw new Error("Cannot convert a rejected maintenance request into a work order.");
+    }
+    if (request.status === "CLOSED") {
+      throw new Error("Cannot convert a closed maintenance request into a work order.");
+    }
+    if (!["SUBMITTED", "UNDER_REVIEW", "APPROVED"].includes(request.status)) {
+      throw new Error(`Invalid request status "${request.status}" for work order conversion.`);
+    }
+
     const resolvedAssetId = data.assetId || request.assetId;
     if (!resolvedAssetId) {
       throw new Error("An asset must be associated with the work order. Please select an asset.");
@@ -354,14 +365,22 @@ export class RequestService {
         },
       });
 
-      // 2. Update Request Status
-      await tx.maintenanceRequest.update({
-        where: { id: request.id },
+      // 2. Update Request Status atomically
+      const updateReq = await tx.maintenanceRequest.updateMany({
+        where: {
+          id: request.id,
+          tenantId,
+          status: { in: ["SUBMITTED", "UNDER_REVIEW", "APPROVED"] },
+        },
         data: {
           status: "CONVERTED_TO_WORK_ORDER",
           assetId: resolvedAssetId, // Ensure asset is linked back to request
         },
       });
+
+      if (updateReq.count === 0) {
+        throw new Error("This request has already been converted or modified concurrently.");
+      }
 
       // 3. Notify Requester
       await tx.notification.create({

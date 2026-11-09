@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
-  technician: User | null;
+  technician: (Pick<User, "id" | "firstName" | "lastName" | "email" | "role"> & Partial<User>) | null;
 };
 
 interface WorkOrdersTableProps {

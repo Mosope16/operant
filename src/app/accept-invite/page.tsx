@@ -2,6 +2,7 @@ import { prisma as globalDb } from "@/lib/db";
 import { createHash } from "crypto";
 import { AcceptInviteClient } from "@/components/team/AcceptInviteClient";
 import Link from "next/link";
+import { getAuthSession } from "@/lib/auth/session";
 
 export default async function AcceptInvitePage(props: { searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
   const searchParams = await props.searchParams;
@@ -30,6 +31,11 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
     // We could lazily mark it expired here, but we also do it in the action
     return <ErrorState message="This invitation has expired. Please ask your administrator for a new link." />;
   }
+
+  // Check if current user is already authenticated in Neon Auth
+  const { data: session } = await getAuthSession();
+  const currentUserEmail = session?.user?.email?.toLowerCase();
+  const isAlreadySignedIn = !!currentUserEmail && currentUserEmail === invitation.email.toLowerCase();
 
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center lg:grid lg:max-w-none lg:grid-cols-2 lg:px-0">
@@ -79,7 +85,9 @@ export default async function AcceptInvitePage(props: { searchParams: Promise<{ 
           token={rawToken} 
           email={invitation.email} 
           role={invitation.role} 
-          tenantName={invitation.tenant.name} 
+          tenantName={invitation.tenant.name}
+          isAlreadySignedIn={isAlreadySignedIn}
+          sessionName={session?.user?.name || ""}
         />
       </div>
     </div>

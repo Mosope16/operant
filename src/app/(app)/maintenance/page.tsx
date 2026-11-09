@@ -12,6 +12,7 @@ export default async function MaintenancePage() {
     MaintenancePlanService.getMaintenancePlans(),
     MaintenancePlanService.getMaintenanceStats(),
     db.asset.findMany({
+      where: { tenantId: user.tenantId },
       select: {
         id: true,
         name: true,
@@ -21,6 +22,7 @@ export default async function MaintenancePage() {
     }),
     db.user.findMany({
       where: {
+        tenantId: user.tenantId,
         status: "ACTIVE",
         role: { in: ["TECHNICIAN", "MANAGER", "ADMIN", "OWNER"] },
       },
@@ -29,6 +31,7 @@ export default async function MaintenancePage() {
         firstName: true,
         lastName: true,
         email: true,
+        role: true,
       },
       orderBy: { firstName: "asc" },
     }),

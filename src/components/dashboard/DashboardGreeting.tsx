@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface DashboardGreetingProps {
   name: string;
@@ -8,23 +8,12 @@ interface DashboardGreetingProps {
 }
 
 export function DashboardGreeting({ name, subtitle }: DashboardGreetingProps) {
-  const [greeting, setGreeting] = useState(() => {
+  const [greeting] = useState(() => {
     const hour = new Date().getHours();
     if (hour < 12) return "Good morning";
     if (hour < 18) return "Good afternoon";
     return "Good evening";
   });
-
-  useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) {
-      setGreeting("Good morning");
-    } else if (hour < 18) {
-      setGreeting("Good afternoon");
-    } else {
-      setGreeting("Good evening");
-    }
-  }, []);
 
   return (
     <div>

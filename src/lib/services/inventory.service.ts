@@ -125,8 +125,8 @@ export class InventoryService {
   static async getInventoryItemById(id: string) {
     const { db, tenantId } = await getTenantContext();
 
-    const item = await db.inventoryItem.findUnique({
-      where: { id },
+    const item = await db.inventoryItem.findFirst({
+      where: { id, tenantId },
       include: {
         transactions: {
           include: {
@@ -200,6 +200,12 @@ export class InventoryService {
 
     const initialQuantity = Number(data.quantity) || 0;
     const minQty = Number(data.minimumQuantity) || 0;
+    if (initialQuantity < 0) {
+      throw new Error("Initial inventory quantity cannot be negative.");
+    }
+    if (minQty < 0) {
+      throw new Error("Minimum quantity cannot be negative.");
+    }
     const cost = data.unitCost !== undefined && data.unitCost !== null ? new Prisma.Decimal(data.unitCost) : null;
 
     return await db.$transaction(async (tx) => {
@@ -264,26 +270,46 @@ export class InventoryService {
     const { db, user, tenantId } = await getTenantContext();
     requirePermission(user, ["OWNER", "ADMIN", "MANAGER", "TECHNICIAN"]);
 
-    const item = await db.inventoryItem.findUnique({
-      where: { id: data.inventoryItemId },
+    const item = await db.inventoryItem.findFirst({
+      where: { id: data.inventoryItemId, tenantId },
     });
 
-    if (!item || item.tenantId !== tenantId) {
+    if (!item) {
       throw new Error("Inventory item not found.");
     }
 
-    const newQuantity = item.quantity + data.quantityChange;
-    if (newQuantity < 0) {
-      throw new Error(`Insufficient stock. Current stock is ${item.quantity}, cannot deduct ${Math.abs(data.quantityChange)}.`);
-    }
-
     return await db.$transaction(async (tx) => {
-      const updatedItem = await tx.inventoryItem.update({
-        where: { id: item.id },
-        data: {
-          quantity: newQuantity,
-        },
-      });
+      let updatedItem: InventoryItem;
+
+      if (data.quantityChange < 0) {
+        const deduction = Math.abs(data.quantityChange);
+        // DATA-01: Atomic conditional update prevents concurrent race conditions and negative inventory
+        const updateResult = await tx.inventoryItem.updateMany({
+          where: {
+            id: item.id,
+            tenantId,
+            quantity: { gte: deduction },
+          },
+          data: {
+            quantity: { decrement: deduction },
+          },
+        });
+
+        if (updateResult.count === 0) {
+          throw new Error(`Insufficient stock. Current stock is insufficient to deduct ${deduction} units.`);
+        }
+
+        updatedItem = await tx.inventoryItem.findFirstOrThrow({
+          where: { id: item.id, tenantId },
+        });
+      } else {
+        updatedItem = await tx.inventoryItem.update({
+          where: { id: item.id },
+          data: {
+            quantity: { increment: data.quantityChange },
+          },
+        });
+      }
 
       await tx.inventoryTransaction.create({
         data: {

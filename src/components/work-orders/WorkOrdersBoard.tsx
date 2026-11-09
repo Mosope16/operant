@@ -6,7 +6,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
-  technician: User | null;
+  technician: (Pick<User, "id" | "firstName" | "lastName" | "email" | "role"> & Partial<User>) | null;
 };
 
 interface WorkOrdersBoardProps {

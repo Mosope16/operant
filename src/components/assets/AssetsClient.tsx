@@ -30,9 +30,10 @@ interface AssetsClientProps {
   categories: AssetCategory[];
   locations: Location[];
   departments: Department[];
+  canManage?: boolean;
 }
 
-export function AssetsClient({ assets, metrics, categories, locations, departments }: AssetsClientProps) {
+export function AssetsClient({ assets, metrics, categories, locations, departments, canManage = true }: AssetsClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -41,11 +42,14 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
   const [selectedAsset, setSelectedAsset] = useState<AssetWithRelations | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  useEffect(() => {
+  const [prevParams, setPrevParams] = useState(searchParams.toString());
+  const currentParamsStr = searchParams.toString();
+  if (prevParams !== currentParamsStr) {
+    setPrevParams(currentParamsStr);
     if (searchParams.get("action") === "new") {
       setIsRegisterOpen(true);
     }
-  }, [searchParams]);
+  }
 
   const handleRegisterOpenChange = (open: boolean) => {
     setIsRegisterOpen(open);
@@ -93,7 +97,7 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
 
   return (
     <div className="space-y-8 pb-10">
-      <AssetsHeader onRegisterClick={() => setIsRegisterOpen(true)} />
+      <AssetsHeader onRegisterClick={() => setIsRegisterOpen(true)} canManage={canManage} />
       
       <div className="space-y-4">
         <h2 className="text-lg font-semibold text-foreground tracking-tight">Asset Health Summary</h2>
@@ -135,13 +139,15 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
         </div>
       </div>
 
-      <RegisterAssetSheet 
-        isOpen={isRegisterOpen}
-        onOpenChange={handleRegisterOpenChange}
-        categories={categories}
-        locations={locations}
-        departments={departments}
-      />
+      {canManage && (
+        <RegisterAssetSheet 
+          isOpen={isRegisterOpen}
+          onOpenChange={handleRegisterOpenChange}
+          categories={categories}
+          locations={locations}
+          departments={departments}
+        />
+      )}
 
       <AssetDetailSheet
         asset={selectedAsset}

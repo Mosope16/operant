@@ -358,6 +358,7 @@ model MaintenancePlan {
 
   @@index([tenantId])
   @@index([tenantId, assetId])
+  @@index([tenantId, isActive, nextDueDate])
   @@index([assetId])
 }
 
@@ -387,6 +388,8 @@ model MaintenanceRequest {
   workOrder WorkOrder?
 
   @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, createdAt])
   @@index([requesterId])
 }
 
@@ -438,6 +441,9 @@ model WorkOrder {
   @@index([tenantId, status])
   @@index([tenantId, technicianId])
   @@index([tenantId, assetId])
+  @@index([tenantId, dueDate])
+  @@index([tenantId, scheduledDate])
+  @@index([tenantId, createdAt])
   @@index([tenantId])
 }
 
@@ -530,6 +536,7 @@ model InventoryItem {
 
   @@unique([tenantId, partNumber])
   @@index([tenantId, partNumber])
+  @@index([tenantId, quantity])
   @@index([tenantId])
 }
 
@@ -617,6 +624,7 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([tenantId])
+  @@index([tenantId, createdAt])
   @@index([entity, entityId])
 }
 
@@ -685,5 +693,17 @@ model Invitation {
   @@index([tenantId])
   @@index([email])
   @@index([status])
+  @@index([expiresAt])
+}
+
+// ==========================================
+// RATE LIMITING (Distributed Serverless Token Bucket)
+// ==========================================
+
+model RateLimit {
+  key       String   @id
+  count     Int      @default(1)
+  expiresAt DateTime
+
   @@index([expiresAt])
 }

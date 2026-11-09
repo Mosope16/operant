@@ -43,11 +43,14 @@ export function InventoryClient({
   const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [adjustingItem, setAdjustingItem] = useState<any | null>(null);
 
-  useEffect(() => {
+  const [prevParams, setPrevParams] = useState(searchParams.toString());
+  const currentParamsStr = searchParams.toString();
+  if (prevParams !== currentParamsStr) {
+    setPrevParams(currentParamsStr);
     if (searchParams.get("action") === "new") {
       setIsAddPartOpen(true);
     }
-  }, [searchParams]);
+  }
 
   const handleAddPartOpenChange = (open: boolean) => {
     setIsAddPartOpen(open);

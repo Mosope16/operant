@@ -6,6 +6,7 @@ import { getBaseUrl } from "@/lib/url";
 import { ROLE_PERMISSION_TEMPLATES } from "@/config/modules";
 import { createSession } from "@/lib/auth/session";
 import { hashPassword } from "@/lib/auth/password";
+import { cookies } from "next/headers";
 
 export async function inviteMember(
   emailInput: string,
@@ -22,6 +23,17 @@ export async function inviteMember(
   });
   if (existingUser) {
     throw new Error("User already exists in this workspace.");
+  }
+
+  // NEW-SEC-04: Only the Workspace Owner can invite someone as Owner
+  if (role === "OWNER") {
+    const inviter = await globalDb.user.findUnique({
+      where: { id: inviterId, tenantId },
+      select: { role: true },
+    });
+    if (!inviter || inviter.role !== "OWNER") {
+      throw new Error("Forbidden: Only the Workspace Owner can invite a member with the Owner role.");
+    }
   }
 
   // 2. Check for pending invitation
@@ -169,7 +181,12 @@ export async function revokeInvitation(invitationId: string, tenantId: string, i
   return { success: true };
 }
 
-export async function acceptInvitation(rawToken: string, firstName: string, lastName: string, passwordPlain: string) {
+export async function acceptInvitation(
+  rawToken: string,
+  firstName: string,
+  lastName: string,
+  passwordPlain?: string
+) {
   const tokenHash = createHash("sha256").update(rawToken).digest("hex");
 
   const invitation = await globalDb.invitation.findUnique({
@@ -183,14 +200,14 @@ export async function acceptInvitation(rawToken: string, firstName: string, last
     throw new Error("Invitation has expired");
   }
 
-  // Check if email was registered meanwhile
+  // Check if email was registered meanwhile in this workspace
   const existing = await globalDb.user.findFirst({
-    where: { email: invitation.email, tenantId: invitation.tenantId }
+    where: { email: invitation.email, tenantId: invitation.tenantId },
   });
   if (existing) throw new Error("User already exists in this workspace");
 
-  const permissions = ROLE_PERMISSION_TEMPLATES[invitation.role];
-  const passwordHash = await hashPassword(passwordPlain);
+  const permissions = ROLE_PERMISSION_TEMPLATES[invitation.role] || [];
+  const passwordHash = passwordPlain ? await hashPassword(passwordPlain) : "";
 
   let newUserId: string;
 
@@ -230,8 +247,19 @@ export async function acceptInvitation(rawToken: string, firstName: string, last
     });
   });
 
-  // 4. Create Session and HTTP cookie
-  await createSession(newUserId!);
+  // 4. Set active tenant cookie
+  try {
+    const cookieStore = await cookies();
+    cookieStore.set("operant_active_tenant", invitation.tenantId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    });
+  } catch {
+    // Outside request scope
+  }
 
-  return { success: true };
+  return { success: true, userId: newUserId! };
 }

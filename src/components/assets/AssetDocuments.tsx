@@ -133,7 +133,7 @@ export function AssetDocuments({ assetId }: AssetDocumentsProps) {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
-                <a href={doc.documentUrl} target="_blank" rel="noopener noreferrer">
+                <a href={(doc as any).downloadUrl || `/api/assets/${assetId}/documents/${doc.id}`} target="_blank" rel="noopener noreferrer">
                   <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted">
                     <Download className="h-4 w-4" />
                   </Button>

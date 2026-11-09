@@ -2,14 +2,22 @@
 
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { getAuthSession } from "@/lib/auth/session";
+import { ROLE_PERMISSION_TEMPLATES } from "@/config/modules";
+import { cookies } from "next/headers";
+import {
+  provisionTenantSchema,
+  requestPasswordResetSchema,
+} from "@/lib/validation/schemas";
+import { assertRateLimit } from "@/lib/rate-limit";
 
 // --------------------------------------------------------------------------
-// signIn and signUp are now handled by Better Auth's client directly.
+// signIn and signUp are now handled by Neon Auth's client directly.
 // See src/lib/auth/auth-client.ts — authClient.signIn.email() and
 // authClient.signUp.email() call POST /api/auth/sign-in/email etc.
 //
-// This file now only contains:
-//   1. provisionTenant — called AFTER Better Auth sign-up succeeds,
+// This file contains:
+//   1. provisionTenant — called AFTER Neon Auth sign-up succeeds,
 //      to create the Tenant + Operant User record in our app database.
 //   2. signOut — thin wrapper kept for any server-side sign-out calls.
 //   3. requestPasswordReset — stub.
@@ -18,40 +26,50 @@ import { prisma } from "@/lib/db";
 type ActionResult = { error: string } | { error: null };
 
 /**
- * Called from the sign-up page after Better Auth has created the auth account.
+ * Called from the sign-up page after Neon Auth has created the auth account.
  * Creates the Tenant organisation and the corresponding Operant User record.
+ * AUTH-02: Requires an authenticated Neon Auth session matching the provided email.
  */
 export async function provisionTenant(formData: FormData): Promise<ActionResult> {
   try {
-    const companyName = (formData.get("companyName") as string)?.trim();
-    const firstName = (formData.get("firstName") as string)?.trim();
-    const lastName = (formData.get("lastName") as string)?.trim();
-    const email = (formData.get("email") as string)?.trim().toLowerCase();
+    const validated = provisionTenantSchema.parse({
+      companyName: formData.get("companyName"),
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+    });
 
-    if (!companyName || !firstName || !lastName || !email) {
-      return { error: "All fields are required." };
+    await assertRateLimit(`provision:${validated.email}`, 5, 60);
+
+    // AUTH-02: Verify the caller has an active authenticated session for this email
+    const session = await getAuthSession();
+    const sessionEmail = session.data?.user?.email?.toLowerCase();
+
+    if (!sessionEmail || sessionEmail !== validated.email) {
+      return { error: "Unauthorized: Active authenticated session matching this email is required." };
     }
 
     // Check if this tenant/user already exists (idempotent re-runs are safe)
-    const existingUser = await prisma.user.findFirst({ where: { email } });
+    const existingUser = await prisma.user.findFirst({ where: { email: validated.email } });
     if (existingUser) {
       return { error: null }; // Already provisioned — silent success
     }
 
-    const slug = companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
+    const slug = validated.companyName.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now();
 
     const tenant = await prisma.tenant.create({
-      data: { name: companyName, slug },
+      data: { name: validated.companyName, slug },
     });
 
     await prisma.user.create({
       data: {
         tenantId: tenant.id,
-        email,
-        passwordHash: "", // No longer used — Better Auth owns credentials
-        firstName,
-        lastName,
+        email: validated.email,
+        passwordHash: "", // No longer used — Neon Auth owns credentials
+        firstName: validated.firstName,
+        lastName: validated.lastName,
         role: "OWNER",
+        permissions: [...ROLE_PERMISSION_TEMPLATES.OWNER],
         status: "ACTIVE",
       },
     });
@@ -64,6 +82,19 @@ export async function provisionTenant(formData: FormData): Promise<ActionResult>
         { tenantId: tenant.id, name: "Plumbing", description: "Water and plumbing infrastructure" },
       ],
     });
+
+    try {
+      const cookieStore = await cookies();
+      cookieStore.set("operant_active_tenant", tenant.id, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+    } catch {
+      // Outside request scope
+    }
 
     return { error: null };
   } catch (error: any) {
@@ -81,8 +112,16 @@ export async function signOut() {
 }
 
 export async function requestPasswordReset(formData: FormData): Promise<ActionResult> {
-  const email = formData.get("email") as string;
-  if (!email) return { error: "Email is required." };
+  const parsed = requestPasswordResetSchema.safeParse({
+    email: formData.get("email"),
+  });
+
+  if (!parsed.success) {
+    return { error: "A valid email is required." };
+  }
+
+  const { email } = parsed.data;
+  await assertRateLimit(`pwd-reset:${email}`, 5, 60);
 
   // Better Auth handles password reset via /api/auth/forget-password
   // This stub is kept for any direct server-side calls

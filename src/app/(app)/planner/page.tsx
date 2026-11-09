@@ -45,12 +45,23 @@ export default async function PlannerPage({
 
   // Fetch technicians for the assignee filter
   const technicians = await db.user.findMany({
-    where: { status: "ACTIVE" },
+    where: { 
+      tenantId: user.tenantId,
+      status: "ACTIVE" 
+    },
+    select: {
+      id: true,
+      firstName: true,
+      lastName: true,
+      email: true,
+      role: true,
+    },
     orderBy: { firstName: "asc" }
   });
 
   // Fetch all assets (useful if we want to show asset names or open the sheet)
   const assets = await db.asset.findMany({
+    where: { tenantId: user.tenantId },
     orderBy: { name: "asc" }
   });
 

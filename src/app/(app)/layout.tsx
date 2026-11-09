@@ -6,6 +6,8 @@ import { AppNavigation } from "./AppNavigation";
 import { MobileNavSheet } from "./MobileNavSheet";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SignOutButton } from "@/components/auth/SignOutButton";
+import { WorkspaceSwitcher } from "@/components/workspace/WorkspaceSwitcher";
+import { prisma } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +21,23 @@ export default async function OrgLayout({
   if (!user) {
     redirect("/signin");
   }
+
+  const userMemberships = await prisma.user.findMany({
+    where: { email: user.email, status: "ACTIVE" },
+    include: {
+      tenant: {
+        select: { id: true, name: true, slug: true },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  const workspaces = userMemberships.map((m) => ({
+    tenantId: m.tenantId,
+    tenantName: m.tenant.name,
+    tenantSlug: m.tenant.slug,
+    role: m.role,
+  }));
 
   return (
     <div className="flex h-screen w-full bg-background text-foreground">
@@ -57,7 +76,7 @@ export default async function OrgLayout({
         <header className="flex h-14 items-center gap-3 sm:gap-4 border-b border-border bg-background px-3.5 sm:px-4 lg:h-[60px] lg:px-6 justify-between shrink-0">
           <div className="flex items-center gap-2.5 sm:gap-4">
             <MobileNavSheet user={user as any} />
-            <div className="font-semibold hidden md:block">Operant Workspace</div>
+            <WorkspaceSwitcher workspaces={workspaces} activeTenantId={user.tenantId} />
             <Link href="/" className="flex items-center gap-2 md:hidden">
               <OperantLogo className="w-6 h-6 text-emerald-500" />
               <span className="font-bold text-base tracking-tight">Operant</span>
