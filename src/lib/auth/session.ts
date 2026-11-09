@@ -8,7 +8,7 @@ import { cookies } from "next/headers";
  * Reads the Neon Auth session from the incoming request,
  * then resolves the corresponding Operant User record from our database.
  * If the user authenticated in Neon Auth but doesn't have an Operant User record yet
- * (e.g. first-time Google sign-in or direct registration), this gracefully links them
+ * (e.g. first-time sign-in or direct registration), this gracefully links them
  * to their invited workspace or provisions a default tenant workspace.
  *
  * Supports multi-tenant workspace switching via the 'operant_active_tenant' cookie.
