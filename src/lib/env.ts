@@ -1,5 +1,5 @@
 /**
- * OPS-01: Production Environment Configuration & Fail-Fast Validator.
+ * OPS-01 & Phase D: Production Environment Configuration & Fail-Fast Validator.
  * In production mode, rejects hardcoded insecure defaults and ensures
  * valid secrets and database credentials are fully configured.
  */
@@ -12,6 +12,11 @@ export function isProductionRuntime(): boolean {
   );
 }
 
+export function isPooledDatabaseUrl(url?: string): boolean {
+  const target = (url || process.env.DATABASE_URL || "").trim();
+  return target.includes("-pooler.");
+}
+
 export function validateEnvironment(): void {
   if (!isProductionRuntime()) return;
 
@@ -20,6 +25,8 @@ export function validateEnvironment(): void {
   const dbUrl = process.env.DATABASE_URL?.trim();
   if (!dbUrl || dbUrl.includes("localhost:5432/neondb")) {
     missing.push("DATABASE_URL");
+  } else if (!isPooledDatabaseUrl(dbUrl) && !process.env.ALLOW_DIRECT_DB_IN_PRODUCTION) {
+    missing.push("DATABASE_URL (must use Neon connection pooler '-pooler.')");
   }
 
   const authSecret = (process.env.NEON_AUTH_COOKIE_SECRET || process.env.BETTER_AUTH_SECRET)?.trim();
