@@ -20,7 +20,10 @@ import { OperantLogo } from "@/components/logo";
 
 export default function LandingClient() {
   return (
-    <div className="min-h-screen bg-background text-foreground selection:bg-emerald-500/30 overflow-x-hidden">
+    <div
+      className="min-h-screen bg-background text-foreground selection:bg-emerald-500/30 overflow-x-hidden"
+      suppressHydrationWarning
+    >
       {/* Background glow effects */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] sm:w-[1000px] h-[350px] sm:h-[500px] bg-emerald-600/15 rounded-full blur-[100px] sm:blur-[120px] pointer-events-none -z-10" />
 
