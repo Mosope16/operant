@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { User } from "@prisma/client";
 import { ROLE_PERMISSION_TEMPLATES } from "@/config/modules";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 /**
  * Reads the Neon Auth session from the incoming request,
@@ -43,10 +44,11 @@ export async function getAuthSession(): Promise<{ data: { user?: { email: string
   }
 }
 
-export async function getSessionUser(): Promise<User | null> {
-  if (testSessionUser !== undefined) {
-    return testSessionUser;
-  }
+export const getSessionUser: () => Promise<User | null> = cache(
+  async function getSessionUser(): Promise<User | null> {
+    if (testSessionUser !== undefined) {
+      return testSessionUser;
+    }
 
   try {
     const { data: session } = await getAuthSession();
@@ -202,7 +204,7 @@ export async function getSessionUser(): Promise<User | null> {
     console.error("[Auth] Error resolving session user:", error);
     return null;
   }
-}
+});
 
 /**
  * @deprecated Neon Auth handles session creation internally.

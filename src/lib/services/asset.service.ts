@@ -73,20 +73,25 @@ export class AssetService {
     const db = getTenantDb(tenantId);
     const now = new Date();
 
-    const [total, operational, needsAttention, overduePlans] = await Promise.all([
-      db.asset.count({ where: { tenantId } }),
-      db.asset.count({ where: { tenantId, status: 'OPERATIONAL' } }),
-      db.asset.count({ where: { tenantId, status: { in: ['FAULTY', 'CRITICAL'] } } }),
-      db.maintenancePlan.count({
-        where: {
-          tenantId,
-          isActive: true,
-          nextDueDate: { lt: now }
-        }
-      })
-    ]);
+    try {
+      const [total, operational, needsAttention, overduePlans] = await Promise.all([
+        db.asset.count({ where: { tenantId } }),
+        db.asset.count({ where: { tenantId, status: 'OPERATIONAL' } }),
+        db.asset.count({ where: { tenantId, status: { in: ['FAULTY', 'CRITICAL'] } } }),
+        db.maintenancePlan.count({
+          where: {
+            tenantId,
+            isActive: true,
+            nextDueDate: { lt: now }
+          }
+        })
+      ]);
 
-    return { total, operational, needsAttention, overdue: overduePlans };
+      return { total, operational, needsAttention, overdue: overduePlans };
+    } catch (error: any) {
+      console.error("[AssetService.getAssetMetrics Error]:", error?.message || error);
+      return { total: 0, operational: 0, needsAttention: 0, overdue: 0 };
+    }
   }
 
   /**
@@ -95,13 +100,18 @@ export class AssetService {
   static async getAssetFormData(tenantId: string) {
     const db = getTenantDb(tenantId);
     
-    const [categories, locations, departments] = await Promise.all([
-      db.assetCategory.findMany({ where: { tenantId }, orderBy: { name: 'asc' } }),
-      db.location.findMany({ where: { tenantId }, orderBy: { name: 'asc' } }),
-      db.department.findMany({ where: { tenantId }, orderBy: { name: 'asc' } })
-    ]);
+    try {
+      const [categories, locations, departments] = await Promise.all([
+        db.assetCategory.findMany({ where: { tenantId }, orderBy: { name: 'asc' } }),
+        db.location.findMany({ where: { tenantId }, orderBy: { name: 'asc' } }),
+        db.department.findMany({ where: { tenantId }, orderBy: { name: 'asc' } })
+      ]);
 
-    return { categories, locations, departments };
+      return { categories, locations, departments };
+    } catch (error: any) {
+      console.error("[AssetService.getAssetFormData Error]:", error?.message || error);
+      return { categories: [], locations: [], departments: [] };
+    }
   }
 
   /**

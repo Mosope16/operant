@@ -47,17 +47,24 @@ const getPrisma = () => {
   const rawConnectionString = getDatabaseConnectionString();
   const connectionString = normalizeDatabaseUrlForPool(rawConnectionString);
 
+  const defaultMaxPool = process.env.NODE_ENV === "production" ? 10 : 15;
   const maxPoolSize = process.env.DATABASE_MAX_POOL_SIZE
     ? parseInt(process.env.DATABASE_MAX_POOL_SIZE, 10)
-    : 5;
+    : defaultMaxPool;
+
+  const connectionTimeoutMillis = process.env.DATABASE_CONNECTION_TIMEOUT_MS
+    ? parseInt(process.env.DATABASE_CONNECTION_TIMEOUT_MS, 10)
+    : 20000;
+
+  const idleTimeoutMillis = process.env.NODE_ENV === "production" ? 30000 : 120000;
 
   const pool =
     globalForPrisma.pool ||
     new Pool({
       connectionString,
       stream: () => new IPv4Socket(),
-      connectionTimeoutMillis: 10000,
-      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis,
+      idleTimeoutMillis,
       keepAlive: true,
       keepAliveInitialDelayMillis: 10000,
       max: maxPoolSize,
@@ -109,9 +116,10 @@ export interface DatabaseDiagnostics {
  */
 export async function getDatabaseConnectionDiagnostics(): Promise<DatabaseDiagnostics> {
   const isPooled = isPooledDatabaseUrl();
+  const defaultMaxPool = process.env.NODE_ENV === "production" ? 10 : 15;
   const maxPoolSize = process.env.DATABASE_MAX_POOL_SIZE
     ? parseInt(process.env.DATABASE_MAX_POOL_SIZE, 10)
-    : 5;
+    : defaultMaxPool;
 
   try {
     const client = customPrismaClient || getPrisma();
