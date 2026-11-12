@@ -2,7 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { User, UserRole, UserStatus } from "@prisma/client";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { MoreVertical, RotateCcw, AlertCircle, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -107,24 +113,23 @@ export function UserPermissionsEditor({ member }: { member: User }) {
   );
 
   return (
-    <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetTrigger render={<Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-white/[0.06]" />}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogTrigger render={<Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-white/[0.06]" />}>
         <MoreVertical className="h-4 w-4" />
-      </SheetTrigger>
-      <SheetContent
-        className="sm:max-w-md w-full sm:w-[480px] bg-popover/95 border-l border-emerald-500/20 backdrop-blur-xl p-0 flex flex-col shadow-2xl"
-        side="right"
+      </DialogTrigger>
+      <DialogContent
+        className="sm:max-w-xl max-h-[85vh] p-0 flex flex-col overflow-hidden border border-emerald-500/25 bg-popover/95 backdrop-blur-2xl shadow-2xl rounded-2xl"
       >
-        <div className="p-6 relative border-b border-white/[0.08] shrink-0">
+        <div className="p-5 sm:p-6 relative border-b border-white/[0.08] shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none" />
-          <SheetHeader>
-            <SheetTitle className="text-xl font-bold text-foreground tracking-tight">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold text-foreground tracking-tight pr-6">
               Edit Team Member
-            </SheetTitle>
-          </SheetHeader>
+            </DialogTitle>
+          </DialogHeader>
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-6 p-6">
+        <div className="flex-1 overflow-y-auto space-y-6 p-5 sm:p-6 no-scrollbar">
           {error && (
             <div className="p-3 bg-rose-500/10 border border-rose-500/20 text-rose-400 rounded-xl flex items-start gap-2.5 text-xs">
               <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -294,7 +299,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
           </div>
         </div>
 
-        <div className="shrink-0 p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex justify-end gap-2.5 z-10">
+        <div className="shrink-0 p-4 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex justify-end gap-2.5 z-10">
           <Button
             variant="ghost"
             onClick={() => setOpen(false)}
@@ -311,7 +316,7 @@ export function UserPermissionsEditor({ member }: { member: User }) {
             {isPending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : "Save Changes"}
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -89,70 +89,70 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
       )}
 
       {/* Overview Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
         <Link
           href="/team"
-          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="p-3 sm:p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between min-w-0"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Team</span>
-            <Users className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <span className="text-xs font-medium truncate">Team</span>
+            <Users className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors shrink-0" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalUsers}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5">Active members</span>
+          <div className="mt-2 text-xl sm:text-2xl font-bold font-mono tracking-tight text-foreground truncate">{metrics.totalUsers}</div>
+          <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">Active members</span>
         </Link>
 
         <Link
           href="/assets"
-          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="p-3 sm:p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between min-w-0"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Assets</span>
-            <HardDrive className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <span className="text-xs font-medium truncate">Assets</span>
+            <HardDrive className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors shrink-0" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalAssets}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5">Tracked units</span>
+          <div className="mt-2 text-xl sm:text-2xl font-bold font-mono tracking-tight text-foreground truncate">{metrics.totalAssets}</div>
+          <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">Tracked units</span>
         </Link>
 
         <Link
           href="/workspace?tab=departments"
-          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="p-3 sm:p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between min-w-0"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Departments</span>
-            <Building2 className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <span className="text-xs font-medium truncate">Departments</span>
+            <Building2 className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors shrink-0" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalDepartments}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5">Operational units</span>
+          <div className="mt-2 text-xl sm:text-2xl font-bold font-mono tracking-tight text-foreground truncate">{metrics.totalDepartments}</div>
+          <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">Operational units</span>
         </Link>
 
         <Link
           href="/workspace?tab=locations"
-          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="p-3 sm:p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between min-w-0"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Locations</span>
-            <MapPin className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <span className="text-xs font-medium truncate">Locations</span>
+            <MapPin className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors shrink-0" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalLocations}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5">Physical sites</span>
+          <div className="mt-2 text-xl sm:text-2xl font-bold font-mono tracking-tight text-foreground truncate">{metrics.totalLocations}</div>
+          <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">Physical sites</span>
         </Link>
 
         <Link
           href="/workspace?tab=categories"
-          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
+          className="p-3 sm:p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between min-w-0"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-medium">Categories</span>
-            <Tags className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
+            <span className="text-xs font-medium truncate">Categories</span>
+            <Tags className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors shrink-0" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalCategories}</div>
-          <span className="text-[11px] text-muted-foreground mt-0.5">Equipment classes</span>
+          <div className="mt-2 text-xl sm:text-2xl font-bold font-mono tracking-tight text-foreground truncate">{metrics.totalCategories}</div>
+          <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 truncate">Equipment classes</span>
         </Link>
       </div>
 
