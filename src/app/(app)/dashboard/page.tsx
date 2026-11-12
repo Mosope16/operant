@@ -37,24 +37,38 @@ export default async function DashboardPage() {
           <QuickActions role={user.role} />
         </div>
 
-        <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-3">
-          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
-            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+        <div className="grid gap-3.5 sm:gap-4 grid-cols-1 sm:grid-cols-3">
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/65 backdrop-blur-xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/30 hover:bg-card/80 transition-all duration-200 group">
+            <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-emerald-500/[0.07] blur-2xl group-hover:bg-emerald-500/[0.14] transition-all" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Assigned to You
-            </h3>
-            <div className="text-2xl sm:text-3xl font-bold">{techData.stats.assigned}</div>
+            </span>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground mt-2">
+              {techData.stats.assigned}
+            </div>
+            <p className="text-[11px] font-mono text-emerald-400 mt-1">Active tasks</p>
           </div>
-          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
-            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/65 backdrop-blur-xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/30 hover:bg-card/80 transition-all duration-200 group">
+            <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-emerald-500/[0.07] blur-2xl group-hover:bg-emerald-500/[0.14] transition-all" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Due Today
-            </h3>
-            <div className="text-2xl sm:text-3xl font-bold">{techData.stats.dueToday}</div>
+            </span>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground mt-2">
+              {techData.stats.dueToday}
+            </div>
+            <p className="text-[11px] font-mono text-amber-400 mt-1">High priority</p>
           </div>
-          <div className="rounded-xl border bg-card text-card-foreground shadow-xs p-5 sm:p-6">
-            <h3 className="tracking-tight text-xs sm:text-sm font-medium mb-1 sm:mb-2 text-muted-foreground">
+
+          <div className="relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/65 backdrop-blur-xl p-4 sm:p-5 shadow-xs hover:border-emerald-500/30 hover:bg-card/80 transition-all duration-200 group">
+            <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-rose-500/[0.07] blur-2xl group-hover:bg-rose-500/[0.14] transition-all" />
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               Overdue
-            </h3>
-            <div className="text-2xl sm:text-3xl font-bold text-rose-500">{techData.stats.overdue}</div>
+            </span>
+            <div className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-rose-400 mt-2">
+              {techData.stats.overdue}
+            </div>
+            <p className="text-[11px] font-mono text-rose-400 mt-1">Needs immediate resolution</p>
           </div>
         </div>
 

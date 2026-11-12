@@ -15,48 +15,95 @@ export function AssetHealthSummary({ metrics }: AssetHealthSummaryProps) {
   
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <Card className="bg-background border-border">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between space-y-0 pb-1.5 sm:pb-2">
-            <h3 className="tracking-tight text-[11px] sm:text-xs font-medium text-muted-foreground uppercase truncate">Total Assets</h3>
-            <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground shrink-0" />
+      {/* Total Assets */}
+      <div className="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-card/60 p-4 sm:p-5 backdrop-blur-md shadow-md transition-all duration-200 hover:border-white/[0.14] hover:bg-card/80">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-emerald-500/10 blur-2xl transition-opacity group-hover:opacity-100" />
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/30 to-transparent" />
+        
+        <div className="flex items-center justify-between pb-2">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Total Assets
+          </span>
+          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-muted-foreground transition-colors group-hover:border-emerald-500/30 group-hover:text-emerald-400">
+            <Package className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div className="text-xl sm:text-3xl font-bold text-foreground">{metrics.total}</div>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between">
+          <span className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground">
+            {metrics.total}
+          </span>
+          <span className="text-[10px] sm:text-xs font-mono text-muted-foreground">fleet total</span>
+        </div>
+      </div>
       
-      <Card className="bg-background border-border">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between space-y-0 pb-1.5 sm:pb-2">
-            <h3 className="tracking-tight text-[11px] sm:text-xs font-medium text-muted-foreground uppercase truncate">Operational</h3>
-            <Activity className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-500 shrink-0" />
+      {/* Operational */}
+      <div className="group relative overflow-hidden rounded-xl border border-emerald-500/20 bg-card/60 p-4 sm:p-5 backdrop-blur-md shadow-md transition-all duration-200 hover:border-emerald-500/40 hover:bg-card/80">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-emerald-500/15 blur-2xl transition-opacity group-hover:opacity-100" />
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500/50 to-transparent" />
+        
+        <div className="flex items-center justify-between pb-2">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Operational
+          </span>
+          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
+            <Activity className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div className="text-xl sm:text-3xl font-bold text-foreground">{metrics.operational}</div>
-          <p className="text-[10px] sm:text-xs text-emerald-500 mt-0.5 sm:mt-1 truncate">{operationalPercent}% uptime</p>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between">
+          <span className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground">
+            {metrics.operational}
+          </span>
+          <span className="inline-flex items-center gap-1 text-[10px] sm:text-xs font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+            {operationalPercent}% uptime
+          </span>
+        </div>
+      </div>
       
-      <Card className="bg-background border-border">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between space-y-0 pb-1.5 sm:pb-2">
-            <h3 className="tracking-tight text-[11px] sm:text-xs font-medium text-muted-foreground uppercase truncate">Attention</h3>
-            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-500 shrink-0" />
+      {/* Needs Attention */}
+      <div className="group relative overflow-hidden rounded-xl border border-amber-500/20 bg-card/60 p-4 sm:p-5 backdrop-blur-md shadow-md transition-all duration-200 hover:border-amber-500/40 hover:bg-card/80">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-amber-500/15 blur-2xl transition-opacity group-hover:opacity-100" />
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-amber-500/50 to-transparent" />
+        
+        <div className="flex items-center justify-between pb-2">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-400">
+            Attention
+          </span>
+          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-400">
+            <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div className="text-xl sm:text-3xl font-bold text-foreground">{metrics.needsAttention}</div>
-          <p className="text-[10px] sm:text-xs text-amber-500 mt-0.5 sm:mt-1 truncate">Faulty / Critical</p>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between">
+          <span className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground">
+            {metrics.needsAttention}
+          </span>
+          <span className="inline-flex items-center text-[10px] sm:text-xs font-mono text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+            Faulty / Crit
+          </span>
+        </div>
+      </div>
       
-      <Card className="bg-background border-border">
-        <CardContent className="p-3.5 sm:p-5">
-          <div className="flex items-center justify-between space-y-0 pb-1.5 sm:pb-2">
-            <h3 className="tracking-tight text-[11px] sm:text-xs font-medium text-muted-foreground uppercase truncate">Overdue</h3>
-            <CalendarClock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-500 shrink-0" />
+      {/* Overdue */}
+      <div className="group relative overflow-hidden rounded-xl border border-rose-500/20 bg-card/60 p-4 sm:p-5 backdrop-blur-md shadow-md transition-all duration-200 hover:border-rose-500/40 hover:bg-card/80">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-24 w-24 rounded-full bg-rose-500/15 blur-2xl transition-opacity group-hover:opacity-100" />
+        <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-rose-500/50 to-transparent" />
+        
+        <div className="flex items-center justify-between pb-2">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-rose-400">
+            Overdue
+          </span>
+          <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-400">
+            <CalendarClock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </div>
-          <div className="text-xl sm:text-3xl font-bold text-foreground">{metrics.overdue}</div>
-          <p className="text-[10px] sm:text-xs text-rose-500 mt-0.5 sm:mt-1 truncate">Maintenance due</p>
-        </CardContent>
-      </Card>
+        </div>
+        <div className="mt-1 flex items-baseline justify-between">
+          <span className="text-2xl sm:text-3xl font-bold font-mono tracking-tight text-foreground">
+            {metrics.overdue}
+          </span>
+          <span className="inline-flex items-center text-[10px] sm:text-xs font-mono text-rose-400 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+            Action needed
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

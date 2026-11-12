@@ -30,14 +30,14 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
 
   return (
     <div 
-      className="w-full shrink-0 border-r border-border bg-background flex flex-col h-full transition-colors"
+      className="w-full shrink-0 border-r border-white/[0.08] bg-background/50 backdrop-blur-md flex flex-col h-full transition-colors"
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
-      <div className="p-4 border-b border-border">
-        <h2 className="text-sm font-bold text-foreground/80 tracking-wider">UNSCHEDULED</h2>
-        <p className="text-xs text-muted-foreground mt-1">{workOrders.length} work orders</p>
+      <div className="p-4 border-b border-white/[0.08]">
+        <h2 className="text-xs font-mono font-bold text-muted-foreground uppercase tracking-wider">UNSCHEDULED</h2>
+        <p className="text-xs text-muted-foreground mt-1 font-mono">{workOrders.length} work orders</p>
       </div>
       
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
@@ -45,7 +45,7 @@ export function PlannerBacklog({ workOrders, onReschedule, currentUserId }: Plan
           <DraggableWorkOrder key={wo.id} workOrder={wo} currentUserId={currentUserId} />
         ))}
         {workOrders.length === 0 && (
-          <div className="text-center p-6 text-sm text-muted-foreground border border-dashed border-border rounded-lg">
+          <div className="text-center p-6 text-xs font-mono text-muted-foreground border border-dashed border-white/[0.12] rounded-xl">
             No unscheduled work orders
           </div>
         )}

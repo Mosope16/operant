@@ -31,29 +31,35 @@ export function MobileNavSheet({ user }: { user: User }) {
           </Button>
         }
       />
-      <SheetContent side="left" className="flex flex-col w-[280px] sm:w-[320px] p-0">
-        <div className="flex h-14 items-center border-b px-5 shrink-0">
+      <SheetContent side="left" className="flex flex-col w-[280px] sm:w-[320px] p-0 bg-sidebar/95 backdrop-blur-2xl border-r border-sidebar-border/40 shadow-2xl">
+        <div className="flex h-14 items-center justify-between border-b border-sidebar-border/30 px-5 shrink-0">
           <Link href="/" className="flex items-center gap-2.5">
-            <OperantLogo className="w-7 h-7 text-emerald-500" />
-            <span className="font-bold text-lg tracking-tight">Operant</span>
+            <div className="relative flex items-center justify-center p-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 shadow-xs shadow-emerald-500/20">
+              <OperantLogo className="w-5 h-5 text-emerald-400" />
+            </div>
+            <span className="font-bold text-lg tracking-tight font-mono text-foreground">Operant</span>
           </Link>
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-medium text-emerald-400/80 bg-emerald-500/10 border border-emerald-500/20">
+            CMMS
+          </span>
         </div>
         <div className="flex-1 overflow-y-auto no-scrollbar py-4 px-3">
           <nav className="grid font-medium">
             <AppNavigation user={user} onNavigate={() => setOpen(false)} />
           </nav>
         </div>
-        <div className="mt-auto border-t p-4 space-y-3 bg-muted/20">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-emerald-600/20 text-emerald-600 dark:text-emerald-500 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20 text-xs">
+        <div className="mt-auto border-t border-sidebar-border/40 p-4 space-y-3 bg-sidebar/60 backdrop-blur-md">
+          <div className="flex items-center gap-3 p-2 rounded-xl border border-white/[0.04] bg-white/[0.02]">
+            <div className="relative w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold uppercase shrink-0 border border-emerald-500/20 text-xs shadow-xs">
               {user.firstName?.[0] || user.email[0]}
+              <span className="absolute -bottom-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-background" />
             </div>
             <div className="flex flex-col overflow-hidden min-w-0">
-              <span className="text-sm font-medium truncate text-foreground">
+              <span className="text-xs font-semibold truncate text-foreground leading-tight">
                 {user.firstName ? `${user.firstName} ${user.lastName || ""}` : user.email}
               </span>
-              <span className="text-xs text-muted-foreground truncate capitalize">
-                {user.role.toLowerCase()}
+              <span className="text-[10px] font-mono text-muted-foreground truncate uppercase tracking-wider">
+                {user.role}
               </span>
             </div>
           </div>

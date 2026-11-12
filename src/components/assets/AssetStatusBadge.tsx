@@ -11,32 +11,32 @@ const statusConfig: Record<AssetStatus, { label: string; icon: React.ElementType
   OPERATIONAL: {
     label: "Operational",
     icon: CheckCircle2,
-    classes: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    classes: "bg-emerald-500/10 text-emerald-400 border-emerald-500/25 shadow-emerald-950/20",
   },
   UNDER_MAINTENANCE: {
-    label: "Under Maintenance",
+    label: "Maintenance",
     icon: Wrench,
-    classes: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    classes: "bg-cyan-500/10 text-cyan-400 border-cyan-500/25 shadow-cyan-950/20",
   },
   FAULTY: {
     label: "Faulty",
     icon: AlertTriangle,
-    classes: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    classes: "bg-amber-500/10 text-amber-400 border-amber-500/25 shadow-amber-950/20",
   },
   CRITICAL: {
     label: "Critical",
     icon: AlertCircle,
-    classes: "bg-red-500/10 text-red-500 border-red-500/20",
+    classes: "bg-rose-500/10 text-rose-400 border-rose-500/25 shadow-rose-950/20",
   },
   RETIRED: {
     label: "Retired",
     icon: XOctagon,
-    classes: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
+    classes: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
   },
   ARCHIVED: {
     label: "Archived",
     icon: Archive,
-    classes: "bg-slate-500/10 text-muted-foreground border-slate-500/20",
+    classes: "bg-zinc-500/10 text-zinc-400 border-zinc-500/20",
   },
 };
 
@@ -47,13 +47,13 @@ export function AssetStatusBadge({ status, className }: AssetStatusBadgeProps) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium backdrop-blur-sm transition-colors",
         config.classes,
         className
       )}
     >
-      <Icon className="h-3.5 w-3.5" />
-      {config.label}
+      <Icon className="h-3 w-3 shrink-0" />
+      <span>{config.label}</span>
     </span>
   );
 }

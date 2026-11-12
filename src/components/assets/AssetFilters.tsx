@@ -37,65 +37,65 @@ export function AssetFilters({ categories, locations, departments, filters, onFi
   }, [localSearch, filters.search, onFilterChange]);
 
   return (
-    <div className="flex flex-col sm:flex-row gap-4">
+    <div className="flex flex-col sm:flex-row gap-3">
       <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground/60" />
         <Input 
-          placeholder="Search assets..." 
+          placeholder="Search assets by name or code..." 
           value={localSearch}
           onChange={(e) => setLocalSearch(e.target.value)}
-          className="pl-9 bg-background border-border focus-visible:ring-emerald-500" 
+          className="pl-9 h-9 text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50 hover:border-white/[0.15]" 
         />
       </div>
       
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <Select value={filters.status} onValueChange={(val) => onFilterChange('status', val as string)}>
-          <SelectTrigger className="w-full sm:w-[140px] bg-background border-border">
+          <SelectTrigger className="w-full sm:w-[135px] h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm hover:border-white/[0.15] focus:ring-emerald-500/40">
             <SelectValue placeholder="Status" />
           </SelectTrigger>
-          <SelectContent className="bg-muted border-border">
-            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-500">All Statuses</SelectItem>
-            <SelectItem value="NEEDS_ATTENTION" className="focus:bg-emerald-500/10 focus:text-emerald-500 font-semibold text-amber-500">Needs Attention</SelectItem>
-            <SelectItem value="OPERATIONAL" className="focus:bg-emerald-500/10 focus:text-emerald-500">Operational</SelectItem>
-            <SelectItem value="UNDER_MAINTENANCE" className="focus:bg-emerald-500/10 focus:text-emerald-500">Maintenance</SelectItem>
-            <SelectItem value="FAULTY" className="focus:bg-emerald-500/10 focus:text-emerald-500">Faulty</SelectItem>
-            <SelectItem value="CRITICAL" className="focus:bg-emerald-500/10 focus:text-emerald-500">Critical</SelectItem>
-            <SelectItem value="RETIRED" className="focus:bg-emerald-500/10 focus:text-emerald-500">Retired</SelectItem>
+          <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">All Statuses</SelectItem>
+            <SelectItem value="NEEDS_ATTENTION" className="focus:bg-emerald-500/10 focus:text-amber-400 font-medium text-amber-400 text-xs">Needs Attention</SelectItem>
+            <SelectItem value="OPERATIONAL" className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">Operational</SelectItem>
+            <SelectItem value="UNDER_MAINTENANCE" className="focus:bg-emerald-500/10 focus:text-cyan-400 text-xs">Maintenance</SelectItem>
+            <SelectItem value="FAULTY" className="focus:bg-emerald-500/10 focus:text-amber-400 text-xs">Faulty</SelectItem>
+            <SelectItem value="CRITICAL" className="focus:bg-emerald-500/10 focus:text-rose-400 text-xs">Critical</SelectItem>
+            <SelectItem value="RETIRED" className="focus:bg-emerald-500/10 focus:text-zinc-400 text-xs">Retired</SelectItem>
           </SelectContent>
         </Select>
 
         <Select value={filters.categoryId} onValueChange={(val) => onFilterChange('categoryId', val as string)}>
-          <SelectTrigger className="w-full sm:w-[140px] bg-background border-border">
+          <SelectTrigger className="w-full sm:w-[135px] h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm hover:border-white/[0.15] focus:ring-emerald-500/40">
             <SelectValue placeholder="Category" />
           </SelectTrigger>
-          <SelectContent className="bg-muted border-border">
-            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-500">All Categories</SelectItem>
+          <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">All Categories</SelectItem>
             {categories.map(c => (
-              <SelectItem key={c.id} value={c.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{c.name}</SelectItem>
+              <SelectItem key={c.id} value={c.id} className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">{c.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
 
         <Select value={filters.locationId} onValueChange={(val) => onFilterChange('locationId', val as string)}>
-          <SelectTrigger className="w-full sm:w-[140px] bg-background border-border">
+          <SelectTrigger className="w-full sm:w-[135px] h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm hover:border-white/[0.15] focus:ring-emerald-500/40">
             <SelectValue placeholder="Location" />
           </SelectTrigger>
-          <SelectContent className="bg-muted border-border">
-            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-500">All Locations</SelectItem>
+          <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">All Locations</SelectItem>
             {locations.map(l => (
-              <SelectItem key={l.id} value={l.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{l.name}</SelectItem>
+              <SelectItem key={l.id} value={l.id} className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">{l.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
         
         <Select value={filters.departmentId} onValueChange={(val) => onFilterChange('departmentId', val as string)}>
-          <SelectTrigger className="w-full sm:w-[140px] bg-background border-border">
+          <SelectTrigger className="w-full sm:w-[135px] h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm hover:border-white/[0.15] focus:ring-emerald-500/40">
             <SelectValue placeholder="Department" />
           </SelectTrigger>
-          <SelectContent className="bg-muted border-border">
-            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-500">All Departments</SelectItem>
+          <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+            <SelectItem value="ALL" className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">All Departments</SelectItem>
             {departments.map(d => (
-              <SelectItem key={d.id} value={d.id} className="focus:bg-emerald-500/10 focus:text-emerald-500">{d.name}</SelectItem>
+              <SelectItem key={d.id} value={d.id} className="focus:bg-emerald-500/10 focus:text-emerald-400 text-xs">{d.name}</SelectItem>
             ))}
           </SelectContent>
         </Select>

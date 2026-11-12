@@ -15,18 +15,18 @@ interface WorkOrderColumnProps {
 
 export function WorkOrderColumn({ title, status, workOrders, onCardClick }: WorkOrderColumnProps) {
   return (
-    <div className="flex flex-col w-[320px] min-w-[320px] max-w-[320px] bg-muted/30 rounded-lg border h-full overflow-hidden shrink-0">
-      <div className="p-3 border-b flex items-center justify-between bg-muted/50">
-        <h3 className="font-semibold text-sm tracking-tight">{title}</h3>
-        <span className="text-xs font-medium text-muted-foreground bg-background px-2 py-0.5 rounded-full border shadow-sm">
+    <div className="flex flex-col w-[320px] min-w-[320px] max-w-[320px] rounded-xl border border-white/[0.08] bg-card/30 backdrop-blur-md h-full overflow-hidden shrink-0 shadow-md">
+      <div className="p-3.5 border-b border-white/[0.06] flex items-center justify-between bg-white/[0.02]">
+        <h3 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground uppercase">{title}</h3>
+        <span className="text-[11px] font-mono font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
           {workOrders.length}
         </span>
       </div>
       
       <div className="flex-1 p-3 overflow-y-auto space-y-3">
         {workOrders.length === 0 ? (
-          <div className="h-24 flex items-center justify-center text-xs text-muted-foreground italic border-2 border-dashed rounded-lg">
-            No work orders
+          <div className="h-28 flex items-center justify-center text-xs text-muted-foreground/60 italic border border-dashed border-white/[0.08] rounded-xl bg-white/[0.01]">
+            No work orders in queue
           </div>
         ) : (
           workOrders.map(wo => (

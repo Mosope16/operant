@@ -64,58 +64,61 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 10 * 1024 * 1024) {
-      alert("File exceeds 10MB limit.");
-      return;
-    }
-
-    Papa.parse(file, {
+    Papa.parse<ParsedRow>(file, {
       header: true,
       skipEmptyLines: true,
       complete: (results) => {
-        if (results.meta.fields) {
+        if (results.meta.fields && results.meta.fields.length > 0) {
           setHeaders(results.meta.fields);
-          setData(results.data as ParsedRow[]);
+          setData(results.data);
           
-          // Auto-map if possible
-          const initialMap: Record<string, string> = {};
-          const lowerHeaders = results.meta.fields.map(h => h.toLowerCase());
+          // Auto-map where field name roughly matches
+          const initialMapping: Record<string, string> = {};
+          const allTargetFields = [...REQUIRED_FIELDS, ...OPTIONAL_FIELDS];
           
-          [...REQUIRED_FIELDS, ...OPTIONAL_FIELDS].forEach(field => {
-            const matchIndex = lowerHeaders.findIndex(h => h.includes(field.label.toLowerCase()) || field.label.toLowerCase().includes(h));
-            if (matchIndex !== -1) {
-              initialMap[field.key] = results.meta.fields![matchIndex];
+          allTargetFields.forEach(target => {
+            const match = results.meta.fields!.find(h => 
+              h.toLowerCase().replace(/[^a-z0-9]/g, '') === target.key.toLowerCase().replace(/[^a-z0-9]/g, '') ||
+              h.toLowerCase().replace(/[^a-z0-9]/g, '') === target.label.toLowerCase().replace(/[^a-z0-9]/g, '')
+            );
+            if (match) {
+              initialMapping[target.key] = match;
             }
           });
-          
-          setMapping(initialMap);
+
+          setMapping(initialMapping);
           setStep('MAP');
         } else {
-          alert("Could not read headers from CSV.");
+          alert("Could not parse columns from CSV file.");
         }
       },
-      error: (error) => {
-        alert("Error parsing CSV: " + error.message);
+      error: (err) => {
+        console.error("CSV Parse Error:", err);
+        alert("Failed to read CSV file.");
       }
     });
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const downloadTemplate = () => {
-    const csvContent = "data:text/csv;charset=utf-8," 
-      + "Asset Code,Asset Name,Location,Category,Status,Manufacturer,Model,Serial Number,Purchase Date,Purchase Cost\n"
-      + "AST-001,Midas M32,Studio A,Audio Equipment,OPERATIONAL,Midas,M32,12345,2025-01-15,2500000";
+    const csvContent = "Asset Code,Asset Name,Location,Category,Status,Manufacturer,Model,Serial Number,Purchase Date,Purchase Cost\n" +
+      "EQ-1001,Main Generator,Building A,Power,OPERATIONAL,Caterpillar,CAT-3516,SN-998811,2023-01-15,45000\n" +
+      "HV-2004,Server Room AC,Data Center,HVAC,OPERATIONAL,Daikin,VRV-IV,DK-445522,2022-06-10,12500";
     
-    const encodedUri = encodeURI(csvContent);
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "operant_assets_template.csv");
+    link.setAttribute("href", url);
+    link.setAttribute("download", "assets_import_template.csv");
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
   const handlePreview = () => {
-    // Basic client side check
     const missing = REQUIRED_FIELDS.filter(f => !mapping[f.key]);
     if (missing.length > 0) {
       alert(`Missing required mappings: ${missing.map(m => m.label).join(', ')}`);
@@ -152,11 +155,11 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
 
   const renderMappingSelect = (fieldKey: string, fieldLabel: string, isRequired: boolean) => (
     <div className="grid grid-cols-2 gap-4 items-center" key={fieldKey}>
-      <div className="text-sm font-medium text-foreground/80">
-        {fieldLabel} {isRequired && <span className="text-rose-500">*</span>}
+      <div className="text-xs font-medium text-foreground/80">
+        {fieldLabel} {isRequired && <span className="text-rose-400 font-bold">*</span>}
       </div>
       <select 
-        className="w-full bg-background border border-border rounded-md p-2 text-sm text-foreground"
+        className="w-full bg-card/50 border border-white/[0.08] rounded-lg p-2 text-xs text-foreground focus:border-emerald-500/50 backdrop-blur-sm"
         value={mapping[fieldKey] || ''}
         onChange={(e) => setMapping(prev => ({ ...prev, [fieldKey]: e.target.value }))}
       >
@@ -170,24 +173,26 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[600px] bg-muted border-border text-foreground">
+      <DialogContent className="sm:max-w-[620px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
         
         {step === 'UPLOAD' && (
           <>
             <DialogHeader>
-              <DialogTitle>Import Assets</DialogTitle>
-              <DialogDescription className="text-muted-foreground">
-                Upload a CSV containing your asset register.
+              <DialogTitle className="text-xl font-bold tracking-tight">Import Assets via CSV</DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
+                Upload a spreadsheet to register equipment in bulk.
               </DialogDescription>
             </DialogHeader>
             <div className="mt-4 space-y-4">
               <div 
-                className="border-2 border-dashed border-border rounded-lg p-12 text-center hover:bg-muted/50 transition cursor-pointer"
+                className="border-2 border-dashed border-white/[0.12] bg-white/[0.02] rounded-xl p-10 text-center hover:bg-white/[0.04] hover:border-emerald-500/40 transition cursor-pointer"
                 onClick={() => fileInputRef.current?.click()}
               >
-                <UploadCloud className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <p className="text-sm text-foreground font-medium">Click to upload CSV</p>
-                <p className="text-xs text-muted-foreground mt-1">Maximum file size: 10 MB</p>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.08] bg-white/[0.04] text-emerald-400 mb-3">
+                  <UploadCloud className="h-6 w-6" />
+                </div>
+                <p className="text-xs sm:text-sm text-foreground font-medium">Click to browse and upload CSV</p>
+                <p className="text-[11px] text-muted-foreground mt-1">Maximum file size: 10 MB</p>
                 <input 
                   type="file" 
                   ref={fileInputRef} 
@@ -197,8 +202,8 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
                 />
               </div>
               <div className="flex justify-end">
-                <Button variant="link" className="text-emerald-500 p-0" onClick={downloadTemplate}>
-                  Download CSV Template
+                <Button variant="link" className="text-xs text-emerald-400 hover:text-emerald-300 p-0" onClick={downloadTemplate}>
+                  Download CSV Template (.csv)
                 </Button>
               </div>
             </div>
@@ -208,23 +213,30 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
         {step === 'MAP' && (
           <>
             <DialogHeader>
-              <DialogTitle>Map your CSV columns</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight">Map CSV Columns</DialogTitle>
+              <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
+                Match your CSV headers to Operant asset registry fields.
+              </DialogDescription>
             </DialogHeader>
-            <div className="mt-4 space-y-6 max-h-[60vh] overflow-y-auto pr-2">
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold text-muted-foreground uppercase">Required Fields</h4>
-                {REQUIRED_FIELDS.map(f => renderMappingSelect(f.key, f.label, true))}
+            <div className="mt-4 space-y-5 max-h-[55vh] overflow-y-auto pr-2">
+              <div className="space-y-3">
+                <h4 className="text-[11px] font-mono font-semibold text-emerald-400 uppercase tracking-wider">Required Fields</h4>
+                <div className="space-y-2 rounded-xl border border-white/[0.08] bg-card/40 p-3.5 backdrop-blur-sm">
+                  {REQUIRED_FIELDS.map(f => renderMappingSelect(f.key, f.label, true))}
+                </div>
               </div>
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold text-muted-foreground uppercase">Optional Fields</h4>
-                {OPTIONAL_FIELDS.map(f => renderMappingSelect(f.key, f.label, false))}
+              <div className="space-y-3">
+                <h4 className="text-[11px] font-mono font-semibold text-muted-foreground uppercase tracking-wider">Optional Fields</h4>
+                <div className="space-y-2 rounded-xl border border-white/[0.08] bg-card/40 p-3.5 backdrop-blur-sm">
+                  {OPTIONAL_FIELDS.map(f => renderMappingSelect(f.key, f.label, false))}
+                </div>
               </div>
             </div>
             <div className="mt-6 flex justify-between">
-              <Button variant="outline" onClick={() => setStep('UPLOAD')} className="border-border text-foreground/80">
+              <Button variant="outline" onClick={() => setStep('UPLOAD')} className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]">
                 Back
               </Button>
-              <Button onClick={handlePreview} className="bg-emerald-600 hover:bg-emerald-700 text-foreground">
+              <Button onClick={handlePreview} className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20">
                 Preview & Validate
               </Button>
             </div>
@@ -234,51 +246,51 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
         {step === 'PREVIEW' && (
           <>
             <DialogHeader>
-              <DialogTitle>Preview Import</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight">Preview Asset Import</DialogTitle>
             </DialogHeader>
             <div className="mt-4 space-y-4">
-              <div className="bg-muted/50 rounded-lg p-4 flex items-center justify-between">
+              <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <CheckCircle2 className="text-emerald-500 h-5 w-5" />
+                  <CheckCircle2 className="text-emerald-400 h-5 w-5 shrink-0" />
                   <div>
-                    <p className="font-medium text-foreground">{data.length} rows ready</p>
-                    <p className="text-sm text-muted-foreground">Database validation will occur during import.</p>
+                    <p className="font-medium text-xs sm:text-sm text-foreground">{data.length} rows parsed and ready</p>
+                    <p className="text-[11px] text-muted-foreground">Validation will run against existing records during import.</p>
                   </div>
                 </div>
               </div>
 
-              <div className="border border-border rounded-md overflow-hidden max-h-[40vh] overflow-y-auto">
-                <table className="w-full text-sm text-left">
-                  <thead className="bg-muted/80 text-foreground/80 text-xs uppercase">
+              <div className="rounded-xl border border-white/[0.08] bg-card/40 backdrop-blur-md overflow-hidden max-h-[35vh] overflow-y-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-white/[0.03] border-b border-white/[0.06] text-muted-foreground font-mono text-[11px] uppercase">
                     <tr>
-                      <th className="px-4 py-3">Asset Code</th>
-                      <th className="px-4 py-3">Asset Name</th>
-                      <th className="px-4 py-3">Location</th>
+                      <th className="px-3.5 py-2.5">Asset Code</th>
+                      <th className="px-3.5 py-2.5">Asset Name</th>
+                      <th className="px-3.5 py-2.5">Location</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-700/50">
+                  <tbody className="divide-y divide-white/[0.04]">
                     {getMappedRows().slice(0, 50).map((row, i) => (
-                      <tr key={i} className="hover:bg-muted/30">
-                        <td className="px-4 py-3 font-mono text-foreground/80">{row.assetCode}</td>
-                        <td className="px-4 py-3 text-foreground">{row.name}</td>
-                        <td className="px-4 py-3 text-muted-foreground">{row.locationName}</td>
+                      <tr key={i} className="hover:bg-white/[0.02]">
+                        <td className="px-3.5 py-2 font-mono text-emerald-400">{row.assetCode}</td>
+                        <td className="px-3.5 py-2 text-foreground/90">{row.name}</td>
+                        <td className="px-3.5 py-2 text-muted-foreground">{row.locationName}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
                 {data.length > 50 && (
-                  <div className="p-3 text-center text-xs text-muted-foreground bg-muted/30 border-t border-border">
-                    Showing first 50 rows...
+                  <div className="p-2.5 text-center text-[11px] text-muted-foreground bg-white/[0.02] border-t border-white/[0.06]">
+                    Showing first 50 rows of {data.length}...
                   </div>
                 )}
               </div>
             </div>
             <div className="mt-6 flex justify-between">
-              <Button variant="outline" onClick={() => setStep('MAP')} disabled={isPending} className="border-border text-foreground/80">
+              <Button variant="outline" onClick={() => setStep('MAP')} disabled={isPending} className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]">
                 Back
               </Button>
-              <Button onClick={handleImport} disabled={isPending} className="bg-emerald-600 hover:bg-emerald-700 text-foreground">
-                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              <Button onClick={handleImport} disabled={isPending} className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20">
+                {isPending ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : null}
                 Import {data.length} Assets
               </Button>
             </div>
@@ -288,34 +300,34 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
         {step === 'RESULT' && importResult && (
           <>
             <DialogHeader>
-              <DialogTitle>Import Complete</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight">Import Summary</DialogTitle>
             </DialogHeader>
-            <div className="mt-6 space-y-6">
+            <div className="mt-6 space-y-5">
               
-              <div className="grid grid-cols-3 gap-4">
-                <div className="bg-muted/50 rounded-lg p-4 text-center">
-                  <p className="text-3xl font-bold text-emerald-500">{importResult.imported}</p>
-                  <p className="text-xs text-muted-foreground uppercase mt-1">Imported</p>
+              <div className="grid grid-cols-3 gap-3">
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3.5 text-center">
+                  <p className="text-2xl font-bold font-mono text-emerald-400">{importResult.imported}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-mono mt-1">Imported</p>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-4 text-center">
-                  <p className="text-3xl font-bold text-amber-500">{importResult.skipped?.length || 0}</p>
-                  <p className="text-xs text-muted-foreground uppercase mt-1">Skipped</p>
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3.5 text-center">
+                  <p className="text-2xl font-bold font-mono text-amber-400">{importResult.skipped?.length || 0}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-mono mt-1">Skipped</p>
                 </div>
-                <div className="bg-muted/50 rounded-lg p-4 text-center">
-                  <p className="text-3xl font-bold text-rose-500">{importResult.errors?.length || 0}</p>
-                  <p className="text-xs text-muted-foreground uppercase mt-1">Failed</p>
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3.5 text-center">
+                  <p className="text-2xl font-bold font-mono text-rose-400">{importResult.errors?.length || 0}</p>
+                  <p className="text-[10px] text-muted-foreground uppercase font-mono mt-1">Failed</p>
                 </div>
               </div>
 
               {importResult.errors && importResult.errors.length > 0 && (
-                <div className="bg-rose-500/10 border border-rose-500/20 rounded-lg p-4 max-h-[30vh] overflow-y-auto">
-                  <h4 className="text-sm font-semibold text-rose-400 flex items-center gap-2 mb-3">
-                    <AlertCircle className="h-4 w-4" /> Import Errors
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 max-h-[30vh] overflow-y-auto">
+                  <h4 className="text-xs font-semibold text-rose-400 flex items-center gap-2 mb-2.5">
+                    <AlertCircle className="h-4 w-4" /> Import Issues
                   </h4>
-                  <ul className="space-y-2 text-sm text-foreground/80">
+                  <ul className="space-y-1.5 text-xs text-foreground/80">
                     {importResult.errors.map((e: any, i: number) => (
-                      <li key={i} className="flex gap-3">
-                        <span className="text-muted-foreground shrink-0 w-12">Row {e.row}</span>
+                      <li key={i} className="flex gap-2">
+                        <span className="text-muted-foreground font-mono shrink-0 w-12">Row {e.row}:</span>
                         <span>{e.message}</span>
                       </li>
                     ))}
@@ -324,9 +336,9 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
               )}
             </div>
             
-            <div className="mt-8 flex justify-end">
-              <Button onClick={() => handleOpenChange(false)} className="bg-muted/80 hover:bg-muted/60 text-foreground">
-                Close & View Assets
+            <div className="mt-6 flex justify-end">
+              <Button onClick={() => handleOpenChange(false)} className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20">
+                Close & View Registry
               </Button>
             </div>
           </>

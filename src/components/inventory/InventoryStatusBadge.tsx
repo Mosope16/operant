@@ -14,11 +14,11 @@ export function InventoryStatusBadge({ quantity, minimumQuantity, className }: I
       <Badge
         variant="outline"
         className={cn(
-          "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 gap-1 text-xs font-semibold",
+          "rounded-full bg-rose-500/10 text-rose-400 border-rose-500/25 shadow-rose-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
           className
         )}
       >
-        <XCircle className="h-3 w-3" />
+        <XCircle className="h-3 w-3 shrink-0" />
         Out of Stock
       </Badge>
     );
@@ -29,11 +29,11 @@ export function InventoryStatusBadge({ quantity, minimumQuantity, className }: I
       <Badge
         variant="outline"
         className={cn(
-          "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 gap-1 text-xs font-semibold",
+          "rounded-full bg-amber-500/10 text-amber-400 border-amber-500/25 shadow-amber-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
           className
         )}
       >
-        <AlertTriangle className="h-3 w-3" />
+        <AlertTriangle className="h-3 w-3 shrink-0" />
         Low Stock ({quantity}/{minimumQuantity})
       </Badge>
     );
@@ -43,13 +43,12 @@ export function InventoryStatusBadge({ quantity, minimumQuantity, className }: I
     <Badge
       variant="outline"
       className={cn(
-        "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 gap-1 text-xs",
+        "rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/25 shadow-emerald-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
         className
       )}
     >
-      <CheckCircle2 className="h-3 w-3" />
-      In Stock
+      <CheckCircle2 className="h-3 w-3 shrink-0" />
+      In Stock ({quantity})
     </Badge>
   );
 }
-

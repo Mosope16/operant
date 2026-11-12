@@ -69,46 +69,58 @@ export function PendingInvitationActions({ invitationId }: { invitationId: strin
   return (
     <>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={handleResend} disabled={isPending} className="gap-1.5">
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={handleResend} 
+          disabled={isPending} 
+          className="h-8 text-xs gap-1.5 border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]"
+        >
           {isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
           Resend / Link
         </Button>
-        <Button variant="ghost" size="sm" onClick={handleRevoke} disabled={isPending} className="text-destructive hover:text-destructive">
+        <Button 
+          variant="ghost" 
+          size="sm" 
+          onClick={handleRevoke} 
+          disabled={isPending} 
+          className="h-8 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10"
+        >
           Revoke
         </Button>
       </div>
 
       <Dialog open={!!resendInfo} onOpenChange={(open) => !open && setResendInfo(null)}>
-        <DialogContent className="sm:max-w-[480px]">
+        <DialogContent className="sm:max-w-[480px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
           <DialogHeader>
-            <div className="flex items-center gap-2 text-emerald-500">
+            <div className="flex items-center gap-2 text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
-              <DialogTitle>Invitation Refreshed</DialogTitle>
+              <DialogTitle className="text-xl font-bold tracking-tight">Invitation Refreshed</DialogTitle>
             </div>
           </DialogHeader>
 
           <div className="space-y-4 py-2">
             {resendInfo?.emailSent ? (
-              <div className="text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2.5 rounded-md border border-emerald-500/20">
-                ✅ A fresh invitation email was dispatched successfully.
+              <div className="text-xs text-emerald-400 bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20">
+                A fresh invitation email was dispatched successfully.
               </div>
             ) : resendInfo?.emailError ? (
-              <div className="flex items-start gap-2 text-xs text-amber-600 dark:text-amber-400 bg-amber-500/10 p-2.5 rounded-md border border-amber-500/20">
+              <div className="flex items-start gap-2 text-xs text-amber-400 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <div>
                   <span className="font-semibold">Email notice: </span>
                   <span>{resendInfo.emailError}</span>
-                  <div className="mt-1 text-[11px] opacity-90">Please share the refreshed link manually below.</div>
+                  <div className="mt-1 text-[11px] opacity-90">Copy and share the invitation link manually below.</div>
                 </div>
               </div>
             ) : (
               <div className="text-xs text-muted-foreground">
-                The invitation token was refreshed.
+                Copy and share the refreshed link below with your invitee.
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="resendLink" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <Label htmlFor="resendLink" className="text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider">
                 Direct Invite Link (Expires in 7 days)
               </Label>
               <div className="flex gap-2">
@@ -116,24 +128,24 @@ export function PendingInvitationActions({ invitationId }: { invitationId: strin
                   id="resendLink"
                   readOnly
                   value={resendInfo?.inviteLink || ""}
-                  className="font-mono text-xs bg-muted/50 border-border select-all"
+                  className="h-9 font-mono text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm select-all"
                   onClick={(e) => (e.target as HTMLInputElement).select()}
                 />
                 <Button
                   type="button"
                   variant={copied ? "default" : "outline"}
-                  className={copied ? "bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shrink-0" : "gap-1.5 shrink-0"}
+                  className={copied ? "h-9 text-xs bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shrink-0" : "h-9 text-xs gap-1.5 shrink-0 border-white/[0.08] bg-card/60"}
                   onClick={handleCopy}
                 >
                   {copied ? (
                     <>
-                      <Check className="h-4 w-4" />
+                      <Check className="h-3.5 w-3.5" />
                       <span>Copied!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-4 w-4" />
-                      <span>Copy Link</span>
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>Copy</span>
                     </>
                   )}
                 </Button>
@@ -141,13 +153,11 @@ export function PendingInvitationActions({ invitationId }: { invitationId: strin
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="border-t border-white/[0.06] pt-3">
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
-              onClick={() => {
-                setResendInfo(null);
-                router.refresh();
-              }}
+              type="button"
+              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20"
+              onClick={() => setResendInfo(null)}
             >
               Done
             </Button>

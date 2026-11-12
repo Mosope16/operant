@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Loader2, ArrowDownCircle, ArrowUpCircle, RefreshCw } from "lucide-react";
 import { adjustStockAction } from "@/app/actions/inventory";
 import { TransactionType } from "@prisma/client";
@@ -38,7 +37,6 @@ export function AdjustStockModal({ item, isOpen, onClose }: AdjustStockModalProp
     calculatedChange = -Math.abs(numericAmount);
     projectedTotal = currentQuantity - Math.abs(numericAmount);
   } else if (operationType === "ADJUST") {
-    // Exact count entered
     calculatedChange = numericAmount - currentQuantity;
     projectedTotal = numericAmount;
   }
@@ -81,37 +79,37 @@ export function AdjustStockModal({ item, isOpen, onClose }: AdjustStockModalProp
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-[480px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
+          <DialogTitle className="text-xl font-bold tracking-tight">
             Adjust Stock Level
           </DialogTitle>
-          <DialogDescription>
-            {item.name} &bull; <span className="font-mono">{item.partNumber}</span>
+          <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
+            {item.name} &bull; <span className="font-mono text-emerald-400">{item.partNumber}</span>
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {error && (
-            <div className="p-3 text-sm rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+            <div className="p-3 text-xs sm:text-sm rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               {error}
             </div>
           )}
 
-          <div className="p-3 bg-muted/50 rounded-lg flex items-center justify-between border">
+          <div className="p-3.5 rounded-xl border border-white/[0.08] bg-card/60 backdrop-blur-md flex items-center justify-between">
             <div>
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Current In Stock</p>
-              <p className="text-2xl font-bold text-foreground">{currentQuantity}</p>
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">Current In Stock</p>
+              <p className="text-2xl font-bold font-mono text-foreground">{currentQuantity}</p>
             </div>
             <div className="text-right">
-              <p className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Projected Stock</p>
+              <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider font-semibold">Projected Stock</p>
               <p
-                className={`text-2xl font-bold ${
+                className={`text-2xl font-bold font-mono ${
                   projectedTotal < 0
-                    ? "text-rose-500"
+                    ? "text-rose-400"
                     : projectedTotal <= item.minimumQuantity
-                    ? "text-amber-500"
-                    : "text-emerald-500"
+                    ? "text-amber-400"
+                    : "text-emerald-400"
                 }`}
               >
                 {isNaN(projectedTotal) ? currentQuantity : projectedTotal}
@@ -120,52 +118,52 @@ export function AdjustStockModal({ item, isOpen, onClose }: AdjustStockModalProp
           </div>
 
           <div className="space-y-1.5">
-            <Label>Adjustment Type</Label>
+            <Label className="text-xs font-medium text-foreground/90">Adjustment Type</Label>
             <div className="grid grid-cols-3 gap-2">
               <button
                 type="button"
                 onClick={() => setOperationType("ADD")}
-                className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold transition-all ${
                   operationType === "ADD"
-                    ? "bg-emerald-500/10 border-emerald-500 text-emerald-600 dark:text-emerald-400"
-                    : "bg-background border-border text-muted-foreground hover:bg-muted"
+                    ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-400 shadow-xs"
+                    : "bg-card/40 border-white/[0.08] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
                 }`}
               >
-                <ArrowUpCircle className="h-4 w-4" />
-                Receive Stock
+                <ArrowUpCircle className="h-3.5 w-3.5" />
+                Receive
               </button>
               <button
                 type="button"
                 onClick={() => setOperationType("DEDUCT")}
-                className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold transition-all ${
                   operationType === "DEDUCT"
-                    ? "bg-rose-500/10 border-rose-500 text-rose-600 dark:text-rose-400"
-                    : "bg-background border-border text-muted-foreground hover:bg-muted"
+                    ? "bg-rose-500/15 border-rose-500/30 text-rose-400 shadow-xs"
+                    : "bg-card/40 border-white/[0.08] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
                 }`}
               >
-                <ArrowDownCircle className="h-4 w-4" />
-                Deduct Stock
+                <ArrowDownCircle className="h-3.5 w-3.5" />
+                Deduct
               </button>
               <button
                 type="button"
                 onClick={() => setOperationType("ADJUST")}
-                className={`flex items-center justify-center gap-1.5 p-2 rounded-lg border text-xs font-semibold transition-all ${
+                className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold transition-all ${
                   operationType === "ADJUST"
-                    ? "bg-blue-500/10 border-blue-500 text-blue-600 dark:text-blue-400"
-                    : "bg-background border-border text-muted-foreground hover:bg-muted"
+                    ? "bg-cyan-500/15 border-cyan-500/30 text-cyan-400 shadow-xs"
+                    : "bg-card/40 border-white/[0.08] text-muted-foreground hover:bg-white/[0.06] hover:text-foreground"
                 }`}
               >
-                <RefreshCw className="h-4 w-4" />
+                <RefreshCw className="h-3.5 w-3.5" />
                 Set Total
               </button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="amount">
+            <Label htmlFor="amount" className="text-xs font-medium text-foreground/90">
               {operationType === "ADD" && "Quantity to Add (Receive)"}
               {operationType === "DEDUCT" && "Quantity to Deduct"}
-              {operationType === "ADJUST" && "Actual Count on Hand"}
+              {operationType === "ADJUST" && "Actual Physical Count on Hand"}
             </Label>
             <Input
               id="amount"
@@ -177,30 +175,32 @@ export function AdjustStockModal({ item, isOpen, onClose }: AdjustStockModalProp
               onChange={(e) => setAmount(e.target.value)}
               required
               disabled={isSubmitting}
+              className="h-9 text-xs sm:text-sm font-mono bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="notes">Reason / Notes / PO Number</Label>
+            <Label htmlFor="notes" className="text-xs font-medium text-foreground/90">Reason / Reference / PO Number</Label>
             <Textarea
               id="notes"
               name="notes"
               placeholder="e.g. Received shipment PO-8834 or quarterly physical inventory cycle count"
               rows={2}
               disabled={isSubmitting}
+              className="text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50 resize-none"
             />
           </div>
 
-          <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+          <DialogFooter className="pt-3 border-t border-white/[0.06]">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting} className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]">
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
               disabled={isSubmitting || projectedTotal < 0}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save Adjustment
             </Button>
           </DialogFooter>
@@ -209,4 +209,3 @@ export function AdjustStockModal({ item, isOpen, onClose }: AdjustStockModalProp
     </Dialog>
   );
 }
-

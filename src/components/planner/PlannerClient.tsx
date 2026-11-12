@@ -77,20 +77,20 @@ export function PlannerClient({
     <div className="flex flex-col w-full h-full">
       <PlannerHeader baseDate={baseDate} />
 
-      <div className="border-b border-border bg-background/80 p-3.5 sm:p-4">
+      <div className="border-b border-white/[0.08] bg-background/80 backdrop-blur-md p-3.5 sm:p-4">
         <PlannerFilters technicians={technicians} currentUserId={currentUserId} />
       </div>
 
       {/* Mobile Tab Switcher */}
-      <div className="flex md:hidden border-b border-border bg-background p-2 gap-2">
+      <div className="flex md:hidden border-b border-white/[0.08] bg-background/80 backdrop-blur-md p-2 gap-2">
         <button
           type="button"
           onClick={() => setMobileTab("board")}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-center border",
+            "flex-1 py-1.5 px-3 rounded-lg text-xs font-medium transition-colors text-center border font-mono",
             mobileTab === "board"
-              ? "bg-primary text-primary-foreground border-transparent shadow-sm"
-              : "text-muted-foreground border-transparent hover:bg-muted"
+              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-sm"
+              : "text-muted-foreground border-white/[0.06] hover:bg-white/[0.04]"
           )}
         >
           Calendar ({scheduledWorkOrders.length})
@@ -99,10 +99,10 @@ export function PlannerClient({
           type="button"
           onClick={() => setMobileTab("backlog")}
           className={cn(
-            "flex-1 py-1.5 px-3 rounded-md text-xs font-medium transition-colors text-center border",
+            "flex-1 py-1.5 px-3 rounded-lg text-xs font-medium transition-colors text-center border font-mono",
             mobileTab === "backlog"
-              ? "bg-primary text-primary-foreground border-transparent shadow-sm"
-              : "text-muted-foreground border-transparent hover:bg-muted"
+              ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-sm"
+              : "text-muted-foreground border-white/[0.06] hover:bg-white/[0.04]"
           )}
         >
           Backlog ({unscheduledWorkOrders.length})

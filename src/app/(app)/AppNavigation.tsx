@@ -87,8 +87,8 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
   return (
     <div className="flex flex-col gap-5 w-full">
       {filteredNavigation.map((group) => (
-        <div key={group.label} className="flex flex-col gap-1.5">
-          <h4 className="px-3 text-xs font-semibold text-muted-foreground tracking-wider mb-1">
+        <div key={group.label} className="flex flex-col gap-1">
+          <h4 className="px-3 text-[10px] font-mono font-semibold uppercase tracking-widest text-muted-foreground/70 mb-1">
             {group.label}
           </h4>
           {group.items.map((item) => {
@@ -99,19 +99,22 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 h-9 text-sm font-medium transition-all border",
+                  "relative flex items-center gap-3 rounded-lg px-3 h-9 text-xs font-medium transition-all duration-150 border",
                   isActive
-                    ? "bg-emerald-500/10 border-emerald-500/10 text-emerald-600 dark:text-emerald-500"
-                    : "border-transparent text-muted-foreground text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 font-semibold shadow-xs shadow-emerald-500/10"
+                    : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground hover:border-white/[0.06]"
                 )}
               >
+                {isActive && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500" />
+                )}
                 <item.icon
                   className={cn(
-                    "w-[18px] h-[18px] shrink-0",
-                    isActive ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground text-muted-foreground"
+                    "w-4 h-4 shrink-0 transition-colors",
+                    isActive ? "text-emerald-400" : "text-muted-foreground/80 group-hover:text-foreground"
                   )}
                 />
-                {item.name}
+                <span>{item.name}</span>
               </Link>
             );
           })}

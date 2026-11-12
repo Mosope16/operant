@@ -16,11 +16,17 @@ export function DashboardGreeting({ name, subtitle }: DashboardGreetingProps) {
   });
 
   return (
-    <div>
-      <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-        {greeting}, {name}
-      </h1>
-      <p className="text-muted-foreground mt-1 text-xs sm:text-sm">{subtitle}</p>
+    <div className="space-y-1">
+      <div className="flex items-center gap-2.5">
+        <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          {greeting}, {name}
+        </h1>
+        <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-mono font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+          OPERATIONAL
+        </span>
+      </div>
+      <p className="text-muted-foreground text-xs sm:text-sm">{subtitle}</p>
     </div>
   );
 }

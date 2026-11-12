@@ -28,16 +28,16 @@ export function WorkspaceNav() {
             key={item.id}
             href={`/workspace?tab=${item.id}`}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3.5 py-2.5 transition-all whitespace-nowrap",
+              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 transition-all whitespace-nowrap text-xs sm:text-sm",
               isActive
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20 shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                ? "bg-emerald-500/15 text-emerald-400 font-semibold border border-emerald-500/30 shadow-xs"
+                : "text-muted-foreground hover:text-foreground hover:bg-white/[0.05]"
             )}
           >
             <Icon
               className={cn(
                 "w-4 h-4 shrink-0",
-                isActive ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"
+                isActive ? "text-emerald-400" : "text-muted-foreground"
               )}
             />
             <span>{item.label}</span>
@@ -47,4 +47,3 @@ export function WorkspaceNav() {
     </nav>
   );
 }
-

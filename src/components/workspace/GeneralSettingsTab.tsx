@@ -73,14 +73,14 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-lg flex items-center gap-3 text-sm border animate-in fade-in duration-200 ${
+          className={`p-3.5 rounded-xl flex items-center gap-3 text-sm border backdrop-blur-md animate-in fade-in duration-200 ${
             feedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
               : "bg-destructive/10 border-destructive/20 text-destructive"
           }`}
         >
           {feedback.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
           ) : (
             <AlertCircle className="w-4 h-4 shrink-0" />
           )}
@@ -92,77 +92,83 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <Link
           href="/team"
-          className="p-3.5 rounded-xl border bg-card hover:bg-muted/40 transition-colors flex flex-col justify-between"
+          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
         >
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Team</span>
-            <Users className="w-3.5 h-3.5" />
+            <Users className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{metrics.totalUsers}</div>
+          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalUsers}</div>
           <span className="text-[11px] text-muted-foreground mt-0.5">Active members</span>
         </Link>
 
         <Link
           href="/assets"
-          className="p-3.5 rounded-xl border bg-card hover:bg-muted/40 transition-colors flex flex-col justify-between"
+          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
         >
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Assets</span>
-            <HardDrive className="w-3.5 h-3.5" />
+            <HardDrive className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{metrics.totalAssets}</div>
+          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalAssets}</div>
           <span className="text-[11px] text-muted-foreground mt-0.5">Tracked units</span>
         </Link>
 
         <Link
           href="/workspace?tab=departments"
-          className="p-3.5 rounded-xl border bg-card hover:bg-muted/40 transition-colors flex flex-col justify-between"
+          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
         >
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Departments</span>
-            <Building2 className="w-3.5 h-3.5" />
+            <Building2 className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{metrics.totalDepartments}</div>
+          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalDepartments}</div>
           <span className="text-[11px] text-muted-foreground mt-0.5">Operational units</span>
         </Link>
 
         <Link
           href="/workspace?tab=locations"
-          className="p-3.5 rounded-xl border bg-card hover:bg-muted/40 transition-colors flex flex-col justify-between"
+          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
         >
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Locations</span>
-            <MapPin className="w-3.5 h-3.5" />
+            <MapPin className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{metrics.totalLocations}</div>
+          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalLocations}</div>
           <span className="text-[11px] text-muted-foreground mt-0.5">Physical sites</span>
         </Link>
 
         <Link
           href="/workspace?tab=categories"
-          className="p-3.5 rounded-xl border bg-card hover:bg-muted/40 transition-colors flex flex-col justify-between"
+          className="p-3.5 rounded-xl glass-card hover:border-emerald-500/30 transition-all group relative overflow-hidden flex flex-col justify-between"
         >
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-xs font-medium">Categories</span>
-            <Tags className="w-3.5 h-3.5" />
+            <Tags className="w-3.5 h-3.5 text-muted-foreground group-hover:text-emerald-400 transition-colors" />
           </div>
-          <div className="mt-2 text-2xl font-bold">{metrics.totalCategories}</div>
+          <div className="mt-2 text-2xl font-bold font-mono tracking-tight text-foreground">{metrics.totalCategories}</div>
           <span className="text-[11px] text-muted-foreground mt-0.5">Equipment classes</span>
         </Link>
       </div>
 
       {/* Main Settings Form */}
-      <Card>
+      <Card className="glass-card border-white/[0.08] relative overflow-hidden">
+        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/20 to-transparent" />
         <CardHeader>
-          <CardTitle>Workspace Identity</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-lg font-semibold text-foreground">Workspace Identity</CardTitle>
+          <CardDescription className="text-xs text-muted-foreground">
             Update your primary company details used across work orders and reports.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="companyName" className="text-sm font-medium">
+              <Label htmlFor="companyName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                 Organization / Company Name
               </Label>
               <Input
@@ -170,36 +176,36 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Acme Manufacturing"
-                className="max-w-lg"
+                className="max-w-lg bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                 disabled={isPending}
                 required
               />
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 This name appears on exported PDF maintenance reports and user invitations.
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Workspace Subdomain</Label>
+              <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Workspace Subdomain</Label>
               <div className="flex items-center max-w-lg">
                 <Input
                   value={tenant.slug}
                   disabled
-                  className="rounded-r-none bg-muted/50 cursor-not-allowed text-muted-foreground"
+                  className="rounded-r-none bg-background/30 border-white/[0.08] cursor-not-allowed text-muted-foreground font-mono text-xs"
                 />
-                <div className="h-9 px-3 flex items-center bg-muted border border-l-0 rounded-r-md text-xs font-mono text-muted-foreground select-none">
+                <div className="h-9 px-3 flex items-center bg-white/[0.03] border border-l-0 border-white/[0.08] rounded-r-md text-xs font-mono text-muted-foreground select-none">
                   .operant.app
                 </div>
               </div>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-[11px] text-muted-foreground">
                 Subdomain slug assigned during workspace creation.
               </p>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Tenant ID</Label>
+              <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Tenant ID</Label>
               <div className="flex items-center gap-2 max-w-lg">
-                <code className="text-xs bg-muted px-2.5 py-1.5 rounded-md font-mono text-muted-foreground border flex-1 truncate">
+                <code className="text-xs bg-background/60 border border-white/[0.08] px-2.5 py-1.5 rounded-md font-mono text-muted-foreground flex-1 truncate">
                   {tenant.id}
                 </code>
                 <Button
@@ -207,22 +213,22 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
                   variant="outline"
                   size="sm"
                   onClick={handleCopyId}
-                  className="shrink-0 gap-1.5 text-xs h-8"
+                  className="shrink-0 gap-1.5 text-xs h-8 border-white/[0.08] hover:bg-white/[0.06]"
                 >
-                  {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedId ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedId ? "Copied" : "Copy"}
                 </Button>
               </div>
             </div>
 
-            <div className="pt-2 flex items-center gap-4 text-xs text-muted-foreground border-t">
-              <div>
-                Status:{" "}
-                <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[10px]">
+            <div className="pt-3 flex items-center gap-4 text-xs text-muted-foreground border-t border-white/[0.08]">
+              <div className="flex items-center gap-2">
+                <span>Status:</span>
+                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/20 text-[10px] font-mono px-2 py-0.5 rounded-full">
                   {tenant.isActive ? "ACTIVE" : "INACTIVE"}
                 </Badge>
               </div>
-              <div>•</div>
+              <span className="text-muted-foreground/40">•</span>
               <div>
                 Created: <span className="text-foreground font-medium">{new Date(tenant.createdAt).toLocaleDateString()}</span>
               </div>
@@ -232,7 +238,7 @@ export function GeneralSettingsTab({ tenant, metrics }: GeneralSettingsTabProps)
               <Button
                 type="submit"
                 disabled={isPending || name.trim() === tenant.name}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[130px]"
+                className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 min-w-[130px]"
               >
                 {isPending ? "Saving..." : "Save Changes"}
               </Button>

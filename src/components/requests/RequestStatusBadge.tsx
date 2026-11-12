@@ -13,7 +13,7 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 font-medium", className)}
+          className={cn("rounded-full bg-amber-500/10 text-amber-400 border-amber-500/25 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Submitted
         </Badge>
@@ -22,7 +22,7 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 font-medium", className)}
+          className={cn("rounded-full bg-blue-500/10 text-blue-400 border-blue-500/25 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Under Review
         </Badge>
@@ -31,7 +31,7 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 font-medium", className)}
+          className={cn("rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/25 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Approved
         </Badge>
@@ -40,7 +40,7 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/20 font-medium", className)}
+          className={cn("rounded-full bg-cyan-500/10 text-cyan-400 border-cyan-500/25 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Work Order Created
         </Badge>
@@ -49,7 +49,7 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 font-medium", className)}
+          className={cn("rounded-full bg-rose-500/10 text-rose-400 border-rose-500/25 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Rejected
         </Badge>
@@ -58,14 +58,14 @@ export function RequestStatusBadge({ status, className }: RequestStatusBadgeProp
       return (
         <Badge
           variant="outline"
-          className={cn("bg-muted text-muted-foreground border-border font-medium", className)}
+          className={cn("rounded-full bg-zinc-500/10 text-zinc-400 border-zinc-500/20 text-[11px] font-mono font-medium backdrop-blur-sm", className)}
         >
           Closed
         </Badge>
       );
     default:
       return (
-        <Badge variant="outline" className={className}>
+        <Badge variant="outline" className={cn("rounded-full text-[11px] font-mono", className)}>
           {status}
         </Badge>
       );
@@ -76,30 +76,33 @@ export function RequestPriorityBadge({ priority, className }: { priority: WorkOr
   switch (priority) {
     case "CRITICAL":
       return (
-        <Badge variant="outline" className={cn("bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 text-xs font-semibold", className)}>
+        <Badge variant="outline" className={cn("rounded-full bg-rose-500/15 text-rose-400 border-rose-500/30 text-[10px] font-mono font-medium", className)}>
           Critical
         </Badge>
       );
     case "HIGH":
       return (
-        <Badge variant="outline" className={cn("bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 text-xs font-semibold", className)}>
+        <Badge variant="outline" className={cn("rounded-full bg-amber-500/15 text-amber-400 border-amber-500/30 text-[10px] font-mono font-medium", className)}>
           High
         </Badge>
       );
     case "MEDIUM":
       return (
-        <Badge variant="outline" className={cn("bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20 text-xs", className)}>
+        <Badge variant="outline" className={cn("rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/25 text-[10px] font-mono font-medium", className)}>
           Medium
         </Badge>
       );
     case "LOW":
       return (
-        <Badge variant="outline" className={cn("bg-muted text-muted-foreground border-border text-xs", className)}>
+        <Badge variant="outline" className={cn("rounded-full bg-zinc-500/10 text-zinc-400 border-zinc-500/20 text-[10px] font-mono font-medium", className)}>
           Low
         </Badge>
       );
     default:
-      return null;
+      return (
+        <Badge variant="outline" className={cn("rounded-full text-[10px] font-mono", className)}>
+          {priority}
+        </Badge>
+      );
   }
 }
-

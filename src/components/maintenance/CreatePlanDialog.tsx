@@ -55,36 +55,36 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
-            <Plus className="h-4 w-4" />
+          <Button className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20">
+            <Plus className="h-3.5 w-3.5" />
             New Preventive Plan
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-[550px]">
+      <DialogContent className="sm:max-w-[550px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
         <DialogHeader>
-          <DialogTitle>Create Preventive Maintenance Plan</DialogTitle>
-          <DialogDescription>
+          <DialogTitle className="text-xl font-bold tracking-tight">Create Preventive Maintenance Plan</DialogTitle>
+          <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
             Schedule recurring routine inspections, servicing, or part replacements for an asset.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {error && (
-            <div className="p-3 text-sm rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+            <div className="p-3 text-xs sm:text-sm rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               {error}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="assetId">Target Equipment *</Label>
+            <Label htmlFor="assetId" className="text-xs font-medium text-foreground/90">Target Equipment *</Label>
             <Select name="assetId" defaultValue={defaultAssetId || ""}>
-              <SelectTrigger id="assetId" disabled={isSubmitting}>
+              <SelectTrigger id="assetId" disabled={isSubmitting} className="h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm focus:ring-emerald-500/40">
                 <SelectValue placeholder="Select asset" />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
                 {assets.map((asset) => (
-                  <SelectItem key={asset.id} value={asset.id}>
+                  <SelectItem key={asset.id} value={asset.id} className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">
                     {asset.name} ({asset.assetCode})
                   </SelectItem>
                 ))}
@@ -93,19 +93,20 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="title">Plan Title & Scope *</Label>
+            <Label htmlFor="title" className="text-xs font-medium text-foreground/90">Plan Title & Scope *</Label>
             <Input
               id="title"
               name="title"
               placeholder="e.g. Monthly Lubrication & Belt Tension Check"
               required
               disabled={isSubmitting}
+              className="h-9 text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="frequencyPreset">Recurring Interval</Label>
+              <Label htmlFor="frequencyPreset" className="text-xs font-medium text-foreground/90">Recurring Interval</Label>
               <Select
                 defaultValue="30"
                 onValueChange={(val) => {
@@ -114,22 +115,22 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
                   }
                 }}
               >
-                <SelectTrigger id="frequencyPreset" disabled={isSubmitting}>
+                <SelectTrigger id="frequencyPreset" disabled={isSubmitting} className="h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm focus:ring-emerald-500/40">
                   <SelectValue placeholder="Select interval" />
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
                   {PRESET_INTERVALS.map((item) => (
-                    <SelectItem key={item.days} value={item.days.toString()}>
+                    <SelectItem key={item.days} value={item.days.toString()} className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">
                       {item.label}
                     </SelectItem>
                   ))}
-                  <SelectItem value="custom">Custom Days</SelectItem>
+                  <SelectItem value="custom" className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">Custom Days</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="frequencyDays">Cycle Frequency (Days) *</Label>
+              <Label htmlFor="frequencyDays" className="text-xs font-medium text-foreground/90">Cycle Frequency (Days) *</Label>
               <Input
                 id="frequencyDays"
                 name="frequencyDays"
@@ -139,12 +140,13 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
                 onChange={(e) => setFrequencyDays(parseInt(e.target.value, 10) || 1)}
                 required
                 disabled={isSubmitting}
+                className="h-9 text-xs sm:text-sm font-mono bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
               />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="nextDueDate">Next Due Date *</Label>
+            <Label htmlFor="nextDueDate" className="text-xs font-medium text-foreground/90">Next Due Date *</Label>
             <Input
               id="nextDueDate"
               name="nextDueDate"
@@ -152,24 +154,26 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
               defaultValue={defaultNextDueDate}
               required
               disabled={isSubmitting}
+              className="h-9 text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
             />
           </div>
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="pt-3 border-t border-white/[0.06]">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
+              className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
               disabled={isSubmitting}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Save Maintenance Plan
             </Button>
           </DialogFooter>

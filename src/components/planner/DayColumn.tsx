@@ -36,21 +36,21 @@ export function DayColumn({ date, workOrders, onReschedule, currentUserId }: Day
   return (
     <div 
       className={cn(
-        "flex-1 flex flex-col border-r border-border transition-colors h-full",
-        today ? "bg-emerald-950/10" : ""
+        "flex-1 flex flex-col border-r border-white/[0.08] transition-colors h-full",
+        today ? "bg-emerald-500/[0.03]" : ""
       )}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
       <div className={cn(
-        "text-center py-3 border-b border-border",
-        today ? "border-emerald-900/50" : ""
+        "text-center py-3 border-b border-white/[0.08]",
+        today ? "border-emerald-500/30" : ""
       )}>
-        <div className="text-xs font-semibold text-muted-foreground mb-1">{format(date, "EEE").toUpperCase()}</div>
+        <div className="text-xs font-mono font-semibold text-muted-foreground mb-1 uppercase tracking-wider">{format(date, "EEE")}</div>
         <div className={cn(
-          "text-xl font-bold",
-          today ? "text-emerald-500" : "text-foreground/80"
+          "text-xl font-mono font-bold",
+          today ? "text-emerald-400" : "text-foreground/80"
         )}>
           {format(date, "d")}
         </div>

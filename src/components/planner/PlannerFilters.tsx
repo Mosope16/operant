@@ -44,14 +44,14 @@ export function PlannerFilters({ technicians, currentUserId }: PlannerFiltersPro
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input 
           placeholder="Search schedule..." 
-          className="pl-9 bg-muted border-border text-foreground"
+          className="pl-9 bg-background/50 border-white/[0.08] focus:border-emerald-500/50 text-xs text-foreground"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
       </div>
 
       <select 
-        className="h-10 rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+        className="h-10 rounded-lg border border-white/[0.08] bg-background/50 px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:border-emerald-500/50"
         value={searchParams.get("technicianId") || "all"}
         onChange={(e) => handleSelectFilter("technicianId", e.target.value)}
       >
@@ -66,7 +66,7 @@ export function PlannerFilters({ technicians, currentUserId }: PlannerFiltersPro
       </select>
 
       <select 
-        className="h-10 rounded-md border border-border bg-muted px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+        className="h-10 rounded-lg border border-white/[0.08] bg-background/50 px-3 py-2 text-xs font-mono text-foreground focus:outline-none focus:border-emerald-500/50"
         value={searchParams.get("priority") || "all"}
         onChange={(e) => handleSelectFilter("priority", e.target.value)}
       >

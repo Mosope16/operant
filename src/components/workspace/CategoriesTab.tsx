@@ -144,7 +144,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
     <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Asset Categories</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Asset Categories</h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Categorize equipment to streamline PM templates, inspections, and filtering.
           </p>
@@ -154,7 +154,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
             setCreateOpen(true);
             setModalError(null);
           }}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 self-start sm:self-auto"
+          className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 gap-2 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Add Category
@@ -163,15 +163,15 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-lg flex items-center justify-between gap-3 text-sm border animate-in fade-in duration-200 ${
+          className={`p-3.5 rounded-xl flex items-center justify-between gap-3 text-sm border backdrop-blur-md animate-in fade-in duration-200 ${
             feedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
               : "bg-destructive/10 border-destructive/20 text-destructive"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {feedback.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
             ) : (
               <AlertCircle className="w-4 h-4 shrink-0" />
             )}
@@ -190,34 +190,34 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Categories List */}
       {categories.length === 0 ? (
-        <div className="border border-dashed rounded-xl p-12 text-center bg-card">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <div className="border border-dashed border-white/[0.12] rounded-2xl p-12 text-center bg-card/30 backdrop-blur-md relative overflow-hidden">
+          <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
             <Tags className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold">No asset categories configured</h3>
+          <h3 className="text-base font-semibold text-foreground">No asset categories configured</h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1 mb-5">
             Add categories such as &ldquo;HVAC & Refrigeration&rdquo;, &ldquo;Pumps & Motors&rdquo;, or &ldquo;Forklifts & Fleet&rdquo;.
           </p>
           <Button
             onClick={() => setCreateOpen(true)}
             variant="outline"
-            className="border-emerald-600/30 text-emerald-600 hover:bg-emerald-500/10"
+            className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Add First Category
           </Button>
         </div>
       ) : (
-        <div className="border rounded-xl bg-card shadow-xs overflow-hidden">
-          <div className="divide-y">
+        <div className="border border-white/[0.08] rounded-xl bg-card/40 backdrop-blur-md shadow-xs overflow-hidden">
+          <div className="divide-y divide-white/[0.06]">
             {categories.map((cat) => (
               <div
                 key={cat.id}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-emerald-500/[0.03] transition-colors"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2.5">
-                    <span className="font-semibold text-base">{cat.name}</span>
+                    <span className="font-semibold text-base text-foreground">{cat.name}</span>
                   </div>
                   {cat.description ? (
                     <p className="text-sm text-muted-foreground line-clamp-2">{cat.description}</p>
@@ -226,8 +226,8 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                   )}
 
                   <div className="flex items-center gap-3 pt-2 text-xs text-muted-foreground">
-                    <span className="flex items-center gap-1.5 bg-muted/60 px-2 py-0.5 rounded-md">
-                      <HardDrive className="w-3 h-3 text-emerald-600" />
+                    <span className="flex items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md font-mono text-[11px]">
+                      <HardDrive className="w-3 h-3 text-emerald-400" />
                       {cat._count.assets} {cat._count.assets === 1 ? "asset" : "assets"} registered
                     </span>
                   </div>
@@ -238,7 +238,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() => openEdit(cat)}
-                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
                   >
                     <Pencil className="w-3.5 h-3.5 mr-1.5" />
                     Edit
@@ -264,10 +264,11 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleCreate}>
             <DialogHeader>
-              <DialogTitle>Add Asset Category</DialogTitle>
+              <DialogTitle className="text-foreground">Add Asset Category</DialogTitle>
             </DialogHeader>
 
             {modalError && (
@@ -279,7 +280,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="createCatName" className="text-sm font-medium">
+                <Label htmlFor="createCatName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Category Name *
                 </Label>
                 <Input
@@ -288,12 +289,13 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="createCatDesc" className="text-sm font-medium">
+                <Label htmlFor="createCatDesc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Description
                 </Label>
                 <Input
@@ -302,6 +304,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                   value={createDesc}
                   onChange={(e) => setCreateDesc(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                 />
               </div>
             </div>
@@ -318,7 +321,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
               <Button
                 type="submit"
                 disabled={isPending || !createName.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[100px]"
+                className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 min-w-[100px]"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
               </Button>
@@ -329,10 +332,11 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Edit Dialog */}
       <Dialog open={!!editCat} onOpenChange={(open) => !open && setEditCat(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleUpdate}>
             <DialogHeader>
-              <DialogTitle>Edit Asset Category</DialogTitle>
+              <DialogTitle className="text-foreground">Edit Asset Category</DialogTitle>
             </DialogHeader>
 
             {modalError && (
@@ -344,7 +348,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="editCatName" className="text-sm font-medium">
+                <Label htmlFor="editCatName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Category Name *
                 </Label>
                 <Input
@@ -352,12 +356,13 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   required
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="editCatDesc" className="text-sm font-medium">
+                <Label htmlFor="editCatDesc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Description
                 </Label>
                 <Input
@@ -365,6 +370,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                 />
               </div>
             </div>
@@ -381,7 +387,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
               <Button
                 type="submit"
                 disabled={isPending || !editName.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[100px]"
+                className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 min-w-[100px]"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
               </Button>
@@ -392,7 +398,8 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Delete Dialog */}
       <Dialog open={!!deleteCat} onOpenChange={(open) => !open && setDeleteCat(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-destructive/30 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-destructive/40 to-transparent pointer-events-none" />
           <DialogHeader>
             <DialogTitle className="text-destructive flex items-center gap-2">
               <Trash2 className="w-5 h-5" />

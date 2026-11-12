@@ -1,9 +1,8 @@
 ﻿import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { AssetStatusBadge } from "./AssetStatusBadge";
-import { Asset, Location, Department, AssetCategory, MaintenanceRecord, MaintenancePlan } from "@prisma/client";
 import { format } from "date-fns";
-import { Wrench, Calendar, Info, MapPin, Building, FileText, Download } from "lucide-react";
+import { Wrench, Info, MapPin, Building, Edit } from "lucide-react";
 import Link from "next/link";
 import { AssetWithRelations } from "./AssetsClient";
 import { AssetDocuments } from "./AssetDocuments";
@@ -23,56 +22,56 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:w-[480px] bg-background border-l border-border p-0 flex flex-col" side="right">
-        <div className="p-6 relative border-b border-border/50 shrink-0">
-          <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none"></div>
+      <SheetContent className="w-full sm:w-[480px] bg-popover/95 border-l border-emerald-500/20 backdrop-blur-xl p-0 flex flex-col shadow-2xl" side="right">
+        <div className="p-6 relative border-b border-white/[0.08] shrink-0">
+          <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none" />
           <SheetHeader>
-            <div className="flex justify-between items-start">
+            <div className="flex justify-between items-start gap-4">
               <div>
-                <SheetTitle className="text-2xl font-bold text-foreground tracking-tight">{asset.name}</SheetTitle>
-                <div className="text-muted-foreground font-mono text-sm mt-1">{asset.assetCode}</div>
+                <SheetTitle className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">{asset.name}</SheetTitle>
+                <div className="text-emerald-400 font-mono text-xs sm:text-sm mt-1">{asset.assetCode}</div>
               </div>
               <AssetStatusBadge status={asset.status} />
             </div>
           </SheetHeader>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6 space-y-8">
+        <div className="flex-1 overflow-y-auto p-6 space-y-6">
           
           {/* Information Section */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold text-muted-foreground tracking-wider uppercase flex items-center gap-2">
-              <Info className="w-4 h-4" /> Information
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-muted-foreground tracking-wider uppercase font-mono flex items-center gap-2">
+              <Info className="w-3.5 h-3.5 text-emerald-400" /> Equipment Details
             </h3>
             
-            <div className="bg-muted rounded-lg border border-border p-4 space-y-3">
+            <div className="rounded-xl border border-white/[0.08] bg-card/50 backdrop-blur-md p-4 space-y-3">
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Manufacturer</span>
-                <span className="text-sm text-foreground col-span-2 font-medium">{asset.manufacturer || '—'}</span>
+                <span className="text-xs text-muted-foreground">Manufacturer</span>
+                <span className="text-xs text-foreground col-span-2 font-medium">{asset.manufacturer || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Model</span>
-                <span className="text-sm text-foreground col-span-2 font-medium">{asset.model || '—'}</span>
+                <span className="text-xs text-muted-foreground">Model</span>
+                <span className="text-xs text-foreground col-span-2 font-medium">{asset.model || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Serial No.</span>
-                <span className="text-sm text-foreground col-span-2 font-medium font-mono">{asset.serialNumber || '—'}</span>
+                <span className="text-xs text-muted-foreground">Serial No.</span>
+                <span className="text-xs text-foreground col-span-2 font-medium font-mono">{asset.serialNumber || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Category</span>
-                <span className="text-sm text-foreground col-span-2 font-medium">{asset.category?.name || '—'}</span>
+                <span className="text-xs text-muted-foreground">Category</span>
+                <span className="text-xs text-foreground col-span-2 font-medium">{asset.category?.name || '—'}</span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Location</span>
-                <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">Location</span>
+                <span className="text-xs text-foreground col-span-2 font-medium flex items-center gap-1.5">
+                  <MapPin className="w-3.5 h-3.5 text-emerald-400" />
                   {asset.location?.name || '—'}
                 </span>
               </div>
               <div className="flex flex-col sm:grid sm:grid-cols-3 gap-1 sm:gap-0">
-                <span className="text-sm text-muted-foreground">Department</span>
-                <span className="text-sm text-foreground col-span-2 font-medium flex items-center gap-1.5">
-                  <Building className="w-3.5 h-3.5 text-muted-foreground" />
+                <span className="text-xs text-muted-foreground">Department</span>
+                <span className="text-xs text-foreground col-span-2 font-medium flex items-center gap-1.5">
+                  <Building className="w-3.5 h-3.5 text-emerald-400" />
                   {asset.department?.name || '—'}
                 </span>
               </div>
@@ -80,22 +79,22 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
           </div>
 
           {/* Maintenance Section */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold text-muted-foreground tracking-wider uppercase flex items-center gap-2">
-              <Wrench className="w-4 h-4" /> Maintenance
+          <div className="space-y-3">
+            <h3 className="text-xs font-semibold text-muted-foreground tracking-wider uppercase font-mono flex items-center gap-2">
+              <Wrench className="w-3.5 h-3.5 text-emerald-400" /> Maintenance Schedule
             </h3>
             
-            <div className="bg-muted rounded-lg border border-border p-4 space-y-3">
+            <div className="rounded-xl border border-white/[0.08] bg-card/50 backdrop-blur-md p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
-                  <span className="text-sm text-muted-foreground">Last Service</span>
-                  <span className="text-sm text-foreground font-medium mt-0.5">
+                  <span className="text-xs text-muted-foreground">Last Service</span>
+                  <span className="text-xs font-mono text-foreground font-medium mt-0.5">
                     {lastService ? format(new Date(lastService), 'MMM dd, yyyy') : '—'}
                   </span>
                 </div>
                 <div className="flex flex-col items-end">
-                  <span className="text-sm text-muted-foreground">Next Due</span>
-                  <span className={`text-sm font-medium mt-0.5 ${isOverdue ? 'text-rose-500' : 'text-foreground'}`}>
+                  <span className="text-xs text-muted-foreground">Next Due</span>
+                  <span className={`text-xs font-mono font-medium mt-0.5 ${isOverdue ? 'text-rose-400 font-semibold' : 'text-foreground'}`}>
                     {nextDue ? format(new Date(nextDue), 'MMM dd, yyyy') : '—'}
                   </span>
                 </div>
@@ -108,12 +107,14 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
 
         </div>
 
-        <div className="shrink-0 p-6 bg-background border-t border-border flex justify-end gap-3 z-10">
-          <Button variant="outline" className="border-border hover:bg-muted text-foreground/80">
+        <div className="shrink-0 p-5 bg-card/40 backdrop-blur-md border-t border-white/[0.08] flex justify-end gap-2.5 z-10">
+          <Button variant="outline" className="h-9 text-xs border-white/[0.08] bg-card/60 hover:bg-white/[0.08] text-foreground/80 backdrop-blur-sm">
+            <Edit className="mr-1.5 h-3.5 w-3.5" />
             Edit Asset
           </Button>
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-foreground p-0 h-10">
-            <Link href="/work-orders" onClick={() => onOpenChange(false)} className="flex h-full w-full items-center justify-center px-4 py-2">
+          <Button className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20 p-0">
+            <Link href="/work-orders" onClick={() => onOpenChange(false)} className="flex h-full w-full items-center justify-center px-4">
+              <Wrench className="mr-1.5 h-3.5 w-3.5" />
               Create Work Order
             </Link>
           </Button>

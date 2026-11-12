@@ -21,9 +21,12 @@ export function MaintenancePlanBadge({
     return (
       <Badge
         variant="outline"
-        className={cn("bg-muted text-muted-foreground border-border gap-1 text-xs font-medium", className)}
+        className={cn(
+          "rounded-full bg-zinc-500/10 text-zinc-400 border-zinc-500/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
+          className
+        )}
       >
-        <PauseCircle className="h-3 w-3" />
+        <PauseCircle className="h-3 w-3 shrink-0" />
         Paused
       </Badge>
     );
@@ -35,11 +38,11 @@ export function MaintenancePlanBadge({
       <Badge
         variant="outline"
         className={cn(
-          "bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20 gap-1 text-xs font-semibold",
+          "rounded-full bg-rose-500/10 text-rose-400 border-rose-500/25 shadow-rose-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
           className
         )}
       >
-        <AlertCircle className="h-3 w-3" />
+        <AlertCircle className="h-3 w-3 shrink-0" />
         {days === 0 ? "Due Today" : `${days}d Overdue`}
       </Badge>
     );
@@ -50,11 +53,11 @@ export function MaintenancePlanBadge({
       <Badge
         variant="outline"
         className={cn(
-          "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20 gap-1 text-xs font-semibold",
+          "rounded-full bg-amber-500/10 text-amber-400 border-amber-500/25 shadow-amber-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
           className
         )}
       >
-        <Clock className="h-3 w-3" />
+        <Clock className="h-3 w-3 shrink-0" />
         Due in {daysUntilDue}d
       </Badge>
     );
@@ -64,13 +67,12 @@ export function MaintenancePlanBadge({
     <Badge
       variant="outline"
       className={cn(
-        "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20 gap-1 text-xs font-medium",
+        "rounded-full bg-emerald-500/10 text-emerald-400 border-emerald-500/25 shadow-emerald-950/20 gap-1 text-[11px] font-mono font-medium backdrop-blur-sm",
         className
       )}
     >
-      <CheckCircle2 className="h-3 w-3" />
+      <CheckCircle2 className="h-3 w-3 shrink-0" />
       On Schedule ({daysUntilDue}d)
     </Badge>
   );
 }
-

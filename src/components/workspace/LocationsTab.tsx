@@ -172,7 +172,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
     <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Locations</h1>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground">Locations</h1>
           <p className="text-muted-foreground mt-1 text-sm">
             Track physical plants, buildings, warehouses, and equipment rooms.
           </p>
@@ -182,7 +182,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
             setCreateOpen(true);
             setModalError(null);
           }}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2 self-start sm:self-auto"
+          className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 gap-2 self-start sm:self-auto"
         >
           <Plus className="w-4 h-4" />
           Add Location
@@ -191,15 +191,15 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
       {feedback && (
         <div
-          className={`p-3.5 rounded-lg flex items-center justify-between gap-3 text-sm border animate-in fade-in duration-200 ${
+          className={`p-3.5 rounded-xl flex items-center justify-between gap-3 text-sm border backdrop-blur-md animate-in fade-in duration-200 ${
             feedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400"
+              ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400"
               : "bg-destructive/10 border-destructive/20 text-destructive"
           }`}
         >
           <div className="flex items-center gap-2.5">
             {feedback.type === "success" ? (
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
             ) : (
               <AlertCircle className="w-4 h-4 shrink-0" />
             )}
@@ -218,41 +218,41 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
       {/* Locations List */}
       {locations.length === 0 ? (
-        <div className="border border-dashed rounded-xl p-12 text-center bg-card">
-          <div className="w-12 h-12 rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center mx-auto mb-4">
+        <div className="border border-dashed border-white/[0.12] rounded-2xl p-12 text-center bg-card/30 backdrop-blur-md relative overflow-hidden">
+          <div className="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-4">
             <MapPin className="w-6 h-6" />
           </div>
-          <h3 className="text-base font-semibold">No locations configured</h3>
+          <h3 className="text-base font-semibold text-foreground">No locations configured</h3>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1 mb-5">
             Add sites like &ldquo;Main Plant - Building A&rdquo;, &ldquo;Boiler Room #2&rdquo;, or &ldquo;Warehouse North&rdquo;.
           </p>
           <Button
             onClick={() => setCreateOpen(true)}
             variant="outline"
-            className="border-emerald-600/30 text-emerald-600 hover:bg-emerald-500/10"
+            className="border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Add First Location
           </Button>
         </div>
       ) : (
-        <div className="border rounded-xl bg-card shadow-xs overflow-hidden">
-          <div className="divide-y">
+        <div className="border border-white/[0.08] rounded-xl bg-card/40 backdrop-blur-md shadow-xs overflow-hidden">
+          <div className="divide-y divide-white/[0.06]">
             {locations.map((loc) => (
               <div
                 key={loc.id}
-                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted/30 transition-colors"
+                className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-emerald-500/[0.03] transition-colors"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-semibold text-base">{loc.name}</span>
+                    <span className="font-semibold text-base text-foreground">{loc.name}</span>
                     {loc.building && (
-                      <span className="text-[11px] bg-muted font-medium px-2 py-0.5 rounded-md border text-muted-foreground">
+                      <span className="text-[11px] font-mono bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.08] text-muted-foreground">
                         Bldg: {loc.building}
                       </span>
                     )}
                     {loc.floor && (
-                      <span className="text-[11px] bg-muted font-medium px-2 py-0.5 rounded-md border text-muted-foreground">
+                      <span className="text-[11px] font-mono bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.08] text-muted-foreground">
                         Floor: {loc.floor}
                       </span>
                     )}
@@ -265,13 +265,13 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
                   <div className="flex flex-wrap items-center gap-3 pt-2 text-xs text-muted-foreground">
                     {loc.department && (
-                      <span className="flex items-center gap-1.5 bg-muted/60 px-2 py-0.5 rounded-md">
-                        <Building2 className="w-3 h-3 text-emerald-600" />
+                      <span className="flex items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md font-mono text-[11px]">
+                        <Building2 className="w-3 h-3 text-emerald-400" />
                         Dept: {loc.department.name}
                       </span>
                     )}
-                    <span className="flex items-center gap-1.5 bg-muted/60 px-2 py-0.5 rounded-md">
-                      <HardDrive className="w-3 h-3 text-emerald-600" />
+                    <span className="flex items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md font-mono text-[11px]">
+                      <HardDrive className="w-3 h-3 text-emerald-400" />
                       {loc._count.assets} {loc._count.assets === 1 ? "asset" : "assets"} stationed
                     </span>
                   </div>
@@ -282,7 +282,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                     variant="ghost"
                     size="sm"
                     onClick={() => openEdit(loc)}
-                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground"
+                    className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
                   >
                     <Pencil className="w-3.5 h-3.5 mr-1.5" />
                     Edit
@@ -308,10 +308,11 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleCreate}>
             <DialogHeader>
-              <DialogTitle>Add Location</DialogTitle>
+              <DialogTitle className="text-foreground">Add Location</DialogTitle>
             </DialogHeader>
 
             {modalError && (
@@ -323,7 +324,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="createLocName" className="text-sm font-medium">
+                <Label htmlFor="createLocName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Location Name *
                 </Label>
                 <Input
@@ -332,13 +333,14 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                   value={createName}
                   onChange={(e) => setCreateName(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label htmlFor="createLocBuilding" className="text-sm font-medium">
+                  <Label htmlFor="createLocBuilding" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Building
                   </Label>
                   <Input
@@ -347,10 +349,11 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                     value={createBuilding}
                     onChange={(e) => setCreateBuilding(e.target.value)}
                     disabled={isPending}
+                    className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="createLocFloor" className="text-sm font-medium">
+                  <Label htmlFor="createLocFloor" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Floor / Level
                   </Label>
                   <Input
@@ -359,18 +362,19 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                     value={createFloor}
                     onChange={(e) => setCreateFloor(e.target.value)}
                     disabled={isPending}
+                    className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   />
                 </div>
               </div>
 
               {departments.length > 0 && (
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Department (Optional)</Label>
+                  <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Department (Optional)</Label>
                   <Select value={createDeptId} onValueChange={(val) => setCreateDeptId(val || "none")}>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-full bg-background/50 border-white/[0.08]">
                       <SelectValue placeholder="Select department..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="glass-card-elevated border-white/[0.1]">
                       <SelectItem value="none">None / Unassigned</SelectItem>
                       {departments.map((dept) => (
                         <SelectItem key={dept.id} value={dept.id}>
@@ -383,7 +387,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="createLocDesc" className="text-sm font-medium">
+                <Label htmlFor="createLocDesc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Description / Notes
                 </Label>
                 <Input
@@ -392,6 +396,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                   value={createDesc}
                   onChange={(e) => setCreateDesc(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                 />
               </div>
             </div>
@@ -408,7 +413,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
               <Button
                 type="submit"
                 disabled={isPending || !createName.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[100px]"
+                className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 min-w-[100px]"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
               </Button>
@@ -419,10 +424,11 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
       {/* Edit Dialog */}
       <Dialog open={!!editLoc} onOpenChange={(open) => !open && setEditLoc(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleUpdate}>
             <DialogHeader>
-              <DialogTitle>Edit Location</DialogTitle>
+              <DialogTitle className="text-foreground">Edit Location</DialogTitle>
             </DialogHeader>
 
             {modalError && (
@@ -434,7 +440,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
             <div className="space-y-4 py-4">
               <div className="space-y-2">
-                <Label htmlFor="editLocName" className="text-sm font-medium">
+                <Label htmlFor="editLocName" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Location Name *
                 </Label>
                 <Input
@@ -442,13 +448,14 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   required
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
-                  <Label htmlFor="editLocBuilding" className="text-sm font-medium">
+                  <Label htmlFor="editLocBuilding" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Building
                   </Label>
                   <Input
@@ -456,10 +463,11 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                     value={editBuilding}
                     onChange={(e) => setEditBuilding(e.target.value)}
                     disabled={isPending}
+                    className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="editLocFloor" className="text-sm font-medium">
+                  <Label htmlFor="editLocFloor" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                     Floor / Level
                   </Label>
                   <Input
@@ -467,18 +475,19 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                     value={editFloor}
                     onChange={(e) => setEditFloor(e.target.value)}
                     disabled={isPending}
+                    className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                   />
                 </div>
               </div>
 
               {departments.length > 0 && (
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Department (Optional)</Label>
+                  <Label className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Department (Optional)</Label>
                   <Select value={editDeptId} onValueChange={(val) => setEditDeptId(val || "none")}>
-                    <SelectTrigger className="w-full">
+                    <SelectTrigger className="w-full bg-background/50 border-white/[0.08]">
                       <SelectValue placeholder="Select department..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="glass-card-elevated border-white/[0.1]">
                       <SelectItem value="none">None / Unassigned</SelectItem>
                       {departments.map((dept) => (
                         <SelectItem key={dept.id} value={dept.id}>
@@ -491,7 +500,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
               )}
 
               <div className="space-y-2">
-                <Label htmlFor="editLocDesc" className="text-sm font-medium">
+                <Label htmlFor="editLocDesc" className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                   Description / Notes
                 </Label>
                 <Input
@@ -499,6 +508,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
                   value={editDesc}
                   onChange={(e) => setEditDesc(e.target.value)}
                   disabled={isPending}
+                  className="bg-background/50 border-white/[0.08] focus:border-emerald-500/50"
                 />
               </div>
             </div>
@@ -515,7 +525,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
               <Button
                 type="submit"
                 disabled={isPending || !editName.trim()}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white min-w-[100px]"
+                className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm shadow-emerald-500/20 min-w-[100px]"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Changes"}
               </Button>
@@ -526,7 +536,8 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
 
       {/* Delete Dialog */}
       <Dialog open={!!deleteLoc} onOpenChange={(open) => !open && setDeleteLoc(null)}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="sm:max-w-md glass-card-elevated border-destructive/30 shadow-2xl relative overflow-hidden">
+          <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-destructive/40 to-transparent pointer-events-none" />
           <DialogHeader>
             <DialogTitle className="text-destructive flex items-center gap-2">
               <Trash2 className="w-5 h-5" />
@@ -546,7 +557,7 @@ export function LocationsTab({ locations, departments }: LocationsTabProps) {
               Are you sure you want to delete <strong className="text-foreground">&ldquo;{deleteLoc?.name}&rdquo;</strong>?
             </p>
             {(deleteLoc?._count.assets || 0) > 0 && (
-              <div className="p-3 bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 rounded-lg text-xs space-y-1">
+              <div className="p-3 bg-amber-500/10 border border-amber-500/20 text-amber-400 rounded-lg text-xs space-y-1">
                 <p className="font-semibold">Notice:</p>
                 <p>
                   This location currently has {deleteLoc?._count.assets} asset(s) stationed there.

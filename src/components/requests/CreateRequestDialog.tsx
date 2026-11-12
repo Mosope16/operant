@@ -45,49 +45,50 @@ export function CreateRequestDialog({ assets, defaultAssetId, trigger, isOpen, o
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         render={
-          <Button className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2">
-            <PlusCircle className="h-4 w-4" />
+          <Button className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20">
+            <PlusCircle className="h-3.5 w-3.5" />
             Report Issue
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-[550px]">
+      <DialogContent className="sm:max-w-[550px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
         <DialogHeader>
-          <DialogTitle>Submit Maintenance Request</DialogTitle>
-          <DialogDescription>
-            Report an equipment fault or maintenance need. Your request will be reviewed by the maintenance team.
+          <DialogTitle className="text-xl font-bold tracking-tight">Submit Maintenance Request</DialogTitle>
+          <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
+            Report an equipment fault or facility maintenance need for review by technicians.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           {error && (
-            <div className="p-3 text-sm rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+            <div className="p-3 text-xs sm:text-sm rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-400">
               {error}
             </div>
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="title">Issue Title *</Label>
+            <Label htmlFor="title" className="text-xs font-medium text-foreground/90">Issue Title *</Label>
             <Input
               id="title"
               name="title"
               placeholder="e.g. Conveyor belt motor overheating"
               required
               disabled={isSubmitting}
+              className="h-9 text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="assetId">Affected Equipment</Label>
+              <Label htmlFor="assetId" className="text-xs font-medium text-foreground/90">Affected Equipment</Label>
               <Select name="assetId" defaultValue={defaultAssetId || "none"}>
-                <SelectTrigger id="assetId" disabled={isSubmitting}>
+                <SelectTrigger id="assetId" disabled={isSubmitting} className="h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm focus:ring-emerald-500/40">
                   <SelectValue placeholder="Select asset (optional)" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">General / Unassigned Equipment</SelectItem>
+                <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+                  <SelectItem value="none" className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">General / Facility Equipment</SelectItem>
                   {assets.map((asset) => (
-                    <SelectItem key={asset.id} value={asset.id}>
+                    <SelectItem key={asset.id} value={asset.id} className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">
                       {asset.name} ({asset.assetCode})
                     </SelectItem>
                   ))}
@@ -96,33 +97,34 @@ export function CreateRequestDialog({ assets, defaultAssetId, trigger, isOpen, o
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="priority">Urgency Level</Label>
+              <Label htmlFor="priority" className="text-xs font-medium text-foreground/90">Urgency Level</Label>
               <Select name="priority" defaultValue="MEDIUM">
-                <SelectTrigger id="priority" disabled={isSubmitting}>
+                <SelectTrigger id="priority" disabled={isSubmitting} className="h-9 text-xs bg-card/40 border-white/[0.08] backdrop-blur-sm focus:ring-emerald-500/40">
                   <SelectValue placeholder="Select priority" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="LOW">Low (Routine)</SelectItem>
-                  <SelectItem value="MEDIUM">Medium (Standard)</SelectItem>
-                  <SelectItem value="HIGH">High (Impacts Work)</SelectItem>
-                  <SelectItem value="CRITICAL">Critical (Immediate Stop)</SelectItem>
+                <SelectContent className="bg-popover/95 border-emerald-500/20 backdrop-blur-xl shadow-2xl">
+                  <SelectItem value="LOW" className="text-xs focus:bg-emerald-500/10 focus:text-zinc-400">Low (Routine)</SelectItem>
+                  <SelectItem value="MEDIUM" className="text-xs focus:bg-emerald-500/10 focus:text-emerald-400">Medium (Standard)</SelectItem>
+                  <SelectItem value="HIGH" className="text-xs focus:bg-emerald-500/10 focus:text-amber-400">High (Impacts Work)</SelectItem>
+                  <SelectItem value="CRITICAL" className="text-xs focus:bg-emerald-500/10 focus:text-rose-400">Critical (Immediate Stop)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="location">Specific Location</Label>
+            <Label htmlFor="location" className="text-xs font-medium text-foreground/90">Specific Location</Label>
             <Input
               id="location"
               name="location"
               placeholder="e.g. Floor 2, Assembly Line B, Room 204"
               disabled={isSubmitting}
+              className="h-9 text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="problem">Problem Description *</Label>
+            <Label htmlFor="problem" className="text-xs font-medium text-foreground/90">Problem Description *</Label>
             <Textarea
               id="problem"
               name="problem"
@@ -130,35 +132,38 @@ export function CreateRequestDialog({ assets, defaultAssetId, trigger, isOpen, o
               rows={3}
               required
               disabled={isSubmitting}
+              className="text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50 resize-none"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="description">Additional Notes / Operational Context</Label>
+            <Label htmlFor="description" className="text-xs font-medium text-foreground/90">Additional Notes / Context</Label>
             <Textarea
               id="description"
               name="description"
               placeholder="Any other helpful context (e.g. when it started, steps already taken)..."
               rows={2}
               disabled={isSubmitting}
+              className="text-xs sm:text-sm bg-card/40 border-white/[0.08] backdrop-blur-sm focus-visible:ring-emerald-500/40 focus-visible:border-emerald-500/50 resize-none"
             />
           </div>
 
-          <DialogFooter className="pt-2">
+          <DialogFooter className="pt-3 border-t border-white/[0.06]">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
+              className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
               disabled={isSubmitting}
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Submit Request
             </Button>
           </DialogFooter>

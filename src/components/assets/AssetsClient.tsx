@@ -109,11 +109,11 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
           <h2 className="text-lg font-semibold text-foreground tracking-tight">Asset Register</h2>
           {selectedIds.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground mr-2">{selectedIds.length} selected</span>
-              <button className="text-sm bg-muted text-foreground/80 hover:bg-muted/80 hover:text-foreground px-3 py-1.5 rounded-md transition-colors border border-border">
+              <span className="text-xs font-mono text-muted-foreground mr-2">{selectedIds.length} selected</span>
+              <button className="text-xs bg-card/60 text-foreground/90 hover:bg-white/[0.08] px-2.5 py-1 rounded-lg border border-white/[0.08] backdrop-blur-sm transition-colors">
                 Bulk Edit
               </button>
-              <button className="text-sm bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 px-3 py-1.5 rounded-md transition-colors border border-rose-500/20">
+              <button className="text-xs bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 px-2.5 py-1 rounded-lg border border-rose-500/20 backdrop-blur-sm transition-colors">
                 Change Status
               </button>
             </div>
