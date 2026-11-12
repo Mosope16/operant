@@ -27,10 +27,25 @@ const globalForPrisma = globalThis as unknown as {
   pool: Pool | undefined;
 };
 
+/**
+ * Normalizes connection string SSL modes for node-postgres (pg / pg-connection-string).
+ * In pg v8, 'sslmode=require' is treated as an alias for 'verify-full' but emits a security
+ * warning ahead of pg v9 / pg-connection-string v3.
+ * Explicitly setting 'sslmode=verify-full' preserves existing verification guarantees and silences the warning.
+ */
+export function normalizeDatabaseUrlForPool(url: string): string {
+  if (!url) return url;
+  if (url.includes("sslmode=require") && !url.includes("uselibpqcompat")) {
+    return url.replace(/([?&])sslmode=require(&|$)/, "$1sslmode=verify-full$2");
+  }
+  return url;
+}
+
 const getPrisma = () => {
   if (globalForPrisma.prisma) return globalForPrisma.prisma;
 
-  const connectionString = getDatabaseConnectionString();
+  const rawConnectionString = getDatabaseConnectionString();
+  const connectionString = normalizeDatabaseUrlForPool(rawConnectionString);
 
   const maxPoolSize = process.env.DATABASE_MAX_POOL_SIZE
     ? parseInt(process.env.DATABASE_MAX_POOL_SIZE, 10)
