@@ -5,11 +5,15 @@ import { InventoryClient } from "@/components/inventory/InventoryClient";
 export default async function InventoryPage() {
   const user = await requireModuleAccess("inventory");
 
-  const [itemsData, stats, recentTransactions] = await Promise.all([
+  const [itemsData, recentTransactions] = await Promise.all([
     InventoryService.getInventoryItems(),
-    InventoryService.getInventoryStats(),
     InventoryService.getRecentTransactions(40),
   ]);
+
+  const stats =
+    itemsData.total <= itemsData.items.length
+      ? InventoryService.calculateStatsFromItems(itemsData.items)
+      : await InventoryService.getInventoryStats();
 
   const canManage = ["OWNER", "ADMIN", "MANAGER"].includes(user.role);
 

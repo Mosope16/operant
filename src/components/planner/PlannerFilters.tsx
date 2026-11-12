@@ -19,13 +19,20 @@ export function PlannerFilters({ technicians, currentUserId }: PlannerFiltersPro
   const debouncedSearch = useDebounce(searchTerm, 300);
 
   useEffect(() => {
+    const currentSearch = searchParams.get("search") || "";
+    if (debouncedSearch === currentSearch) return;
+
     const params = new URLSearchParams(searchParams.toString());
     if (debouncedSearch) {
       params.set("search", debouncedSearch);
     } else {
       params.delete("search");
     }
-    router.push(`/planner?${params.toString()}`);
+    const newQuery = params.toString();
+    const currentQuery = searchParams.toString();
+    if (newQuery !== currentQuery) {
+      router.push(`/planner${newQuery ? `?${newQuery}` : ""}`);
+    }
   }, [debouncedSearch, router, searchParams]);
 
   const handleSelectFilter = (key: string, value: string) => {

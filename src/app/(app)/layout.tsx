@@ -8,8 +8,21 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { SignOutButton } from "@/components/auth/SignOutButton";
 import { WorkspaceSwitcher } from "@/components/workspace/WorkspaceSwitcher";
 import { prisma } from "@/lib/db";
+import { cache } from "react";
 
 export const dynamic = "force-dynamic";
+
+const getCachedUserMemberships = cache(async (email: string) => {
+  return prisma.user.findMany({
+    where: { email, status: "ACTIVE" },
+    include: {
+      tenant: {
+        select: { id: true, name: true, slug: true },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+});
 
 export default async function OrgLayout({
   children,
@@ -22,15 +35,7 @@ export default async function OrgLayout({
     redirect("/signin");
   }
 
-  const userMemberships = await prisma.user.findMany({
-    where: { email: user.email, status: "ACTIVE" },
-    include: {
-      tenant: {
-        select: { id: true, name: true, slug: true },
-      },
-    },
-    orderBy: { createdAt: "asc" },
-  });
+  const userMemberships = await getCachedUserMemberships(user.email);
 
   const workspaces = userMemberships.map((m) => ({
     tenantId: m.tenantId,

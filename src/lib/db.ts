@@ -91,9 +91,11 @@ const getPrisma = () => {
 };
 
 let customPrismaClient: any = undefined;
+const tenantClientCache = new Map<string, PrismaClient>();
 
 export function __setTestPrismaClient(mock: any) {
   customPrismaClient = mock;
+  tenantClientCache.clear();
 }
 
 export function __getGlobalPool(): Pool | undefined {
@@ -171,6 +173,42 @@ export const TENANT_OWNED_MODELS = [
 ] as const;
 
 /**
+ * Detects whether a query's WHERE clause contains an impossible `IN` condition,
+ * such as `id IN (NULL)` or `id IN ([])` or `assetId IN ([null])`.
+ * In standard SQL and PostgreSQL, `x IN (NULL)` is always UNKNOWN/false.
+ * Short-circuiting these queries prevents unnecessary round trips to the database.
+ */
+export function hasImpossibleInClause(where: any): boolean {
+  if (!where || typeof where !== "object") return false;
+
+  for (const key of Object.keys(where)) {
+    const val = where[key];
+    if (!val || typeof val !== "object") continue;
+
+    // Check for { in: [...] }
+    if ("in" in val) {
+      if (Array.isArray(val.in)) {
+        if (
+          val.in.length === 0 ||
+          val.in.every((item: any) => item === null || item === undefined)
+        ) {
+          return true;
+        }
+      }
+    }
+
+    // Check for AND array conditions
+    if (key === "AND" && Array.isArray(val)) {
+      if (val.some(hasImpossibleInClause)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+/**
  * Wraps Prisma operations to automatically inject the tenant scope.
  * 
  * Example usage:
@@ -189,11 +227,16 @@ export function getTenantDb(tenantId: string): PrismaClient {
     return customPrismaClient;
   }
 
+  const cached = tenantClientCache.get(tenantId);
+  if (cached) {
+    return cached;
+  }
+
   const baseClient = getPrisma();
 
   // We return a Prisma extension that automatically adds `{ tenantId }`
   // to the `where` clause of all model operations for models that support it.
-  return (baseClient.$extends({
+  const extendedClient = (baseClient.$extends({
     query: {
       $allModels: {
         async $allOperations({ model, operation, args, query }: { model?: string; operation: string; args: any; query: (args: any) => Promise<any> }) {
@@ -237,10 +280,21 @@ export function getTenantDb(tenantId: string): PrismaClient {
               args.where = { ...(args.where || {}), tenantId };
             }
           }
+
+          // Short-circuit impossible relation lookups (e.g. WHERE id IN (NULL))
+          if (args?.where && hasImpossibleInClause(args.where)) {
+            if (operation === "findMany") return [];
+            if (operation === "findFirst" || operation === "findUnique") return null;
+            if (operation === "count") return 0;
+            if (operation === "updateMany" || operation === "deleteMany") return { count: 0 };
+          }
           
           return query(args);
         },
       },
     },
   }) as unknown) as PrismaClient;
+
+  tenantClientCache.set(tenantId, extendedClient);
+  return extendedClient;
 }

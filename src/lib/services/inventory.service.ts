@@ -77,21 +77,11 @@ export class InventoryService {
   }
 
   /**
-   * Inventory summary stats: Total parts, Low stock alerts, Out of stock count, Total inventory value
+   * Calculates inventory statistics in-memory from a list of items.
    */
-  static async getInventoryStats() {
-    const { db, tenantId } = await getTenantContext();
-
-    const items = await db.inventoryItem.findMany({
-      where: { tenantId },
-      select: {
-        id: true,
-        quantity: true,
-        minimumQuantity: true,
-        unitCost: true,
-      },
-    });
-
+  static calculateStatsFromItems(
+    items: Array<{ quantity: number; minimumQuantity: number; unitCost?: any }>
+  ) {
     let totalQuantity = 0;
     let totalValuation = 0;
     let lowStockCount = 0;
@@ -117,6 +107,32 @@ export class InventoryService {
       outOfStockCount,
       healthyCount: items.length - (lowStockCount + outOfStockCount),
     };
+  }
+
+  /**
+   * Inventory summary stats: Total parts, Low stock alerts, Out of stock count, Total inventory value.
+   * If `prefetchedItems` is provided, computes stats in-memory without a redundant database query.
+   */
+  static async getInventoryStats(
+    prefetchedItems?: Array<{ quantity: number; minimumQuantity: number; unitCost?: any }>
+  ) {
+    if (prefetchedItems && Array.isArray(prefetchedItems)) {
+      return this.calculateStatsFromItems(prefetchedItems);
+    }
+
+    const { db, tenantId } = await getTenantContext();
+
+    const items = await db.inventoryItem.findMany({
+      where: { tenantId },
+      select: {
+        id: true,
+        quantity: true,
+        minimumQuantity: true,
+        unitCost: true,
+      },
+    });
+
+    return this.calculateStatsFromItems(items);
   }
 
   /**

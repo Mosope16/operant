@@ -97,6 +97,7 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
               <Link
                 key={item.name}
                 href={item.href}
+                prefetch={false}
                 onClick={onNavigate}
                 className={cn(
                   "relative flex items-center gap-3 rounded-lg px-3 h-9 text-xs font-medium transition-all duration-150 border",
