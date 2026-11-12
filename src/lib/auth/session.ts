@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth } from "@/lib/auth/server";
 import { prisma } from "@/lib/db";
 import { User } from "@prisma/client";
@@ -31,7 +32,7 @@ export function __setTestActiveTenantId(tenantId: string | null | undefined) {
   testActiveTenantId = tenantId;
 }
 
-export async function getAuthSession(): Promise<{ data: { user?: { email: string; name?: string } } | null }> {
+export const getAuthSession = cache(async (): Promise<{ data: { user?: { email: string; name?: string } } | null }> => {
   if (testAuthSession !== undefined) {
     return { data: testAuthSession };
   }
@@ -41,9 +42,9 @@ export async function getAuthSession(): Promise<{ data: { user?: { email: string
   } catch {
     return { data: null };
   }
-}
+});
 
-export async function getSessionUser(): Promise<User | null> {
+export const getSessionUser = cache(async (): Promise<User | null> => {
   if (testSessionUser !== undefined) {
     return testSessionUser;
   }
@@ -202,7 +203,7 @@ export async function getSessionUser(): Promise<User | null> {
     console.error("[Auth] Error resolving session user:", error);
     return null;
   }
-}
+});
 
 /**
  * @deprecated Neon Auth handles session creation internally.

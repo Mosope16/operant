@@ -55,66 +55,66 @@
   --card-foreground: oklch(0.13 0.02 247);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.13 0.02 247);
-  --primary: oklch(0.16 0.02 247);
+  --primary: oklch(0.55 0.16 164);
   --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.94 0.006 247);
-  --secondary-foreground: oklch(0.16 0.02 247);
-  --muted: oklch(0.94 0.006 247);
-  --muted-foreground: oklch(0.48 0.018 247);
-  --accent: oklch(0.94 0.006 247);
-  --accent-foreground: oklch(0.16 0.02 247);
+  --secondary: oklch(0.95 0.006 164);
+  --secondary-foreground: oklch(0.16 0.02 164);
+  --muted: oklch(0.95 0.006 164);
+  --muted-foreground: oklch(0.48 0.018 164);
+  --accent: oklch(0.94 0.012 164);
+  --accent-foreground: oklch(0.16 0.02 164);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.88 0.01 247);
-  --input: oklch(0.88 0.01 247);
-  --ring: oklch(0.55 0.018 247);
+  --border: oklch(0.88 0.01 164);
+  --input: oklch(0.88 0.01 164);
+  --ring: oklch(0.55 0.16 164);
   --chart-1: oklch(0.55 0.16 164);
-  --chart-2: oklch(0.48 0.018 247);
-  --chart-3: oklch(0.39 0.018 247);
-  --chart-4: oklch(0.32 0.018 247);
-  --chart-5: oklch(0.22 0.015 247);
+  --chart-2: oklch(0.68 0.14 162);
+  --chart-3: oklch(0.42 0.12 165);
+  --chart-4: oklch(0.75 0.15 75);
+  --chart-5: oklch(0.577 0.245 27.325);
   --radius: 0.625rem;
-  --sidebar: oklch(0.975 0.005 247);
-  --sidebar-foreground: oklch(0.13 0.02 247);
-  --sidebar-primary: oklch(0.16 0.02 247);
+  --sidebar: oklch(0.975 0.005 164);
+  --sidebar-foreground: oklch(0.13 0.02 164);
+  --sidebar-primary: oklch(0.55 0.16 164);
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.006 247);
-  --sidebar-accent-foreground: oklch(0.16 0.02 247);
-  --sidebar-border: oklch(0.88 0.01 247);
-  --sidebar-ring: oklch(0.55 0.018 247);
+  --sidebar-accent: oklch(0.94 0.008 164);
+  --sidebar-accent-foreground: oklch(0.16 0.02 164);
+  --sidebar-border: oklch(0.88 0.01 164);
+  --sidebar-ring: oklch(0.55 0.16 164);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: oklch(0.125 0.015 165);
+  --foreground: oklch(0.985 0.005 165);
+  --card: oklch(0.16 0.016 165);
+  --card-foreground: oklch(0.985 0.005 165);
+  --popover: oklch(0.145 0.018 165);
+  --popover-foreground: oklch(0.985 0.005 165);
+  --primary: oklch(0.696 0.17 162.4);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.20 0.02 165);
+  --secondary-foreground: oklch(0.95 0.01 165);
+  --muted: oklch(0.185 0.016 165);
+  --muted-foreground: oklch(0.68 0.02 165);
+  --accent: oklch(0.22 0.028 162.4);
+  --accent-foreground: oklch(0.985 0.01 165);
+  --destructive: oklch(0.65 0.22 25);
+  --border: oklch(0.98 0.015 165 / 10%);
+  --input: oklch(0.98 0.015 165 / 12%);
+  --ring: oklch(0.696 0.17 162.4);
+  --chart-1: oklch(0.696 0.17 162.4);
+  --chart-2: oklch(0.79 0.15 160);
+  --chart-3: oklch(0.505 0.125 163.8);
+  --chart-4: oklch(0.78 0.15 75);
+  --chart-5: oklch(0.65 0.22 25);
+  --sidebar: oklch(0.115 0.014 165);
+  --sidebar-foreground: oklch(0.95 0.01 165);
+  --sidebar-primary: oklch(0.696 0.17 162.4);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.175 0.022 165);
+  --sidebar-accent-foreground: oklch(0.985 0.01 165);
+  --sidebar-border: oklch(0.98 0.015 165 / 8%);
+  --sidebar-ring: oklch(0.696 0.17 162.4);
 }
 
 @layer base {
@@ -148,11 +148,11 @@
   }
 
   .dark ::-webkit-scrollbar-thumb {
-    background: #334155;
+    background: #192721;
   }
 
   .dark ::-webkit-scrollbar-thumb:hover {
-    background: #475569;
+    background: #253b32;
   }
 
   /* Firefox scrollbar matching light and dark themes */
@@ -162,7 +162,7 @@
   }
 
   .dark * {
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: #192721 transparent;
   }
 
   /* Utility to completely hide scrollbar while preserving full scrolling functionality */
@@ -176,4 +176,36 @@
     -ms-overflow-style: none !important; /* IE and Edge */
     scrollbar-width: none !important; /* Firefox */
   }
+}
+
+@utility glass-panel {
+  background-color: color-mix(in oklch, var(--background) 75%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid oklch(0.696 0.17 162.4 / 12%);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.45), 0 0 0 1px oklch(0.696 0.17 162.4 / 4%);
+}
+
+@utility glass-card {
+  background-color: color-mix(in oklch, var(--card) 85%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid oklch(0.696 0.17 162.4 / 10%);
+  box-shadow: 0 2px 14px -1px rgba(0, 0, 0, 0.35);
+}
+
+@utility glass-card-hover {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  &:hover {
+    border-color: oklch(0.696 0.17 162.4 / 25%);
+    box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5), 0 0 16px -2px oklch(0.696 0.17 162.4 / 12%);
+  }
+}
+
+@utility emerald-glow-subtle {
+  box-shadow: 0 0 16px -2px oklch(0.696 0.17 162.4 / 18%);
+}
+
+@utility emerald-border-subtle {
+  border-color: oklch(0.696 0.17 162.4 / 14%);
 }

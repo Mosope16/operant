@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { User } from "@prisma/client";
 import { getSessionUser } from "../auth/session";
 import { redirect } from "next/navigation";
@@ -5,8 +6,9 @@ import { redirect } from "next/navigation";
 /**
  * Resolves the current session to a local Operant User record.
  * Redirects to /signin if no active session or account is inactive.
+ * Wrapped in React cache to deduplicate across OrgLayout and page components.
  */
-export async function getAuthenticatedUser(): Promise<User> {
+export const getAuthenticatedUser = cache(async (): Promise<User> => {
   const user = await getSessionUser();
   
   if (!user) {
@@ -18,4 +20,4 @@ export async function getAuthenticatedUser(): Promise<User> {
   }
 
   return user;
-}
+});

@@ -77,18 +77,18 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
 
   const filteredNavigation = useMemo(() => {
     return navigation
-      .map(group => ({
+      .map((group) => ({
         ...group,
-        items: group.items.filter(item => hasModuleAccess(user, item.moduleKey))
+        items: group.items.filter((item) => hasModuleAccess(user, item.moduleKey)),
       }))
-      .filter(group => group.items.length > 0);
+      .filter((group) => group.items.length > 0);
   }, [user]);
 
   return (
-    <div className="flex flex-col gap-5 w-full">
+    <div className="flex flex-col gap-6 w-full">
       {filteredNavigation.map((group) => (
-        <div key={group.label} className="flex flex-col gap-1.5">
-          <h4 className="px-3 text-xs font-semibold text-muted-foreground tracking-wider mb-1">
+        <div key={group.label} className="flex flex-col gap-1">
+          <h4 className="px-3 text-[10px] font-semibold text-emerald-600/70 dark:text-emerald-400/60 uppercase tracking-widest mb-1.5 select-none">
             {group.label}
           </h4>
           {group.items.map((item) => {
@@ -99,19 +99,27 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
                 href={item.href}
                 onClick={onNavigate}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 h-9 text-sm font-medium transition-all border",
+                  "relative flex items-center gap-3 rounded-lg px-3 h-9 text-xs sm:text-sm font-medium transition-all duration-150 border group",
                   isActive
-                    ? "bg-emerald-500/10 border-emerald-500/10 text-emerald-600 dark:text-emerald-500"
-                    : "border-transparent text-muted-foreground text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+                    ? "bg-emerald-500/10 border-emerald-500/25 text-emerald-700 dark:text-emerald-400 font-semibold shadow-[0_0_12px_rgba(16,185,129,0.12)]"
+                    : "border-transparent text-muted-foreground hover:bg-emerald-500/5 hover:border-emerald-500/15 hover:text-foreground"
                 )}
               >
+                {isActive && (
+                  <span
+                    className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-emerald-500 shadow-[0_0_8px_rgba(52,211,153,0.7)]"
+                    aria-hidden="true"
+                  />
+                )}
                 <item.icon
                   className={cn(
-                    "w-[18px] h-[18px] shrink-0",
-                    isActive ? "text-emerald-600 dark:text-emerald-500" : "text-muted-foreground text-muted-foreground"
+                    "w-[17px] h-[17px] shrink-0 transition-colors duration-150",
+                    isActive
+                      ? "text-emerald-600 dark:text-emerald-400 drop-shadow-[0_0_6px_rgba(16,185,129,0.4)]"
+                      : "text-muted-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400"
                   )}
                 />
-                {item.name}
+                <span className="truncate">{item.name}</span>
               </Link>
             );
           })}
