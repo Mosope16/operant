@@ -264,7 +264,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+        <DialogContent className="sm:max-w-md bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleCreate}>
             <DialogHeader>
@@ -332,7 +332,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Edit Dialog */}
       <Dialog open={!!editCat} onOpenChange={(open) => !open && setEditCat(null)}>
-        <DialogContent className="sm:max-w-md glass-card-elevated border-emerald-500/20 shadow-2xl relative overflow-hidden">
+        <DialogContent className="sm:max-w-md bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleUpdate}>
             <DialogHeader>
@@ -398,7 +398,7 @@ export function CategoriesTab({ categories }: CategoriesTabProps) {
 
       {/* Delete Dialog */}
       <Dialog open={!!deleteCat} onOpenChange={(open) => !open && setDeleteCat(null)}>
-        <DialogContent className="sm:max-w-md glass-card-elevated border-destructive/30 shadow-2xl relative overflow-hidden">
+        <DialogContent className="sm:max-w-md bg-popover/95 border-destructive/30 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-destructive/40 to-transparent pointer-events-none" />
           <DialogHeader>
             <DialogTitle className="text-destructive flex items-center gap-2">
