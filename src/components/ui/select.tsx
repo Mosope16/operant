@@ -6,7 +6,94 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+function extractLabel(node: React.ReactNode): string {
+  if (node == null || typeof node === "boolean") return ""
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(extractLabel).join("")
+  if (React.isValidElement<{ children?: React.ReactNode }>(node)) {
+    return extractLabel(node.props.children)
+  }
+  return ""
+}
+
+function extractItemsFromChildren(
+  children: React.ReactNode,
+  map: Record<string, React.ReactNode> = {}
+): Record<string, React.ReactNode> {
+  React.Children.forEach(children, (child) => {
+    if (!child) return
+    if (React.isValidElement(child)) {
+      const props = child.props as Record<string, any> | undefined
+      if (props) {
+        if ("value" in props && props.value !== undefined) {
+          const val = props.value
+          const label =
+            props.label ??
+            props.textValue ??
+            extractLabel(props.children)
+          if (label) {
+            map[String(val)] = label
+          }
+        }
+        if (props.children) {
+          extractItemsFromChildren(props.children, map)
+        }
+      }
+    }
+  })
+  return map
+}
+
+function Select<Value = any, Multiple extends boolean | undefined = false>({
+  children,
+  items: itemsProp,
+  itemToStringLabel: customItemToStringLabel,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const extractedItems = React.useMemo(() => {
+    const map: Record<string, React.ReactNode> = {}
+    extractItemsFromChildren(children, map)
+    return map
+  }, [children])
+
+  const mergedItems = React.useMemo<Record<string, React.ReactNode>>(() => {
+    if (itemsProp && typeof itemsProp === "object" && !Array.isArray(itemsProp)) {
+      return { ...extractedItems, ...(itemsProp as Record<string, React.ReactNode>) }
+    }
+    return extractedItems
+  }, [extractedItems, itemsProp])
+
+  const defaultItemToStringLabel = React.useCallback(
+    (val: any) => {
+      if (customItemToStringLabel) {
+        return customItemToStringLabel(val)
+      }
+      if (mergedItems && mergedItems[val] != null) {
+        return typeof mergedItems[val] === "string"
+          ? (mergedItems[val] as string)
+          : String(mergedItems[val])
+      }
+      if (val == null || val === "" || (typeof val === "string" && (UUID_REGEX.test(val) || val.length >= 20))) {
+        return ""
+      }
+      return String(val)
+    },
+    [customItemToStringLabel, mergedItems]
+  )
+
+  return (
+    <SelectPrimitive.Root
+      data-slot="select"
+      items={mergedItems}
+      itemToStringLabel={defaultItemToStringLabel}
+      {...props}
+    >
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
@@ -114,7 +201,11 @@ function SelectItem({
   children,
   ...props
 }: SelectPrimitive.Item.Props & { label?: string; textValue?: string }) {
-  const derivedLabel = props.label ?? props.textValue ?? (typeof children === "string" ? children : undefined);
+  const derivedLabel =
+    props.label ??
+    props.textValue ??
+    (typeof children === "string" ? children : extractLabel(children))
+
   return (
     <SelectPrimitive.Item
       data-slot="select-item"

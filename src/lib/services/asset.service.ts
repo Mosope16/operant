@@ -117,7 +117,8 @@ export class AssetService {
   /**
    * Create a new asset
    */
-  static async createAsset(tenantId: string, data: Omit<Prisma.AssetCreateInput, 'tenant' | 'category' | 'department' | 'location'> & {
+  static async createAsset(tenantId: string, data: Omit<Prisma.AssetCreateInput, 'tenant' | 'category' | 'department' | 'location' | 'assetCode'> & {
+    assetCode?: string;
     categoryId: string;
     departmentId?: string;
     locationId?: string;
@@ -166,10 +167,10 @@ export class AssetService {
       data: {
         ...rest,
         assetCode,
-        tenant: { connect: { id: tenantId } },
-        category: { connect: { id: categoryId } },
-        ...(departmentId ? { department: { connect: { id: departmentId } } } : {}),
-        ...(locationId ? { location: { connect: { id: locationId } } } : {}),
+        tenantId,
+        categoryId,
+        departmentId: departmentId || null,
+        locationId: locationId || null,
       }
     });
   }

@@ -245,8 +245,24 @@ export function getTenantDb(tenantId: string): PrismaClient {
             if (operation === "create" || operation === "createMany") {
               const sanitizeItem = (item: any) => {
                 if (!item || typeof item !== "object") return item;
-                const { tenant, ...rest } = item;
-                return { ...rest, tenantId };
+                // If item uses relation connects (Checked input), keep tenant as a relation connect
+                const hasRelationField = Object.keys(item).some((key) => {
+                  if (key === "tenant") return false;
+                  const val = item[key];
+                  return (
+                    val &&
+                    typeof val === "object" &&
+                    ("connect" in val || "create" in val || "connectOrCreate" in val)
+                  );
+                });
+
+                if (hasRelationField || (item.tenant && typeof item.tenant === "object" && "connect" in item.tenant)) {
+                  const { tenantId: _, ...rest } = item;
+                  return { ...rest, tenant: { connect: { id: tenantId } } };
+                } else {
+                  const { tenant: _, ...rest } = item;
+                  return { ...rest, tenantId };
+                }
               };
               args.data = Array.isArray(args.data)
                 ? args.data.map(sanitizeItem)
@@ -254,11 +270,26 @@ export function getTenantDb(tenantId: string): PrismaClient {
             } else if (operation === "upsert") {
               args.where = { ...(args.where || {}), tenantId };
               if (args.create) {
-                const { tenant, ...rest } = args.create;
-                args.create = { ...rest, tenantId };
+                const item = args.create;
+                const hasRelationField = Object.keys(item).some((key) => {
+                  if (key === "tenant") return false;
+                  const val = item[key];
+                  return (
+                    val &&
+                    typeof val === "object" &&
+                    ("connect" in val || "create" in val || "connectOrCreate" in val)
+                  );
+                });
+                if (hasRelationField || (item.tenant && typeof item.tenant === "object" && "connect" in item.tenant)) {
+                  const { tenantId: _, ...rest } = item;
+                  args.create = { ...rest, tenant: { connect: { id: tenantId } } };
+                } else {
+                  const { tenant: _, ...rest } = item;
+                  args.create = { ...rest, tenantId };
+                }
               }
               if (args.update) {
-                const { tenant, ...rest } = args.update;
+                const { tenant, tenantId: _, ...rest } = args.update;
                 args.update = { ...rest };
               }
             } else if (
