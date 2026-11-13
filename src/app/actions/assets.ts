@@ -7,7 +7,7 @@ import { AssetStatus, Prisma } from "@prisma/client";
 import { StorageService } from "@/lib/services/storage.service";
 import { getTenantDb } from "@/lib/db";
 import { hasPermission } from "@/lib/auth/permissions";
-import { createAssetSchema } from "@/lib/validation/schemas";
+import { createAssetSchema, updateAssetSchema } from "@/lib/validation/schemas";
 import { validateFileMagicBytes } from "@/lib/validation/files";
 import { assertRateLimit } from "@/lib/rate-limit";
 
@@ -83,6 +83,86 @@ export async function createAsset(formData: FormData) {
   } catch (error: any) {
     console.error("Failed to create asset:", error);
     throw new Error(error.message || "Failed to create asset");
+  }
+}
+
+export async function updateAsset(
+  assetIdOrFormData: string | FormData,
+  maybeFormData?: FormData
+) {
+  try {
+    const user = await getAuthenticatedUser();
+    if (!hasPermission(user, "assets.manage")) {
+      throw new Error("Forbidden: You do not have permission to update assets.");
+    }
+    await assertRateLimit(`asset-update:${user.tenantId}:${user.id}`, 30, 60);
+
+    let rawAssetId: string | null = null;
+    let formData: FormData | null = null;
+
+    if (typeof assetIdOrFormData === "string") {
+      rawAssetId = assetIdOrFormData;
+      formData = maybeFormData || null;
+    } else {
+      formData = assetIdOrFormData;
+      rawAssetId = (formData.get("assetId") as string) || null;
+    }
+
+    if (!formData) {
+      throw new Error("Form data is required to update an asset.");
+    }
+    if (!rawAssetId) {
+      throw new Error("Asset ID is required.");
+    }
+
+    const validated = updateAssetSchema.parse({
+      assetId: rawAssetId,
+      name: formData.get("name"),
+      assetCode: formData.get("assetCode"),
+      categoryId: formData.get("categoryId"),
+      status: formData.get("status") || "OPERATIONAL",
+      departmentId: formData.get("departmentId"),
+      locationId: formData.get("locationId"),
+      manufacturer: formData.get("manufacturer") || null,
+      model: formData.get("model") || null,
+      serialNumber: formData.get("serialNumber") || null,
+      condition: formData.get("condition") || null,
+      purchaseCost: formData.get("purchaseCost") || null,
+      purchaseDate: formData.get("purchaseDate") || null,
+      warrantyExpiry: formData.get("warrantyExpiry") || null,
+      installationDate: formData.get("installationDate") || null,
+      description: formData.get("description") || null,
+    });
+
+    const asset = await AssetService.updateAsset(
+      user.tenantId,
+      validated.assetId,
+      {
+        name: validated.name,
+        assetCode: validated.assetCode,
+        categoryId: validated.categoryId,
+        status: validated.status as AssetStatus,
+        departmentId: validated.departmentId,
+        locationId: validated.locationId,
+        manufacturer: validated.manufacturer,
+        model: validated.model,
+        serialNumber: validated.serialNumber,
+        condition: validated.condition,
+        purchaseCost: validated.purchaseCost !== null && validated.purchaseCost !== undefined ? new Prisma.Decimal(validated.purchaseCost) : null,
+        purchaseDate: validated.purchaseDate || null,
+        warrantyExpiry: validated.warrantyExpiry || null,
+        installationDate: validated.installationDate || null,
+        description: validated.description,
+      },
+      user.id
+    );
+
+    safeRevalidatePath("/assets");
+    safeRevalidatePath("/dashboard");
+    return { success: true, asset };
+  } catch (error: any) {
+    console.error("Failed to update asset:", error);
+    throw new Error(error.message || "Failed to update asset");
   }
 }
 

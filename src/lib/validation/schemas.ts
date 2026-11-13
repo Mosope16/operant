@@ -22,6 +22,43 @@ export const createAssetSchema = z.object({
   notes: z.string().trim().optional().nullable(),
 });
 
+export const updateAssetSchema = z.object({
+  assetId: z.string().trim().min(1, "Asset ID is required"),
+  name: z.string().trim().min(1, "Asset name is required"),
+  assetCode: z.string().trim().min(1, "Asset code is required"),
+  categoryId: z.string().trim().min(1, "Category is required"),
+  locationId: z.preprocess(
+    (val) => (val === "" || val === "unassigned" || val === undefined ? null : val),
+    z.string().trim().nullable().optional()
+  ),
+  departmentId: z.preprocess(
+    (val) => (val === "" || val === "unassigned" || val === undefined ? null : val),
+    z.string().trim().nullable().optional()
+  ),
+  status: z.enum(["OPERATIONAL", "UNDER_MAINTENANCE", "FAULTY", "CRITICAL", "RETIRED", "ARCHIVED"]).default("OPERATIONAL"),
+  condition: z.string().trim().optional().nullable(),
+  manufacturer: z.string().trim().optional().nullable(),
+  model: z.string().trim().optional().nullable(),
+  serialNumber: z.string().trim().optional().nullable(),
+  purchaseCost: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.number().min(0, "Purchase cost cannot be negative").optional().nullable()
+  ),
+  purchaseDate: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+  warrantyExpiry: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+  installationDate: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+  description: z.string().trim().optional().nullable(),
+});
+
 export const createWorkOrderSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
   description: z.string().trim().optional().nullable(),

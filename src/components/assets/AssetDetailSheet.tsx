@@ -19,9 +19,17 @@ interface AssetDetailSheetProps {
   asset: AssetWithRelations | null;
   isOpen: boolean;
   onOpenChange: (open: boolean) => void;
+  onEdit?: (asset: AssetWithRelations) => void;
+  canManage?: boolean;
 }
 
-export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailSheetProps) {
+export function AssetDetailSheet({
+  asset,
+  isOpen,
+  onOpenChange,
+  onEdit,
+  canManage = true,
+}: AssetDetailSheetProps) {
   if (!asset) return null;
 
   const lastService = asset.maintenanceRecords[0]?.performedAt;
@@ -130,13 +138,21 @@ export function AssetDetailSheet({ asset, isOpen, onOpenChange }: AssetDetailShe
         </div>
 
         <div className="shrink-0 p-4 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex items-center justify-end gap-2.5 z-10">
-          <Button
-            variant="outline"
-            className="h-9 text-xs border-white/[0.08] bg-card/60 hover:bg-white/[0.08] text-foreground/80 backdrop-blur-sm"
-          >
-            <Edit className="mr-1.5 h-3.5 w-3.5" />
-            Edit Asset
-          </Button>
+          {canManage && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                if (onEdit && asset) {
+                  onEdit(asset);
+                }
+              }}
+              className="h-9 text-xs border-white/[0.08] bg-card/60 hover:bg-white/[0.08] text-foreground/80 backdrop-blur-sm cursor-pointer"
+            >
+              <Edit className="mr-1.5 h-3.5 w-3.5" />
+              Edit Asset
+            </Button>
+          )}
           <Button className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20 p-0">
             <Link
               href="/work-orders"

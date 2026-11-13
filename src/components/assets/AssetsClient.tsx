@@ -7,6 +7,7 @@ import { AssetHealthSummary } from "./AssetHealthSummary";
 import { AssetFilters } from "./AssetFilters";
 import { AssetRegisterTable } from "./AssetRegisterTable";
 import { RegisterAssetSheet } from "./RegisterAssetSheet";
+import { EditAssetSheet } from "./EditAssetSheet";
 import { AssetDetailSheet } from "./AssetDetailSheet";
 import { AssetCategory, Department, Location, Asset, MaintenanceRecord, MaintenancePlan } from "@prisma/client";
 
@@ -40,7 +41,29 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
   
   const [isRegisterOpen, setIsRegisterOpen] = useState(searchParams.get("action") === "new");
   const [selectedAsset, setSelectedAsset] = useState<AssetWithRelations | null>(null);
+  const [editingAsset, setEditingAsset] = useState<AssetWithRelations | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    if (searchParams.get("action") === "edit") {
+      const targetId = searchParams.get("id") || searchParams.get("assetId");
+      if (targetId) {
+        const found = assets.find((a) => a.id === targetId);
+        if (found) setEditingAsset(found);
+      }
+    }
+  }, [searchParams, assets]);
+
+  const handleEditAsset = (asset: AssetWithRelations) => {
+    setSelectedAsset(null);
+    setEditingAsset(asset);
+  };
+
+  const handleEditSuccess = (updatedAsset: AssetWithRelations) => {
+    setEditingAsset(null);
+    setSelectedAsset(updatedAsset);
+    router.refresh();
+  };
 
   const [prevParams, setPrevParams] = useState(searchParams.toString());
   const currentParamsStr = searchParams.toString();
@@ -135,6 +158,8 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
             onSelect={handleSelect}
             onSelectAll={handleSelectAll}
             onAssetClick={setSelectedAsset}
+            onEditAsset={handleEditAsset}
+            canManage={canManage}
           />
         </div>
       </div>
@@ -149,10 +174,35 @@ export function AssetsClient({ assets, metrics, categories, locations, departmen
         />
       )}
 
+      {canManage && (
+        <EditAssetSheet
+          asset={editingAsset}
+          isOpen={!!editingAsset}
+          onOpenChange={(open) => {
+            if (!open) {
+              setEditingAsset(null);
+              if (searchParams.get("action") === "edit") {
+                const params = new URLSearchParams(searchParams.toString());
+                params.delete("action");
+                params.delete("id");
+                params.delete("assetId");
+                router.replace(`${pathname}${params.toString() ? `?${params.toString()}` : ""}`);
+              }
+            }
+          }}
+          categories={categories}
+          locations={locations}
+          departments={departments}
+          onSuccess={handleEditSuccess}
+        />
+      )}
+
       <AssetDetailSheet
         asset={selectedAsset}
         isOpen={!!selectedAsset}
         onOpenChange={(open) => !open && setSelectedAsset(null)}
+        onEdit={handleEditAsset}
+        canManage={canManage}
       />
     </div>
   );

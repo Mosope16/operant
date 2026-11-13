@@ -2,6 +2,7 @@
 import { Checkbox } from "@/components/ui/checkbox";
 import { AssetStatusBadge } from "./AssetStatusBadge";
 import { format } from "date-fns";
+import { Edit } from "lucide-react";
 import { AssetWithRelations } from "./AssetsClient";
 
 interface AssetRegisterTableProps {
@@ -10,9 +11,19 @@ interface AssetRegisterTableProps {
   onSelect: (id: string, selected: boolean) => void;
   onSelectAll: (selected: boolean) => void;
   onAssetClick: (asset: AssetWithRelations) => void;
+  onEditAsset?: (asset: AssetWithRelations) => void;
+  canManage?: boolean;
 }
 
-export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll, onAssetClick }: AssetRegisterTableProps) {
+export function AssetRegisterTable({
+  assets,
+  selectedIds,
+  onSelect,
+  onSelectAll,
+  onAssetClick,
+  onEditAsset,
+  canManage = true,
+}: AssetRegisterTableProps) {
   const allSelected = assets.length > 0 && selectedIds.length === assets.length;
 
   return (
@@ -34,12 +45,17 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
               <TableHead className="text-muted-foreground font-semibold text-[11px] tracking-wider uppercase">Current Status</TableHead>
               <TableHead className="text-muted-foreground font-semibold text-[11px] tracking-wider uppercase">Last Service</TableHead>
               <TableHead className="text-muted-foreground font-semibold text-[11px] tracking-wider uppercase">Next Due</TableHead>
+              {canManage && (
+                <TableHead className="w-12 text-center text-muted-foreground font-semibold text-[11px] tracking-wider uppercase">
+                  Edit
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {assets.length === 0 ? (
               <TableRow className="border-none hover:bg-transparent">
-                <TableCell colSpan={7} className="h-32 text-center text-muted-foreground text-sm">
+                <TableCell colSpan={canManage ? 8 : 7} className="h-32 text-center text-muted-foreground text-sm">
                   No assets found matching your criteria.
                 </TableCell>
               </TableRow>
@@ -85,6 +101,18 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
                         </span>
                       ) : '—'}
                     </TableCell>
+                    {canManage && (
+                      <TableCell className="text-center" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          type="button"
+                          onClick={() => onEditAsset?.(asset)}
+                          className="p-1.5 rounded-md text-muted-foreground hover:text-emerald-400 hover:bg-white/[0.06] transition-colors cursor-pointer"
+                          title="Edit Asset"
+                        >
+                          <Edit className="h-3.5 w-3.5" />
+                        </button>
+                      </TableCell>
+                    )}
                   </TableRow>
                 );
               })
@@ -111,7 +139,17 @@ export function AssetRegisterTable({ assets, selectedIds, onSelect, onSelectAll,
                 onClick={() => onAssetClick(asset)}
                 className="group relative flex flex-col gap-3 p-4 rounded-xl border border-white/[0.08] bg-card/60 backdrop-blur-md shadow-md active:scale-[0.99] transition-all hover:border-white/[0.14] cursor-pointer"
               >
-                <div className="absolute top-4 right-4 z-10" onClick={(e) => e.stopPropagation()}>
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
+                  {canManage && (
+                    <button
+                      type="button"
+                      onClick={() => onEditAsset?.(asset)}
+                      className="p-1 rounded-md text-muted-foreground hover:text-emerald-400 hover:bg-white/[0.08] transition-colors cursor-pointer"
+                      title="Edit Asset"
+                    >
+                      <Edit className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                   <Checkbox 
                     checked={selectedIds.includes(asset.id)}
                     onCheckedChange={(c) => onSelect(asset.id, !!c)}

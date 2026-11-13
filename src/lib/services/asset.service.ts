@@ -176,6 +176,167 @@ export class AssetService {
   }
 
   /**
+   * Update an existing asset with multi-tenant isolation and foreign key verification.
+   */
+  static async updateAsset(
+    tenantId: string,
+    assetId: string,
+    data: {
+      name: string;
+      assetCode: string;
+      categoryId: string;
+      status: AssetStatus;
+      departmentId?: string | null;
+      locationId?: string | null;
+      description?: string | null;
+      condition?: string | null;
+      manufacturer?: string | null;
+      model?: string | null;
+      serialNumber?: string | null;
+      purchaseCost?: Prisma.Decimal | number | null;
+      purchaseDate?: Date | null;
+      warrantyExpiry?: Date | null;
+      installationDate?: Date | null;
+    },
+    userId?: string
+  ) {
+    const db = getTenantDb(tenantId);
+
+    // 1. Verify asset exists and belongs to the caller's tenant
+    const existingAsset = await db.asset.findFirst({
+      where: { id: assetId, tenantId },
+    });
+
+    if (!existingAsset) {
+      throw new Error("Asset not found or access denied.");
+    }
+
+    // 2. If assetCode is modified, check uniqueness within tenant
+    const trimmedCode = data.assetCode.trim();
+    if (trimmedCode.toLowerCase() !== existingAsset.assetCode.toLowerCase()) {
+      const codeConflict = await db.asset.findFirst({
+        where: {
+          tenantId,
+          assetCode: { equals: trimmedCode, mode: "insensitive" },
+          id: { not: assetId },
+        },
+        select: { id: true },
+      });
+      if (codeConflict) {
+        throw new Error(`An asset with code "${trimmedCode}" already exists in your organization.`);
+      }
+    }
+
+    // 3. SEC-02: Strictly validate foreign key references against the caller's tenant
+    const category = await db.assetCategory.findFirst({
+      where: { id: data.categoryId, tenantId },
+      select: { id: true },
+    });
+    if (!category) {
+      throw new Error("Selected category does not exist in this organization.");
+    }
+
+    if (data.departmentId) {
+      const dept = await db.department.findFirst({
+        where: { id: data.departmentId, tenantId },
+        select: { id: true },
+      });
+      if (!dept) {
+        throw new Error("Selected department does not exist in this organization.");
+      }
+    }
+
+    if (data.locationId) {
+      const loc = await db.location.findFirst({
+        where: { id: data.locationId, tenantId },
+        select: { id: true },
+      });
+      if (!loc) {
+        throw new Error("Selected location does not exist in this organization.");
+      }
+    }
+
+    // 4. Update asset and write audit log
+    const performUpdate = async (tx: any) => {
+      const updated = await tx.asset.update({
+        where: { id: assetId },
+        data: {
+          name: data.name.trim(),
+          assetCode: trimmedCode,
+          categoryId: data.categoryId,
+          status: data.status,
+          departmentId: data.departmentId || null,
+          locationId: data.locationId || null,
+          description: data.description !== undefined ? data.description : existingAsset.description,
+          condition: data.condition !== undefined ? data.condition : existingAsset.condition,
+          manufacturer: data.manufacturer !== undefined ? data.manufacturer : existingAsset.manufacturer,
+          model: data.model !== undefined ? data.model : existingAsset.model,
+          serialNumber: data.serialNumber !== undefined ? data.serialNumber : existingAsset.serialNumber,
+          purchaseCost: data.purchaseCost !== undefined
+            ? (data.purchaseCost !== null ? new Prisma.Decimal(data.purchaseCost) : null)
+            : existingAsset.purchaseCost,
+          purchaseDate: data.purchaseDate !== undefined ? data.purchaseDate : existingAsset.purchaseDate,
+          warrantyExpiry: data.warrantyExpiry !== undefined ? data.warrantyExpiry : existingAsset.warrantyExpiry,
+          installationDate: data.installationDate !== undefined ? data.installationDate : existingAsset.installationDate,
+        },
+        include: {
+          category: true,
+          location: true,
+          department: true,
+          maintenanceRecords: {
+            orderBy: { performedAt: 'desc' },
+            take: 1,
+          },
+          maintenancePlans: {
+            where: { isActive: true },
+            orderBy: { nextDueDate: 'asc' },
+            take: 1,
+          }
+        }
+      });
+
+      if (tx.auditLog && typeof tx.auditLog.create === "function") {
+        await tx.auditLog.create({
+          data: {
+            tenantId,
+            userId: userId || null,
+            action: "UPDATE_ASSET",
+            entity: "Asset",
+            entityId: assetId,
+            previousValue: JSON.stringify({
+              name: existingAsset.name,
+              assetCode: existingAsset.assetCode,
+              status: existingAsset.status,
+              categoryId: existingAsset.categoryId,
+              departmentId: existingAsset.departmentId,
+              locationId: existingAsset.locationId,
+            }),
+            newValue: JSON.stringify({
+              name: updated.name,
+              assetCode: updated.assetCode,
+              status: updated.status,
+              categoryId: updated.categoryId,
+              departmentId: updated.departmentId,
+              locationId: updated.locationId,
+            }),
+          },
+        });
+      }
+
+      return updated;
+    };
+
+    const updatedAsset = typeof db.$transaction === "function"
+      ? await db.$transaction(performUpdate)
+      : await performUpdate(db);
+
+    return {
+      ...updatedAsset,
+      purchaseCost: updatedAsset.purchaseCost ? Number(updatedAsset.purchaseCost) : null,
+    };
+  }
+
+  /**
    * Get documents for an asset with secure authenticated download URLs
    */
   static async getAssetDocuments(tenantId: string, assetId: string) {
