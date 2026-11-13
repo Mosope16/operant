@@ -271,64 +271,64 @@ export function ProductPreview() {
               </div>
             </div>
 
-            {/* 1. Top KPI Row: 4 Dedicated Cards with spacious responsive grid */}
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              {/* Card 1: Asset Availability (Circular SVG) */}
-              <div className="col-span-2 sm:col-span-1 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3 sm:p-3.5 flex items-center gap-3 shadow-xs">
+            {/* 1. Top KPI Grid: Responsive 2-column, 2-row layout with dedicated cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
+              {/* Card 1: Asset Uptime (Circular Progress Indicator) */}
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-3.5 sm:p-4 flex items-center gap-3.5 shadow-xs min-h-[104px]">
                 <AvailabilityRing shouldReduceMotion={shouldReduceMotion} />
                 <div className="min-w-0 flex-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground block truncate">
-                    Operational SLA
+                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground block leading-tight">
+                    Asset Uptime
                   </span>
-                  <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/25 text-[10px] font-mono text-emerald-300 font-medium mt-1">
+                  <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/25 text-[10px] font-mono text-emerald-300 font-medium mt-1.5">
                     <ArrowUpRight className="h-3 w-3 shrink-0 text-emerald-400" />
-                    <span>+2.8% target</span>
+                    <span className="tabular-nums">+2.8% vs target</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground font-mono mt-1 truncate">
-                    Threshold: <span className="text-white/80">≥92.0%</span>
+                  <p className="text-[11px] text-muted-foreground/90 font-mono mt-1 leading-tight">
+                    Target: <span className="text-white/80 font-medium">≥92.0%</span>
                   </p>
                 </div>
               </div>
 
               {/* Card 2: Total Assets */}
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 sm:p-3.5 hover:border-emerald-500/30 transition-colors shadow-xs">
-                <div className="flex items-center justify-between text-muted-foreground mb-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider">Total Assets</span>
-                  <Package className="h-3.5 w-3.5 text-emerald-400" />
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 sm:p-4 hover:border-emerald-500/30 transition-colors shadow-xs flex flex-col justify-between min-h-[104px]">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-wider leading-tight">Total Assets</span>
+                  <Package className="h-4 w-4 text-emerald-400 shrink-0" />
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white">
+                <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-white my-1">
                   342
                 </div>
-                <p className="text-[10px] text-muted-foreground font-mono mt-1 truncate">
-                  <span className="text-emerald-400 font-semibold">312</span> active in plant
+                <p className="text-[11px] text-muted-foreground font-mono leading-tight">
+                  <span className="text-emerald-400 font-semibold tabular-nums">312</span> active in plant
                 </p>
               </div>
 
-              {/* Card 3: Open Work Orders */}
-              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 sm:p-3.5 hover:border-emerald-500/30 transition-colors shadow-xs">
-                <div className="flex items-center justify-between text-muted-foreground mb-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider">Work Orders</span>
-                  <Wrench className="h-3.5 w-3.5 text-amber-400" />
+              {/* Card 3: Work Orders */}
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 sm:p-4 hover:border-emerald-500/30 transition-colors shadow-xs flex flex-col justify-between min-h-[104px]">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-wider leading-tight">Work Orders</span>
+                  <Wrench className="h-4 w-4 text-amber-400 shrink-0" />
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white">
+                <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-white my-1">
                   18
                 </div>
-                <p className="text-[10px] text-muted-foreground font-mono mt-1 truncate">
-                  <span className="text-rose-400 font-semibold">3 critical</span> · 7 queue
+                <p className="text-[11px] text-muted-foreground font-mono leading-tight">
+                  <span className="text-rose-400 font-semibold tabular-nums">3 critical</span> · <span className="tabular-nums">7 in queue</span>
                 </p>
               </div>
 
-              {/* Card 4: Upcoming Maintenance */}
-              <div className="col-span-2 sm:col-span-1 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3 sm:p-3.5 hover:border-emerald-500/30 transition-colors shadow-xs">
-                <div className="flex items-center justify-between text-muted-foreground mb-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider">Upcoming PMs</span>
-                  <CalendarClock className="h-3.5 w-3.5 text-cyan-400" />
+              {/* Card 4: Upcoming Preventive Maintenance */}
+              <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5 sm:p-4 hover:border-emerald-500/30 transition-colors shadow-xs flex flex-col justify-between min-h-[104px]">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span className="text-xs font-semibold uppercase tracking-wider leading-tight">Upcoming PMs</span>
+                  <CalendarClock className="h-4 w-4 text-cyan-400 shrink-0" />
                 </div>
-                <div className="text-xl sm:text-2xl font-bold font-mono tracking-tight text-white">
+                <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-white my-1">
                   12
                 </div>
-                <p className="text-[10px] text-muted-foreground font-mono mt-1 truncate">
-                  Next 7 days scheduled
+                <p className="text-[11px] text-muted-foreground font-mono leading-tight">
+                  <span className="tabular-nums">4 scheduled</span> next 48h
                 </p>
               </div>
             </div>

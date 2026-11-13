@@ -7,6 +7,7 @@ import { ModuleKey } from "@/config/modules";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import {
   LayoutDashboard,
   Wrench,
@@ -72,42 +73,66 @@ const navigation: NavGroup[] = [
   },
 ];
 
-export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: () => void }) {
+export function AppNavigation({
+  user,
+  onNavigate,
+  isCollapsed = false,
+}: {
+  user: User;
+  onNavigate?: () => void;
+  isCollapsed?: boolean;
+}) {
   const pathname = usePathname();
 
   const filteredNavigation = useMemo(() => {
     return navigation
-      .map(group => ({
+      .map((group) => ({
         ...group,
-        items: group.items.filter(item => hasModuleAccess(user, item.moduleKey))
+        items: group.items.filter((item) => hasModuleAccess(user, item.moduleKey)),
       }))
-      .filter(group => group.items.length > 0);
+      .filter((group) => group.items.length > 0);
   }, [user]);
 
   return (
-    <div className="flex flex-col gap-5 w-full">
-      {filteredNavigation.map((group) => (
+    <div className={cn("flex flex-col w-full", isCollapsed ? "gap-2" : "gap-5")}>
+      {filteredNavigation.map((group, groupIdx) => (
         <div key={group.label} className="flex flex-col gap-1">
-          <h4 className="px-3 text-[10px] font-mono font-semibold uppercase tracking-widest text-muted-foreground/70 mb-1">
-            {group.label}
-          </h4>
+          {!isCollapsed ? (
+            <h4 className="px-3 text-[10px] font-mono font-semibold uppercase tracking-widest text-muted-foreground/70 mb-1">
+              {group.label}
+            </h4>
+          ) : (
+            groupIdx > 0 && <div className="mx-2 my-1.5 h-px bg-sidebar-border/40" />
+          )}
           {group.items.map((item) => {
             const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
+
+            const linkElement = (
               <Link
                 key={item.name}
                 href={item.href}
                 prefetch={false}
                 onClick={onNavigate}
+                aria-label={item.name}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-lg px-3 h-9 text-xs font-medium transition-all duration-150 border",
+                  "relative flex items-center rounded-lg transition-all duration-150 border",
+                  isCollapsed
+                    ? "justify-center w-10 h-10 mx-auto"
+                    : "gap-3 px-3 h-9 text-xs font-medium",
                   isActive
                     ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 font-semibold shadow-xs shadow-emerald-500/10"
                     : "border-transparent text-muted-foreground hover:bg-white/[0.04] hover:text-foreground hover:border-white/[0.06]"
                 )}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-full bg-emerald-500 shadow-sm shadow-emerald-500" />
+                  <span
+                    className={cn(
+                      "absolute rounded-full bg-emerald-500 shadow-sm shadow-emerald-500",
+                      isCollapsed
+                        ? "left-0.5 top-2 bottom-2 w-1"
+                        : "left-0 top-1.5 bottom-1.5 w-0.5"
+                    )}
+                  />
                 )}
                 <item.icon
                   className={cn(
@@ -115,9 +140,23 @@ export function AppNavigation({ user, onNavigate }: { user: User; onNavigate?: (
                     isActive ? "text-emerald-400" : "text-muted-foreground/80 group-hover:text-foreground"
                   )}
                 />
-                <span>{item.name}</span>
+                {!isCollapsed && <span className="truncate">{item.name}</span>}
+                {isCollapsed && <span className="sr-only">{item.name}</span>}
               </Link>
             );
+
+            if (isCollapsed) {
+              return (
+                <Tooltip key={item.name}>
+                  <TooltipTrigger render={linkElement} />
+                  <TooltipContent side="right" align="center" className="font-medium text-xs">
+                    {item.name}
+                  </TooltipContent>
+                </Tooltip>
+              );
+            }
+
+            return linkElement;
           })}
         </div>
       ))}
