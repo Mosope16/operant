@@ -173,7 +173,7 @@ export function BulkUploadModal({ isOpen, onOpenChange }: BulkUploadModalProps) 
 
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[620px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[620px] max-h-[90dvh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl p-4 sm:p-6">
         
         {step === 'UPLOAD' && (
           <>

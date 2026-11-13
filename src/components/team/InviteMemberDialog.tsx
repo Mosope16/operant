@@ -85,7 +85,7 @@ export function InviteMemberDialog() {
         <UserPlus className="h-3.5 w-3.5" />
         Invite Member
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[480px] max-h-[90dvh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl p-4 sm:p-6">
         {createdInvite ? (
           <div className="space-y-5 py-2">
             <DialogHeader>
@@ -227,14 +227,14 @@ export function InviteMemberDialog() {
               </div>
             </div>
 
-            <DialogFooter className="pt-2 border-t border-white/[0.06]">
-              <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending} className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]">
+            <DialogFooter className="pt-2 border-t border-white/[0.06] flex flex-col-reverse sm:flex-row gap-2">
+              <Button variant="outline" onClick={() => handleOpenChange(false)} disabled={isPending} className="w-full sm:w-auto h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]">
                 Cancel
               </Button>
               <Button 
                 onClick={handleInvite} 
                 disabled={isPending || !email}
-                className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
+                className="w-full sm:w-auto h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
               >
                 {isPending && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {isPending ? "Sending..." : "Send Invitation"}

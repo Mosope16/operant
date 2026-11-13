@@ -91,7 +91,7 @@ export function PendingInvitationActions({ invitationId }: { invitationId: strin
       </div>
 
       <Dialog open={!!resendInfo} onOpenChange={(open) => !open && setResendInfo(null)}>
-        <DialogContent className="sm:max-w-[480px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[480px] max-h-[90dvh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl p-4 sm:p-6">
           <DialogHeader>
             <div className="flex items-center gap-2 text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />

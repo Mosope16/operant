@@ -1,5 +1,5 @@
 import { getTenantContext, requirePermission } from "./tenant.service";
-import { WorkOrder, WorkOrderStatus, AssetStatus, WorkOrderPriority } from "@prisma/client";
+import { WorkOrder, WorkOrderStatus, AssetStatus, WorkOrderPriority, MaintenanceType } from "@prisma/client";
 import { serializeDecimals } from "@/lib/serialization";
 export class WorkOrderService {
 
@@ -289,10 +289,35 @@ export class WorkOrderService {
     }
 
     return await db.$transaction(async (tx) => {
+      const updateData: any = { status: newStatus };
+      if (newStatus === "COMPLETED") {
+        updateData.completedAt = new Date();
+      }
+
       const updated = await tx.workOrder.update({
         where: { id: workOrderId },
-        data: { status: newStatus },
+        data: updateData,
       });
+
+      if (newStatus === "COMPLETED") {
+        const existingRecord = await tx.maintenanceRecord.findFirst({
+          where: { workOrderId, tenantId },
+        });
+        if (!existingRecord) {
+          await tx.maintenanceRecord.create({
+            data: {
+              tenantId,
+              assetId: workOrder.assetId,
+              workOrderId: workOrderId,
+              maintenanceType: workOrder.maintenanceType,
+              description: workOrder.title,
+              technicianId: workOrder.technicianId || user.id,
+              cost: workOrder.actualCost ?? undefined,
+              notes: workOrder.notes ?? undefined,
+            },
+          });
+        }
+      }
 
       await tx.auditLog.create({
         data: {
@@ -448,6 +473,158 @@ export class WorkOrderService {
       });
 
       return updatedWorkOrder;
+    });
+  }
+
+  /**
+   * Updates an existing work order's core fields, status, and associated details.
+   */
+  static async updateWorkOrder(
+    tenantId: string,
+    workOrderId: string,
+    data: {
+      title: string;
+      description?: string | null;
+      assetId: string;
+      technicianId?: string | null;
+      priority: WorkOrderPriority;
+      maintenanceType: MaintenanceType;
+      status: WorkOrderStatus;
+      dueDate?: Date | null;
+      holdReason?: string | null;
+      actualCost?: number | null;
+      laborHours?: number | null;
+      completionNotes?: string | null;
+      completedAt?: Date | null;
+    },
+    userId: string
+  ) {
+    const { db, user } = await getTenantContext();
+    requirePermission(user, ["OWNER", "ADMIN", "MANAGER", "TECHNICIAN"]);
+
+    const workOrder = await db.workOrder.findFirst({
+      where: { id: workOrderId, tenantId },
+      include: { asset: true, technician: true },
+    });
+    if (!workOrder) throw new Error("Work order not found");
+
+    if (user.role === "TECHNICIAN" && workOrder.technicianId !== user.id) {
+      throw new Error("Technicians can only edit work orders assigned to them.");
+    }
+
+    const asset = await db.asset.findFirst({
+      where: { id: data.assetId, tenantId },
+      select: { id: true, name: true },
+    });
+    if (!asset) throw new Error("Asset not found or does not belong to this organization.");
+
+    if (data.technicianId) {
+      if (user.role === "TECHNICIAN" && data.technicianId !== user.id) {
+        throw new Error("Technicians cannot assign work orders to other users.");
+      }
+      const technician = await db.user.findFirst({
+        where: { id: data.technicianId, tenantId },
+        select: { id: true },
+      });
+      if (!technician) throw new Error("Technician not found or invalid organization.");
+    }
+
+    let updatedNotes = workOrder.notes || "";
+    if (data.status === "ON_HOLD" && data.holdReason) {
+      const holdEntry = `[Hold Reason: ${data.holdReason}]`;
+      updatedNotes = updatedNotes ? `${updatedNotes}\n${holdEntry}` : holdEntry;
+    } else if (data.status === "COMPLETED") {
+      const parts: string[] = [];
+      if (data.completionNotes) parts.push(`[Completion Notes: ${data.completionNotes}]`);
+      if (data.laborHours) parts.push(`[Labor: ${data.laborHours} hrs]`);
+      if (parts.length > 0) {
+        const compEntry = parts.join(" ");
+        updatedNotes = updatedNotes ? `${updatedNotes}\n${compEntry}` : compEntry;
+      }
+    }
+
+    const completedAt = data.status === "COMPLETED"
+      ? (data.completedAt || workOrder.completedAt || new Date())
+      : (["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD"].includes(data.status) ? null : workOrder.completedAt);
+
+    const actualCost = (data.actualCost !== undefined && data.actualCost !== null)
+      ? data.actualCost
+      : (data.status === "COMPLETED" && workOrder.actualCost ? Number(workOrder.actualCost) : null);
+
+    return await db.$transaction(async (tx) => {
+      const updated = await tx.workOrder.update({
+        where: { id: workOrderId },
+        data: {
+          title: data.title.trim(),
+          description: data.description || null,
+          assetId: data.assetId,
+          technicianId: data.technicianId || null,
+          priority: data.priority,
+          maintenanceType: data.maintenanceType,
+          status: data.status,
+          dueDate: data.dueDate || null,
+          completedAt,
+          actualCost,
+          notes: updatedNotes || null,
+        },
+        include: {
+          asset: true,
+          technician: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              role: true,
+              specialization: true,
+            },
+          },
+        },
+      });
+
+      if (data.status === "COMPLETED") {
+        const existingRecord = await tx.maintenanceRecord.findFirst({
+          where: { workOrderId, tenantId },
+        });
+        if (!existingRecord) {
+          await tx.maintenanceRecord.create({
+            data: {
+              tenantId,
+              assetId: data.assetId,
+              workOrderId: workOrderId,
+              maintenanceType: data.maintenanceType,
+              description: data.title.trim(),
+              technicianId: data.technicianId || user.id,
+              cost: actualCost,
+              notes: data.completionNotes || updatedNotes || undefined,
+            },
+          });
+        }
+      }
+
+      await tx.auditLog.create({
+        data: {
+          tenantId,
+          userId: user.id,
+          action: "UPDATE",
+          entity: "WORK_ORDER",
+          entityId: workOrderId,
+          previousValue: JSON.stringify({
+            title: workOrder.title,
+            status: workOrder.status,
+            technicianId: workOrder.technicianId,
+            priority: workOrder.priority,
+          }),
+          newValue: JSON.stringify({
+            title: data.title,
+            status: data.status,
+            technicianId: data.technicianId,
+            priority: data.priority,
+          }),
+        },
+      });
+
+      return serializeDecimals(updated);
     });
   }
 }

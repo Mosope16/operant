@@ -63,10 +63,63 @@ export const createWorkOrderSchema = z.object({
   title: z.string().trim().min(1, "Title is required"),
   description: z.string().trim().optional().nullable(),
   assetId: z.string().trim().min(1, "Asset is required"),
-  technicianId: z.string().trim().optional().nullable(),
+  technicianId: z.preprocess(
+    (val) => (val === "" || val === "unassigned" || val === undefined ? null : val),
+    z.string().trim().nullable().optional()
+  ),
   priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).default("MEDIUM"),
   maintenanceType: z.enum(["CORRECTIVE", "PREVENTIVE"]).default("CORRECTIVE"),
-  dueDate: z.coerce.date().optional().nullable(),
+  status: z.enum(["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).default("OPEN"),
+  dueDate: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+  holdReason: z.string().trim().optional().nullable(),
+  actualCost: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.number().min(0, "Cost cannot be negative").optional().nullable()
+  ),
+  laborHours: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.number().min(0, "Labor hours cannot be negative").optional().nullable()
+  ),
+  completionNotes: z.string().trim().optional().nullable(),
+  completedAt: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+});
+
+export const updateWorkOrderSchema = z.object({
+  workOrderId: z.string().trim().min(1, "Work order ID is required"),
+  title: z.string().trim().min(1, "Title is required"),
+  description: z.string().trim().optional().nullable(),
+  assetId: z.string().trim().min(1, "Asset is required"),
+  technicianId: z.preprocess(
+    (val) => (val === "" || val === "unassigned" || val === undefined ? null : val),
+    z.string().trim().nullable().optional()
+  ),
+  priority: z.enum(["LOW", "MEDIUM", "HIGH", "CRITICAL"]).default("MEDIUM"),
+  maintenanceType: z.enum(["CORRECTIVE", "PREVENTIVE"]).default("CORRECTIVE"),
+  status: z.enum(["OPEN", "ASSIGNED", "IN_PROGRESS", "ON_HOLD", "COMPLETED", "CANCELLED"]).default("OPEN"),
+  dueDate: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
+  holdReason: z.string().trim().optional().nullable(),
+  actualCost: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.number().min(0, "Cost cannot be negative").optional().nullable()
+  ),
+  laborHours: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.number().min(0, "Labor hours cannot be negative").optional().nullable()
+  ),
+  completionNotes: z.string().trim().optional().nullable(),
+  completedAt: z.preprocess(
+    (val) => (val === "" || val === null || val === undefined ? null : val),
+    z.coerce.date().optional().nullable()
+  ),
 });
 
 export const completeWorkOrderSchema = z.object({

@@ -76,7 +76,7 @@ export function EditAssetSheet({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl max-h-[90vh] p-0 flex flex-col overflow-hidden border border-emerald-500/25 bg-popover/95 backdrop-blur-2xl shadow-2xl rounded-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-2xl max-h-[90dvh] p-0 flex flex-col overflow-hidden border border-emerald-500/25 bg-popover/95 backdrop-blur-2xl shadow-2xl rounded-2xl">
         <div className="p-5 sm:p-6 relative border-b border-white/[0.08] shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none" />
           <DialogHeader>
@@ -364,19 +364,19 @@ export function EditAssetSheet({
             </div>
           </div>
 
-          <div className="shrink-0 p-4 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex items-center justify-end gap-3 z-10 sticky bottom-0 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 mt-6">
+          <div className="shrink-0 p-3.5 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 z-10 sticky bottom-0 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 mt-6">
             <Button
               type="button"
               variant="ghost"
               onClick={() => onOpenChange(false)}
-              className="h-9 text-xs hover:bg-white/[0.08] hover:text-foreground"
+              className="w-full sm:w-auto h-9 text-xs hover:bg-white/[0.08] hover:text-foreground"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={isPending}
-              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white min-w-[130px] shadow-md shadow-emerald-950/40 border border-emerald-400/20"
+              className="w-full sm:w-auto h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white min-w-[130px] shadow-md shadow-emerald-950/40 border border-emerald-400/20"
             >
               {isPending ? (
                 <>

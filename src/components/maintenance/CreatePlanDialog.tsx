@@ -61,7 +61,7 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
           </Button>
         }
       />
-      <DialogContent className="sm:max-w-[550px] bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[550px] max-h-[90dvh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl p-4 sm:p-6">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold tracking-tight">Create Preventive Maintenance Plan</DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-muted-foreground">
@@ -158,19 +158,19 @@ export function CreatePlanDialog({ assets, defaultAssetId }: CreatePlanDialogPro
             />
           </div>
 
-          <DialogFooter className="pt-3 border-t border-white/[0.06]">
+          <DialogFooter className="pt-3 border-t border-white/[0.06] flex flex-col-reverse sm:flex-row gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={isSubmitting}
-              className="h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]"
+              className="w-full sm:w-auto h-9 text-xs border-white/[0.08] bg-card/60 text-foreground/80 hover:bg-white/[0.08]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
+              className="w-full sm:w-auto h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
               disabled={isSubmitting}
             >
               {isSubmitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

@@ -10,6 +10,7 @@ import { WorkOrdersBoard } from "./WorkOrdersBoard";
 import { WorkOrdersTable } from "./WorkOrdersTable";
 import { WorkOrderDetailSheet } from "./WorkOrderDetailSheet";
 import { CreateWorkOrderSheet } from "./CreateWorkOrderSheet";
+import { EditWorkOrderSheet } from "./EditWorkOrderSheet";
 
 type WorkOrderWithRelations = WorkOrder & {
   asset: Asset;
@@ -19,11 +20,18 @@ type WorkOrderWithRelations = WorkOrder & {
 interface WorkOrdersClientProps {
   initialWorkOrders: WorkOrderWithRelations[];
   currentUserId: string;
+  currentUserRole?: string;
   assets: Asset[];
   technicians: Array<Pick<User, "id" | "firstName" | "lastName"> & Partial<User>>;
 }
 
-export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, technicians }: WorkOrdersClientProps) {
+export function WorkOrdersClient({
+  initialWorkOrders,
+  currentUserId,
+  currentUserRole,
+  assets,
+  technicians,
+}: WorkOrdersClientProps) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -37,6 +45,7 @@ export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, tec
   const [assigneeFilter, setAssigneeFilter] = useState(searchParams.get("assignee") === "ME" ? "ME" : "ALL");
   
   const [selectedWorkOrder, setSelectedWorkOrder] = useState<WorkOrderWithRelations | null>(null);
+  const [editingWorkOrder, setEditingWorkOrder] = useState<WorkOrderWithRelations | null>(null);
 
   const [prevParams, setPrevParams] = useState(searchParams.toString());
   const currentParamsStr = searchParams.toString();
@@ -111,6 +120,16 @@ export function WorkOrdersClient({ initialWorkOrders, currentUserId, assets, tec
         isOpen={!!selectedWorkOrder} 
         onOpenChange={(open) => !open && setSelectedWorkOrder(null)} 
         currentUserId={currentUserId}
+        currentUserRole={currentUserRole}
+        onEdit={(wo) => setEditingWorkOrder(wo)}
+      />
+
+      <EditWorkOrderSheet
+        isOpen={!!editingWorkOrder}
+        onOpenChange={(open) => !open && setEditingWorkOrder(null)}
+        workOrder={editingWorkOrder}
+        assets={assets}
+        technicians={technicians}
       />
 
       <CreateWorkOrderSheet 

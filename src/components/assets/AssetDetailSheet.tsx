@@ -38,7 +38,7 @@ export function AssetDetailSheet({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-xl max-h-[85vh] p-0 flex flex-col overflow-hidden border border-emerald-500/25 bg-popover/95 backdrop-blur-2xl shadow-2xl rounded-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-xl max-h-[90dvh] p-0 flex flex-col overflow-hidden border border-emerald-500/25 bg-popover/95 backdrop-blur-2xl shadow-2xl rounded-2xl">
         <div className="p-5 sm:p-6 relative border-b border-white/[0.08] shrink-0">
           <div className="absolute top-0 left-0 w-full h-full bg-emerald-500/5 blur-3xl pointer-events-none" />
           <DialogHeader>
@@ -137,7 +137,7 @@ export function AssetDetailSheet({
           <AssetDocuments assetId={asset.id} />
         </div>
 
-        <div className="shrink-0 p-4 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex items-center justify-end gap-2.5 z-10">
+        <div className="shrink-0 p-3.5 sm:p-5 bg-card/60 backdrop-blur-md border-t border-white/[0.08] flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 z-10">
           {canManage && (
             <Button
               type="button"
@@ -147,13 +147,13 @@ export function AssetDetailSheet({
                   onEdit(asset);
                 }
               }}
-              className="h-9 text-xs border-white/[0.08] bg-card/60 hover:bg-white/[0.08] text-foreground/80 backdrop-blur-sm cursor-pointer"
+              className="w-full sm:w-auto h-9 text-xs border-white/[0.08] bg-card/60 hover:bg-white/[0.08] text-foreground/80 backdrop-blur-sm cursor-pointer"
             >
               <Edit className="mr-1.5 h-3.5 w-3.5" />
               Edit Asset
             </Button>
           )}
-          <Button className="h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20 p-0">
+          <Button className="w-full sm:w-auto h-9 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-950/40 border border-emerald-400/20 p-0">
             <Link
               href="/work-orders"
               onClick={() => onOpenChange(false)}

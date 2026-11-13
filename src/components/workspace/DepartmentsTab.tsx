@@ -276,7 +276,7 @@ export function DepartmentsTab({ departments }: DepartmentsTabProps) {
 
       {/* Create Dialog */}
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-md bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleCreate}>
             <DialogHeader>
@@ -344,7 +344,7 @@ export function DepartmentsTab({ departments }: DepartmentsTabProps) {
 
       {/* Edit Dialog */}
       <Dialog open={!!editDept} onOpenChange={(open) => !open && setEditDept(null)}>
-        <DialogContent className="sm:max-w-md bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto bg-popover/95 border-emerald-500/25 backdrop-blur-2xl shadow-2xl rounded-2xl">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent pointer-events-none" />
           <form onSubmit={handleUpdate}>
             <DialogHeader>
@@ -410,7 +410,7 @@ export function DepartmentsTab({ departments }: DepartmentsTabProps) {
 
       {/* Delete Dialog */}
       <Dialog open={!!deleteDept} onOpenChange={(open) => !open && setDeleteDept(null)}>
-        <DialogContent className="sm:max-w-md bg-popover/95 border-destructive/30 backdrop-blur-2xl shadow-2xl rounded-2xl overflow-hidden">
+        <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-md max-h-[90dvh] overflow-y-auto bg-popover/95 border-destructive/30 backdrop-blur-2xl shadow-2xl rounded-2xl">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-destructive/40 to-transparent pointer-events-none" />
           <DialogHeader>
             <DialogTitle className="text-destructive flex items-center gap-2">

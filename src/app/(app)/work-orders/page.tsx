@@ -35,6 +35,7 @@ export default async function WorkOrdersPage() {
       <WorkOrdersClient 
         initialWorkOrders={result.workOrders} 
         currentUserId={user.id} 
+        currentUserRole={user.role}
         assets={serializeDecimals(assets)}
         technicians={technicians}
       />

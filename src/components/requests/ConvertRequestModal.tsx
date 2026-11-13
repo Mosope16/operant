@@ -79,7 +79,7 @@ export function ConvertRequestModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="sm:max-w-[620px] max-h-[90vh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl">
+      <DialogContent className="w-[calc(100vw-1.5rem)] sm:max-w-[620px] max-h-[90dvh] overflow-y-auto bg-popover/95 border border-emerald-500/20 backdrop-blur-xl text-foreground shadow-2xl p-4 sm:p-6">
         <DialogHeader>
           <div className="flex items-center gap-2 mb-1.5">
             <RequestStatusBadge status={request.status} />
@@ -237,8 +237,8 @@ export function ConvertRequestModal({
               </div>
             </div>
 
-            <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-3 border-t border-white/[0.06]">
-              <div className="flex gap-2 mr-auto">
+            <DialogFooter className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-white/[0.06]">
+              <div className="flex flex-wrap gap-2 mr-auto w-full sm:w-auto">
                 {request.status === "SUBMITTED" && (
                   <Button
                     type="button"
@@ -246,7 +246,7 @@ export function ConvertRequestModal({
                     size="sm"
                     disabled={isSubmitting}
                     onClick={() => handleStatusChange("UNDER_REVIEW")}
-                    className="h-8 text-xs border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
+                    className="flex-1 sm:flex-none h-8 text-xs border-blue-500/30 text-blue-400 hover:bg-blue-500/10"
                   >
                     Mark In Review
                   </Button>
@@ -257,7 +257,7 @@ export function ConvertRequestModal({
                   size="sm"
                   disabled={isSubmitting}
                   onClick={() => handleStatusChange("REJECTED")}
-                  className="h-8 text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
+                  className="flex-1 sm:flex-none h-8 text-xs border-rose-500/30 text-rose-400 hover:bg-rose-500/10"
                 >
                   <XCircle className="h-3.5 w-3.5 mr-1" />
                   Reject
@@ -269,13 +269,13 @@ export function ConvertRequestModal({
                 variant="ghost"
                 onClick={onClose}
                 disabled={isSubmitting}
-                className="h-8 text-xs text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
+                className="w-full sm:w-auto h-8 text-xs text-muted-foreground hover:text-foreground hover:bg-white/[0.06]"
               >
                 Close
               </Button>
               <Button
                 type="submit"
-                className="h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
+                className="w-full sm:w-auto h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white gap-1.5 shadow-md shadow-emerald-950/40 border border-emerald-400/20"
                 disabled={isSubmitting}
               >
                 {isSubmitting ? (

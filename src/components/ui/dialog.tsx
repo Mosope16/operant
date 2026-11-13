@@ -68,12 +68,12 @@ function DialogContent({
       <DialogOverlay />
       <DialogPrimitive.Viewport
         data-slot="dialog-viewport"
-        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
       >
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            "relative w-full max-w-[calc(100%-2rem)] max-h-[90vh] overflow-y-auto gap-4 rounded-2xl bg-popover/95 backdrop-blur-2xl p-5 text-sm text-popover-foreground border border-emerald-500/25 shadow-2xl duration-150 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 my-auto",
+            "relative w-full max-w-[calc(100vw-1.5rem)] max-h-[90dvh] overflow-y-auto gap-4 rounded-2xl bg-popover/95 backdrop-blur-2xl p-4 sm:p-5 text-sm text-popover-foreground border border-emerald-500/25 shadow-2xl duration-150 outline-none sm:max-w-md data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 my-auto",
             className
           )}
           {...props}
