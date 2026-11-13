@@ -16,6 +16,7 @@ import {
   Zap,
 } from "lucide-react";
 import { LandingNavbar } from "./LandingNavbar";
+import { ProductPreview } from "./ProductPreview";
 import { OperantLogo } from "@/components/logo";
 
 export default function LandingClient() {
@@ -86,130 +87,8 @@ export default function LandingClient() {
             </div>
           </motion.div>
 
-          {/* Mobile Product Showcase Card (< lg screens) */}
-          <motion.div
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="block lg:hidden w-full max-w-md mx-auto"
-          >
-            <div className="rounded-2xl border border-border/80 bg-card/95 shadow-xl p-5 backdrop-blur-sm space-y-4">
-              {/* Card Header */}
-              <div className="flex items-center justify-between border-b border-border/60 pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Live Operations Stream
-                  </span>
-                </div>
-                <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                  99.8% Uptime
-                </span>
-              </div>
-
-              {/* Sample Work Order Alert */}
-              <div className="p-3.5 rounded-xl bg-muted/50 border border-border/50 space-y-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">WO-1048</span>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold tracking-wider bg-rose-500/20 text-rose-500">
-                    CRITICAL
-                  </span>
-                </div>
-                <p className="text-sm font-semibold text-foreground">
-                  Boiler Feed Pump #3 Vibration Check
-                </p>
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1">
-                  <span>Unit: Line 2 Heating</span>
-                  <span className="text-emerald-500 font-medium">In Progress</span>
-                </div>
-              </div>
-
-              {/* Quick KPI stats row */}
-              <div className="grid grid-cols-3 gap-2 text-center pt-1">
-                <div className="p-2 rounded-lg bg-background border border-border/50">
-                  <div className="text-lg font-bold text-foreground">42</div>
-                  <div className="text-[10px] text-muted-foreground uppercase">Assets</div>
-                </div>
-                <div className="p-2 rounded-lg bg-background border border-border/50">
-                  <div className="text-lg font-bold text-emerald-500">8</div>
-                  <div className="text-[10px] text-muted-foreground uppercase">Active PMs</div>
-                </div>
-                <div className="p-2 rounded-lg bg-background border border-border/50">
-                  <div className="text-lg font-bold text-foreground">0</div>
-                  <div className="text-[10px] text-muted-foreground uppercase">Outages</div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Desktop Abstract Dashboard Mockup (>= lg screens) */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="relative w-full aspect-[4/3] max-w-3xl hidden lg:block perspective-1000"
-          >
-            {/* Glowing lines behind laptop */}
-            <div className="absolute inset-0 bg-emerald-500/5 rotate-45 scale-150 blur-3xl rounded-full" />
-
-            {/* Laptop Frame */}
-            <div className="absolute inset-0 bg-card border border-border rounded-xl shadow-2xl overflow-hidden flex flex-col transform rotate-[-2deg] hover:rotate-0 transition-transform duration-700 ease-out z-10">
-              {/* Window header */}
-              <div className="h-6 bg-background border-b border-border flex items-center px-4 gap-2">
-                <div className="w-2.5 h-2.5 rounded-full bg-muted" />
-                <div className="w-2.5 h-2.5 rounded-full bg-muted" />
-                <div className="w-2.5 h-2.5 rounded-full bg-muted" />
-              </div>
-              {/* App Layout Mock */}
-              <div className="flex flex-1 p-4 gap-4 bg-background">
-                {/* Fake Sidebar */}
-                <div className="w-1/4 flex flex-col gap-3">
-                  <div className="h-6 w-24 bg-muted rounded mb-4" />
-                  {[1, 2, 3, 4, 5].map((i) => (
-                    <div key={i} className="h-4 w-full bg-muted/50 rounded" />
-                  ))}
-                </div>
-                {/* Fake Main Content */}
-                <div className="w-3/4 flex flex-col gap-4">
-                  {/* Fake header */}
-                  <div className="flex justify-between">
-                    <div className="h-6 w-32 bg-muted rounded" />
-                    <div className="h-6 w-20 bg-emerald-500/20 rounded" />
-                  </div>
-                  {/* Fake Charts */}
-                  <div className="flex gap-4">
-                    <div className="w-1/2 h-32 bg-card border border-border rounded-lg flex items-center justify-center relative overflow-hidden">
-                      <div className="w-16 h-16 rounded-full border-4 border-border border-t-emerald-500 border-r-emerald-500" />
-                    </div>
-                    <div className="w-1/2 h-32 bg-card border border-border rounded-lg p-3 flex flex-col justify-end gap-1">
-                      <div className="flex items-end justify-between h-full px-2">
-                        {[40, 70, 30, 90, 50, 60].map((h, i) => (
-                          <div
-                            key={i}
-                            className="w-3 bg-emerald-500/80 rounded-t-xs"
-                            style={{ height: `${h}%` }}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  {/* Fake List */}
-                  <div className="flex-1 bg-card border border-border rounded-lg p-4 flex flex-col gap-3">
-                    <div className="h-3 w-1/4 bg-muted rounded" />
-                    {[1, 2].map((i) => (
-                      <div key={i} className="flex justify-between items-center bg-background p-2 rounded">
-                        <div className="h-2 w-1/3 bg-muted rounded" />
-                        <div className="h-2 w-8 bg-emerald-500/50 rounded" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Laptop base */}
-            <div className="absolute -bottom-4 -inset-x-8 h-4 bg-muted rounded-b-xl shadow-2xl z-0 transform rotate-[-2deg]" />
-          </motion.div>
+          {/* Product preview */}
+          <ProductPreview />
         </div>
 
         {/* Section Divider */}
