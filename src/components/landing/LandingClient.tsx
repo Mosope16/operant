@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   LayoutDashboard,
   Wrench,
@@ -12,215 +12,270 @@ import {
   ArrowRight,
   Activity,
   CheckCircle2,
-  AlertTriangle,
-  Zap,
+  ShieldCheck,
+  CalendarClock,
 } from "lucide-react";
 import { LandingNavbar } from "./LandingNavbar";
+import { LandingFooter } from "./LandingFooter";
 import { ProductPreview } from "./ProductPreview";
-import { OperantLogo } from "@/components/logo";
+
+const CAPABILITIES = [
+  {
+    icon: Activity,
+    title: "Preventive Maintenance",
+    description:
+      "Recurring cycles, automated inspection schedules, and trigger-based PM tasks generated before equipment fails.",
+    action: "Explore schedules",
+    href: "/features",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Work Order Management",
+    description:
+      "Kanban boards, filterable tables, and controlled status transitions with technician assignment and audit logs.",
+    action: "View workflows",
+    href: "/features",
+  },
+  {
+    icon: Clock,
+    title: "Asset Lifecycle Tracking",
+    description:
+      "Monitor complete service history, locations, categories, warranties, and real-time operational health.",
+    action: "Track assets",
+    href: "/features",
+  },
+  {
+    icon: Wrench,
+    title: "Inventory & Parts Control",
+    description:
+      "Real-time stock quantities, minimum-stock threshold alerts, and atomic part deductions on work order completion.",
+    action: "Control stock",
+    href: "/features",
+  },
+  {
+    icon: Smartphone,
+    title: "Mobile Shop-Floor Access",
+    description:
+      "Responsive interface for technicians on the plant floor to update checklists, log labor, and close jobs fast.",
+    action: "See mobile UI",
+    href: "/features",
+  },
+  {
+    icon: BarChart3,
+    title: "Reliability Analytics",
+    description:
+      "Track MTTR, MTBF, preventive compliance ratios, and maintenance spend across every department.",
+    action: "Inspect metrics",
+    href: "/features",
+  },
+];
+
+const WORKFLOW_STEPS = [
+  {
+    step: "1",
+    title: "Report Faults",
+    detail: "Operators log issues from any device with equipment tags and priority levels.",
+    badge: "Submitted",
+  },
+  {
+    step: "2",
+    title: "Dispatch & Execute",
+    detail: "Managers assign technicians, schedule due dates, and track checklists live.",
+    badge: "In Progress",
+  },
+  {
+    step: "3",
+    title: "Close & Measure",
+    detail: "Completion deducts spare parts, logs actual labor cost, and updates asset health.",
+    badge: "Completed",
+  },
+];
 
 export default function LandingClient() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <div
-      className="min-h-screen bg-background text-foreground selection:bg-emerald-500/30 overflow-x-hidden"
+      className="min-h-screen flex flex-col bg-background text-foreground overflow-x-clip"
       suppressHydrationWarning
     >
-      {/* Background glow effects */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] sm:w-[1000px] h-[350px] sm:h-[500px] bg-emerald-600/15 rounded-full blur-[100px] sm:blur-[120px] pointer-events-none -z-10" />
+      {/* Restrained top atmospheric glow for tech surface */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed top-0 left-1/2 -translate-x-1/2 w-[720px] sm:w-[1100px] h-[360px] sm:h-[460px] bg-emerald-600/12 rounded-full blur-[120px] -z-10"
+      />
 
-      {/* Navbar */}
       <LandingNavbar />
 
-      {/* Hero Section */}
-      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-16 sm:pb-20 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-          {/* Left Text Content */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="max-w-2xl text-left"
-          >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-4 sm:mb-6">
-              <Zap className="w-3.5 h-3.5 fill-current" />
-              <span>Next-Gen Enterprise CMMS</span>
+      <main className="flex-1 max-w-[1400px] w-full mx-auto px-4 sm:px-6 relative z-10">
+        {/* Hero Section — single screen focal point */}
+        <section className="pt-10 sm:pt-16 lg:pt-20 pb-16 sm:pb-24">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <motion.div
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
+              className="lg:col-span-6 max-w-2xl text-left"
+            >
+              <h1 className="font-heading text-4xl sm:text-5xl lg:text-[3.75rem] font-extrabold tracking-[-0.03em] mb-5 leading-[1.08] text-foreground text-balance">
+                Maximize Asset Uptime &amp; Efficiency.
+              </h1>
+              <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl leading-relaxed">
+                Streamline maintenance workflows, eliminate paper logs, and command facility equipment with Operant—the intelligent CMMS built for technicians and reliability teams.
+              </p>
+
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <Link href="/sign-up" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto h-11 px-7 text-sm bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold rounded-full shadow-md shadow-emerald-950/30"
+                  >
+                    Start Free Trial
+                  </Button>
+                </Link>
+                <a href="#capabilities" className="w-full sm:w-auto">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full sm:w-auto h-11 px-7 text-sm border-border bg-card/50 hover:bg-muted text-foreground rounded-full gap-2"
+                  >
+                    Explore Platform <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </a>
+              </div>
+
+              <div className="mt-9 pt-6 border-t border-border/60 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>Multi-tenant isolation</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CalendarClock className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>Automated PM cycles</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <span>5 role-scoped tiers</span>
+                </div>
+              </div>
+            </motion.div>
+
+            <div className="lg:col-span-6">
+              <ProductPreview />
             </div>
+          </div>
+        </section>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-7xl font-extrabold tracking-tight mb-4 sm:mb-6 leading-[1.15] text-foreground">
-              Maximize Asset <br className="hidden sm:inline" />
-              Uptime &amp; Efficiency.
-            </h1>
-            <p className="text-base sm:text-lg lg:text-xl text-muted-foreground mb-6 sm:mb-10 max-w-xl leading-relaxed">
-              Streamline maintenance workflows, eliminate paper logs, and command facility equipment with Operant—the intelligent CMMS.
+        {/* Capabilities Grid — balanced 3x2 architecture */}
+        <section id="capabilities" className="py-16 sm:py-24 border-t border-border/50">
+          <div className="max-w-2xl mb-12 sm:mb-14">
+            <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-foreground tracking-[-0.025em] mb-3 text-balance">
+              Transform Your Maintenance Operations
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Every module shares one tenant-scoped data model so requests, parts, schedules, and asset history stay synchronized.
             </p>
+          </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 text-left">
+            {CAPABILITIES.map((cap) => {
+              const Icon = cap.icon;
+              return (
+                <Link
+                  key={cap.title}
+                  href={cap.href}
+                  className="group rounded-xl bg-card/80 border border-border/70 p-6 hover:border-emerald-500/40 hover:-translate-y-0.5 transition-[border-color,transform,background-color] duration-150 ease-[var(--ease-out)] flex flex-col motion-reduce:hover:translate-y-0"
+                >
+                  <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-5 border border-emerald-500/20 text-emerald-500">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-heading text-lg font-bold mb-2 text-foreground tracking-tight">
+                    {cap.title}
+                  </h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed mb-6">
+                    {cap.description}
+                  </p>
+                  <span className="text-emerald-500 text-xs font-semibold mt-auto inline-flex items-center gap-1.5">
+                    {cap.action}
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-150 ease-[var(--ease-out)] group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Operational Flow Section */}
+        <section className="py-16 sm:py-24 border-t border-border/50">
+          <div className="max-w-2xl mb-12">
+            <h2 className="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-foreground tracking-[-0.025em] mb-3 text-balance">
+              From fault report to verified resolution
+            </h2>
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              Structured transitions prevent skipped steps, missing parts, and untracked maintenance spend.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {WORKFLOW_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="rounded-xl bg-card/60 border border-border/60 p-6 flex flex-col justify-between gap-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-semibold text-muted-foreground tabular-nums">
+                    Stage {item.step}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    {item.badge}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-heading text-lg font-bold text-foreground mb-1.5 tracking-tight">
+                    {item.title}
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{item.detail}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Closing CTA Band */}
+        <section className="py-16 sm:py-20 border-t border-border/50">
+          <div className="rounded-2xl border border-emerald-500/25 bg-card/75 p-8 sm:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-foreground tracking-[-0.025em] mb-2">
+                Deploy Operant across your facility
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground">
+                Create your workspace in minutes, import your asset register via CSV, and invite technicians by role.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
               <Link href="/sign-up" className="w-full sm:w-auto">
                 <Button
                   size="lg"
-                  className="w-full sm:w-auto h-12 px-8 text-base bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-bold rounded-full shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all"
+                  className="w-full sm:w-auto h-11 px-7 rounded-full bg-emerald-500 text-zinc-950 hover:bg-emerald-400 font-semibold text-sm"
                 >
                   Start Free Trial
                 </Button>
               </Link>
-              <a href="#features" className="w-full sm:w-auto">
+              <Link href="/pricing" className="w-full sm:w-auto">
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full sm:w-auto h-12 px-8 text-base border-border bg-muted/30 hover:bg-muted text-foreground rounded-full backdrop-blur-sm gap-2"
+                  className="w-full sm:w-auto h-11 px-7 rounded-full border-border text-sm"
                 >
-                  Explore Features <ArrowRight className="w-4 h-4" />
+                  View Pricing
                 </Button>
-              </a>
+              </Link>
             </div>
-
-            {/* Quick Mobile Social Proof */}
-            <div className="mt-8 pt-6 border-t border-border/50 flex items-center gap-6 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Multi-tenant Isolation</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                <span>Real-time Telemetry</span>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Product preview */}
-          <ProductPreview />
-        </div>
-
-        {/* Section Divider */}
-        <div className="mt-16 sm:mt-24 md:mt-32 text-center">
-          <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-8 sm:mb-12 md:mb-16 text-foreground tracking-tight">
-            Transform Your Maintenance Operations
-          </h2>
-        </div>
-
-        {/* Feature Bento Grid */}
-        <motion.div
-          id="features"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.6 }}
-          className="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 text-left"
-        >
-          {/* Preventive Maintenance */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col group relative overflow-hidden shadow-xs">
-            <div className="absolute top-0 right-0 p-4 opacity-10 pointer-events-none">
-              <Activity className="w-24 h-24 text-emerald-500" />
-            </div>
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <Activity className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Preventive Maintenance</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Recurring cycles, automated inspection schedules, and trigger-based PM tasks.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Prevent Breakdowns <ArrowRight className="w-3.5 h-3.5" />
-            </p>
           </div>
-
-          {/* Work Order Management */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col shadow-xs">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <LayoutDashboard className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Work Order Management</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Kanban boards, table views, and automated status transitions with technician assignment.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Complete Jobs Faster <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-
-          {/* Asset Lifecycle Tracking */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col shadow-xs">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <Clock className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Asset Lifecycle Tracking</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Monitor complete work history, locations, categories, and operational health metrics.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Optimize Performance <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-
-          {/* Inventory & Parts Control */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col shadow-xs">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <Wrench className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Inventory &amp; Parts Control</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Real-time stock quantities, low-stock threshold alerts, and transaction logs.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Avoid Stockouts <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-
-          {/* Mobile Access */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col shadow-xs">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <Smartphone className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Mobile Access &amp; Team App</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Fast responsive interface for technicians on the plant floor, in transit, or on site.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Work Anywhere <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-
-          {/* Reporting & Analytics */}
-          <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 hover:border-emerald-500/40 transition-colors flex flex-col shadow-xs">
-            <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center mb-4 border border-emerald-500/20">
-              <BarChart3 className="w-5 h-5 text-emerald-500" />
-            </div>
-            <h3 className="text-lg sm:text-xl font-bold mb-2 text-foreground">Reporting &amp; Analytics</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              MTTR, MTBF, compliance ratios, and operational exportable reports.
-            </p>
-            <p className="text-emerald-500 text-xs sm:text-sm font-semibold mt-auto flex items-center gap-1">
-              Data-Driven Decisions <ArrowRight className="w-3.5 h-3.5" />
-            </p>
-          </div>
-        </motion.div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border/50 py-8 sm:py-12 mt-12 text-center text-muted-foreground text-xs sm:text-sm max-w-[1400px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 relative z-10">
-        <div className="flex items-center gap-2">
-          <OperantLogo className="w-6 h-6 text-emerald-500" />
-          <span className="font-semibold text-foreground tracking-tight">Operant</span>
-        </div>
-        <p>Copyright &copy; {new Date().getFullYear()} Operant. All rights reserved.</p>
-        <div className="flex gap-4 items-center">
-          <a
-            href="https://github.com/Mosope16/operant"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="GitHub Repository"
-            className="w-9 h-9 rounded-full bg-muted/60 hover:bg-muted flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fillRule="evenodd"
-                clipRule="evenodd"
-                d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-              />
-            </svg>
-          </a>
-        </div>
-      </footer>
+      <LandingFooter />
     </div>
   );
 }

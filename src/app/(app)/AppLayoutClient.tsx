@@ -82,10 +82,6 @@ export function AppLayoutClient({
 
   return (
     <div className="relative flex h-screen w-full bg-background text-foreground overflow-hidden">
-      {/* Ambient glassmorphic light glows */}
-      <div className="pointer-events-none fixed -top-32 -left-32 h-96 w-96 rounded-full bg-emerald-500/[0.035] blur-[100px] z-0" />
-      <div className="pointer-events-none fixed top-1/2 -right-40 h-[480px] w-[480px] rounded-full bg-emerald-600/[0.025] blur-[120px] z-0" />
-
       {/* Desktop Sidebar (Level 3 Base with subtle elevation and smooth collapse transition) */}
       <aside
         className={cn(
